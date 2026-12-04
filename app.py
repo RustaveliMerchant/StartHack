@@ -23,6 +23,7 @@ from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_c
 from cst.model import breakeven_grid, evaluate, fmt_h, tornado, vehicle_spec
 from cst.params import GROUPS, build_params
 from cst.routing import solve_vrptw, vehicles_needed
+from cst.ui_sim import render_sim_tab
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
@@ -130,7 +131,8 @@ for n in road.notes + hub.notes:
     st.info(n)
 
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
-                "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln"])
+                "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
+                "🏭 Hub-Simulation"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -452,3 +454,6 @@ with tabs[5]:
     adf["Standard"] = adf["Standard"].astype(str)
     st.dataframe(adf, hide_index=True, width="stretch", height=600)
     st.markdown("Vollständige Theorie, Formeln und Quellen: `docs/version-1.0.0.md`.")
+
+with tabs[6]:
+    render_sim_tab(p, CST, R)
