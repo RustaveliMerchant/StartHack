@@ -124,7 +124,6 @@ def test_calibration_uses_same_stops_and_windows_as_analytical_groups(settings):
         stop("co-delivery", 8.521, window="early", shipper="B"),
         stop("other", 8.526),
     ]
-    depot = Location("Depot", *DEPOT)
     groups = shipment_groups(stops, bundled=True)
     rr = solve(groups["gebündelt"], settings)
     assert not rr.unserved and rr.local_km > 0
