@@ -19,7 +19,7 @@ from typing import Any
 
 from .cst_data import CSTData
 
-KH_READY_H = 2.75
+KH_READY_H = 2.5
 MIN_DH_HANDLING_STEPS = 2
 
 
@@ -113,7 +113,9 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("morning_share_restaurants", "Restaurants mit Morgenfenster (sonst Tagfenster)",
               "Zeitfenster", 70, "%", 0, 100, 5, "Annahme", "Anlieferung vor der Mittags-Mise-en-place."),
         Param("kh_ready_h", "Ware bereit am Konsolidierungshub", "Zeitfenster", KH_READY_H,
-              "Uhr", 0.0, 8.0, 0.25, "Annahme", "Gemeinsamer Startpunkt beider Ketten für den Liefertag."),
+              "Uhr", 0.0, 8.0, 0.25, "Annahme",
+              "Gemeinsamer Startpunkt beider Ketten für den Liefertag. Konservative Annahme 02:30: "
+              "Mit 2 h Bündelung und 30 min Beladen fährt der LKW genau um 05:00 bei Ende des Nachtfahrverbots ab."),
         Param("ops_start", "Frühester Ladebeginn am Distributionshub", "Zeitfenster", 5.0,
               "Uhr", 3.0, 7.0, 0.25, "Annahme",
               "Start des Frühfensters im Quartier und frühester Beginn der Fahrzeugbeladung am Hub."),

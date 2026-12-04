@@ -100,6 +100,8 @@ def test_audit_stau_and_impossible_window_have_no_price_ceiling():
     assert not early.feasible and early.tours == 0
     assert not r.road.feasible and r.hub.feasible
     assert r.x_max is None
+    note, = r.road.notes
+    assert "Auch Diesel-Lieferwagen nicht lieferfähig" in note
 
     # The van can leave before the night ban ends when consolidation wait is removed.
     fallback = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
@@ -117,25 +119,30 @@ def test_audit_stau_and_impossible_window_have_no_price_ceiling():
 
 def test_road_wait_and_loading_change_departure_and_cost():
     p = base()
+    assert p["kh_ready_h"] == 2.5
     normal = evaluate(p, CST, CH, DH)
     no_wait = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
+    long_wait = evaluate(dict(p, road_dep_wait=2.5), CST, CH, DH)
     no_load = evaluate(dict(p, load_time_road=0), CST, CH, DH)
-    assert all(r.road.feasible for r in (normal, no_wait, no_load))
-    for r, departure in ((normal, 5.25), (no_wait, 5.0), (no_load, 5.0)):
+    assert all(r.road.feasible for r in (normal, no_wait, long_wait, no_load))
+    # 02:30 + wait + 30 min loading, but never before the 05:00 night-ban end.
+    for r, departure in ((normal, 5.0), (no_wait, 5.0), (long_wait, 5.5), (no_load, 5.0)):
         early, = (b for b in r.road.blocks if b.window == "early")
         assert early.t_dep == pytest.approx(departure)
-    assert normal.road.per_eup > no_wait.road.per_eup > no_load.road.per_eup
+    assert long_wait.road.per_eup > normal.road.per_eup > no_load.road.per_eup
+    assert no_wait.road.per_eup == pytest.approx(normal.road.per_eup)
+    assert long_wait.x_max > normal.x_max
     assert normal.road.lead_time_parts["load"] == pytest.approx(0.5)
     assert no_load.road.lead_time_parts["load"] == 0
-    assert normal.road.lead_time_h > no_wait.road.lead_time_h
+    assert long_wait.road.lead_time_h > normal.road.lead_time_h
 
 
 def test_hub_departure_follows_arrival_handling_dwell_and_loading():
     p = dict(base(), dwell_h=1.0)
     normal = evaluate(p, CST, CH, DH)
     no_load = evaluate(dict(p, load_time_lm=0), CST, CH, DH)
-    # 02:45 readiness plus 1 min at the KH, a half-cycle wait and the main haul.
-    t_arr = 2.75 + 1 / 60 + CST.cycle_time_s / 7200 + normal.hub.extra["t_main_h"]
+    # 02:30 readiness plus 1 min at the KH, a half-cycle wait and the main haul.
+    t_arr = 2.5 + 1 / 60 + CST.cycle_time_s / 7200 + normal.hub.extra["t_main_h"]
     assert normal.hub.extra["t_funicular_arr"] == pytest.approx(t_arr)
     # Before starting a tour: two minutes of DH handling, an hour of dwell and vehicle loading.
     t_dep = t_arr + 2 / 60 + 1 + 0.25
@@ -146,7 +153,7 @@ def test_hub_departure_follows_arrival_handling_dwell_and_loading():
     for chain in (normal.road, normal.hub):
         mean_delivery = sum(b.eup * (b.t_arr + b.avg_in_area_h + b.avg_round_delay_h)
                             for b in chain.blocks) / chain.eup_day
-        assert chain.lead_time_h == pytest.approx(mean_delivery - 2.75)
+        assert chain.lead_time_h == pytest.approx(mean_delivery - 2.5)
     delayed = evaluate(dict(p, dwell_h=4), CST, CH, DH)
     assert delayed.road.feasible and not delayed.hub.feasible
     assert delayed.x_max is None
@@ -194,6 +201,14 @@ def test_tornado_evaluates_lower_congestion_instead_of_reusing_base():
     row, = (r for r in tornado(p, CST, CH, DH, params_meta=P) if r["key"] == "congestion_factor")
     assert row["low"] == pytest.approx(evaluate(base(), CST, CH, DH).x_max)
     assert row["low"] < row["base"]
+
+
+def test_tornado_includes_kh_readiness():
+    p = base()
+    row, = (r for r in tornado(p, CST, CH, DH, params_meta=P) if r["key"] == "kh_ready_h")
+    assert row["low"] == pytest.approx(evaluate(dict(p, kh_ready_h=2.0), CST, CH, DH).x_max)
+    assert row["high"] == pytest.approx(evaluate(dict(p, kh_ready_h=3.0), CST, CH, DH).x_max)
+    assert row["high"] > row["base"]
 
 
 def test_ring_and_best_candidate():

@@ -280,15 +280,18 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
             van = vehicle_spec("van_diesel", p)
             tb2 = tour_block(f"Versender {shipper} (Lieferwagen)", w, group, van, d, v_line, first_dep,
                              load_h, p, area, shared_fill=fill)
-            fallback = "Diesel-Lieferwagen lieferfähig." if tb2.feasible else "Auch Diesel-Lieferwagen nicht lieferfähig."
+            fallback = ("Diesel-Lieferwagen lieferfähig." if tb2.feasible
+                        else f"Auch Diesel-Lieferwagen nicht lieferfähig: {tb2.reason}")
             res.notes.append(f"{w}, Versender {shipper}: {tb.reason} {fallback}")
             tb = tb2
             res.co2_kg_day += _vehicle_co2("van_diesel", tb.km, p)
+            if not tb.feasible:
+                res.feasible = False
         else:
             res.co2_kg_day += _vehicle_co2(veh.key, tb.km, p)
-        if not tb.feasible:
-            res.feasible = False
-            res.notes.append(f"{w}: {tb.reason}")
+            if not tb.feasible:
+                res.feasible = False
+                res.notes.append(f"{w}: {tb.reason}")
         res.blocks.append(tb)
         vehicle_cost += tb.cost
         res.city_vehicle_km_day += tb.km_local
@@ -476,6 +479,7 @@ SENSITIVITY_KEYS = [
     ("rent_level", "Miete"),
     ("road_detour", "Umwegfaktor Strasse"),
     ("v_motorway", "Geschwindigkeit LKW Hauptstrecke"),
+    ("kh_ready_h", "Ware bereit am Konsolidierungshub"),
 ]
 
 
