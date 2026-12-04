@@ -9,11 +9,9 @@ from dataclasses import dataclass, field
 import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
-from .cst_data import CSTData
-from .demand import Shipment, build_shipments, merge_by_customer
+from .demand import Shipment, merge_by_customer
 from .geo import EARTH_R_KM, kreis4_area_km2
-from .model import Location, VehicleSpec, offhours_share, vehicle_spec, window_bounds
-from .params import ROUTING_PARAMS, build_params, defaults
+from .model import Location, VehicleSpec, offhours_share, window_bounds
 
 
 # Settings read by solve_vrptw, apart from its explicit keyword arguments.
@@ -277,28 +275,17 @@ def solve_hub_routes(p: dict, dh: Location, groups: dict[str, list[Shipment]],
     }
 
 
-def calibrate_k(p: dict, cst: CSTData | None, dh: Location, *, ships: list[Shipment] | None = None,
-                results: dict[str, RoutingResult] | None = None, area_km2: float | None = None,
-                time_limit_s: float | None = None) -> float | None:
+def calibrate_k(p: dict, ships: list[Shipment], results: dict[str, RoutingResult], *,
+                area_km2: float | None = None) -> float | None:
     """Fit the analytical k to total customer-to-customer km of complete hub tours.
 
     The analytical model applies sqrt(n*A) once per window in each dispatch
     group. Count the same stops, before any splits needed for vehicle capacity.
-    Precomputed results must cover the supplied scenario's hub dispatch groups.
+    The results must cover the hub dispatch groups of the supplied shipments.
     """
-    if ships is None or results is None:
-        if cst is not None:
-            p = defaults(build_params(cst)) | p
-    if ships is None:
-        ships = build_shipments(p)
     groups = shipment_groups(ships, bundled=p["bundling"])
     if not groups:
         return None
-    if results is None:
-        limit = time_limit_s if time_limit_s is not None else p.get(
-            "routing_time_limit_s", ROUTING_PARAMS["routing_time_limit_s"].default,
-        )
-        results = solve_hub_routes(p, dh, groups, (vehicle_spec(p["lm_vehicle"], p),), limit / len(groups))
     if results.keys() != groups.keys() or any(not r.routes or r.unserved for r in results.values()):
         return None
 

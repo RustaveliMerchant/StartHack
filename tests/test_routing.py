@@ -6,8 +6,8 @@ import pytest
 
 from cst.demand import Shipment
 from cst.geo import EARTH_R_KM
-from cst.model import Location, VehicleSpec, window_bounds
-from cst.routing import calibrate_k, shipment_groups, solve_vrptw, vehicles_needed
+from cst.model import Location, VehicleSpec, vehicle_spec, window_bounds
+from cst.routing import calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
 
 
 DEPOT = (47.38, 8.52)
@@ -111,7 +111,9 @@ def test_calibration_recovers_local_distance_without_depot_legs(settings):
         "cargo_bike_var": 0.1, "cargo_bike_fix": 40, "cap_eup_bike": 1,
         "cap_kg_bike": 100, "v_bike": 12,
     }
-    fit = calibrate_k(p, None, dh, ships=shipments, area_km2=0.5, time_limit_s=0.3)
+    results = solve_hub_routes(p, dh, shipment_groups(shipments, bundled=True),
+                               (vehicle_spec("cargo_bike", p),), 0.3)
+    fit = calibrate_k(p, shipments, results, area_km2=0.5)
     assert fit == pytest.approx(1.2 / math.sqrt(5 * 0.5))
     assert 0.4 <= fit <= 1.5
 
@@ -127,7 +129,7 @@ def test_calibration_uses_same_stops_and_windows_as_analytical_groups(settings):
     rr = solve(groups["gebündelt"], settings)
     assert not rr.unserved and rr.local_km > 0
     p = settings | {"bundling": True}
-    fit = calibrate_k(p, None, depot, ships=stops, results={"gebündelt": rr}, area_km2=1)
+    fit = calibrate_k(p, stops, {"gebündelt": rr}, area_km2=1)
     assert fit == pytest.approx(rr.local_km / (2 * settings["city_detour"]))
     rr.unserved = [1]
-    assert calibrate_k(p, None, depot, ships=stops, results={"gebündelt": rr}, area_km2=1) is None
+    assert calibrate_k(p, stops, {"gebündelt": rr}, area_km2=1) is None

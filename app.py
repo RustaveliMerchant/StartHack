@@ -318,6 +318,8 @@ with tabs[2]:
         group_budget = tlimit / (len(road_groups) + len(hub_groups))
         hub_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys or [p["lm_vehicle"]]))
         road_fleet = (vehicle_spec(p["road_vehicle"], p),)
+        hub_is_reference = hub_fleet == (vehicle_spec(p["lm_vehicle"], p),)
+        delta_note = "" if hub_is_reference else f" · Hub gegen Referenz {VEHICLE_LABELS[p['lm_vehicle']]}"
         with st.spinner("Touren für Hub und Strasse berechnen …"):
             hub_results = solve_hub_routes(p, dh, hub_groups, hub_fleet, group_budget, solve=cached_vrptw)
             road_results = {
@@ -361,11 +363,11 @@ with tabs[2]:
                 "EUP bedient": f"{chf(eup)} / {chf(analytic.eup_day)}",
                 "Fahrt & Stunden OR-Tools (CHF/bediente EUP)": chf(routed_vehicle) if eup else "–",
                 "Fahrt & Stunden analytisch (CHF/EUP)": chf(analytic_vehicle),
-                "Δ Fahrt & Stunden OR-Tools − analytisch (CHF/EUP)":
+                f"Δ Fahrt & Stunden OR-Tools − analytisch (CHF/EUP){delta_note}":
                     f"{routed_vehicle - analytic_vehicle:+.2f}" if complete else "–",
                 "Kettenkosten OR-Tools (CHF/EUP)": chf(complete_costs[chain]) if complete else "–",
                 "Kettenkosten analytisch (CHF/EUP)": chf(analytic.per_eup),
-                "Δ Kettenkosten OR-Tools − analytisch (CHF/EUP)":
+                f"Δ Kettenkosten OR-Tools − analytisch (CHF/EUP){delta_note}":
                     f"{complete_costs[chain] - analytic.per_eup:+.2f}" if complete else "–",
             }
             layer = folium.FeatureGroup(name=chain).add_to(mm)
@@ -408,13 +410,16 @@ with tabs[2]:
                        "Kalibrierung benötigen vollständige Bedienung der jeweils verwendeten Kette.")
             st.dataframe(pd.DataFrame(unserved_rows), hide_index=True, width="stretch")
 
-        k_fit = calibrate_k(p, CST, dh, ships=ships, results=hub_results)
+        k_fit = calibrate_k(p, ships, hub_results) if hub_is_reference else None
         with st.expander("Daganzo-Kalibrierung", expanded=True):
             st.latex(r"k = \frac{L_{\mathrm{lokal,\ OR\text{-}Tools}}}"
                      r"{f_{\mathrm{Stadt}} \sum_g \sqrt{n_g A}}")
             st.caption("Lokale km zählen zwischen Stopps, ohne Depotfahrten. Die Summe verwendet die analytischen "
                        "Versender- und Zeitfenstergruppen und zählt die Stopps vor der Aufteilung grosser Lieferungen.")
-            if k_fit is None:
+            if not hub_is_reference:
+                st.info(f"Die Kalibrierung setzt eine Hub-Flotte nur aus dem Analytik-Fahrzeug "
+                        f"{VEHICLE_LABELS[p['lm_vehicle']]} voraus.")
+            elif k_fit is None:
                 st.info("Für einen Schätzwert braucht der Hub vollständige Touren mit Verbindungen zwischen Stopps.")
             else:
                 k_param = PARAMS["k_tsp"]
