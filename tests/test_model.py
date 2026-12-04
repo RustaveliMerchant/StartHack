@@ -1,4 +1,5 @@
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -11,7 +12,7 @@ except CSTDataMissing:  # CST data is local-only; CI without it skips these test
 
 from cst.demand import Shipment, build_shipments, merge_by_customer
 from cst.location import CONSOLIDATION_HUBS, DH_CANDIDATES, best_candidate, evaluate_candidates
-from cst.model import evaluate, handling_rate, tour_block, vehicle_spec
+from cst.model import breakeven_grid, evaluate, handling_rate, tornado, tour_block, vehicle_spec
 from cst.params import build_params, defaults
 from cst.routing import solve_vrptw
 
@@ -79,11 +80,83 @@ def test_night_ban_heavy_truck():
     assert tb2.t_dep < p["night_ban_end"]
 
 
+def test_window_has_to_fit_a_whole_stop():
+    p = dict(base(), k_tsp=0.75, city_detour=1.0, v_city=15, stop_time_min=10, unload_min_per_t=5)
+    veh = vehicle_spec("truck18_diesel", p)
+    stops = [Shipment(str(i), "x", 47.38, 8.52, "grocer", "A", 1.0, kg, "early")
+             for i, kg in enumerate((300, 600))]
+
+    # Each stop needs 3 min of local travel. The 600 kg stop needs 13 min of service.
+    fits = tour_block("t", "early", stops, veh, 0, 60, 7 - 16 / 60, 0.5, p, area_km2=2.0)
+    misses = tour_block("t", "early", stops, veh, 0, 60, 7 - 15.5 / 60, 0.5, p, area_km2=2.0)
+    assert fits.feasible and fits.tours == 2
+    assert not misses.feasible and misses.tours == 0 and misses.cost == 0
+
+
+def test_audit_stau_and_impossible_window_have_no_price_ceiling():
+    p = dict(base(), congestion_factor=1.65)
+    r = evaluate(p, CST, CH, DH)
+    early, = (b for b in r.road.blocks if b.window == "early")
+    assert not early.feasible and early.tours == 0
+    assert not r.road.feasible and r.hub.feasible
+    assert r.x_max is None
+
+    # The van can leave before the night ban ends when consolidation wait is removed.
+    fallback = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
+    early, = (b for b in fallback.road.blocks if b.window == "early")
+    assert early.feasible and "Lieferwagen" in early.label
+    assert early.t_dep < p["night_ban_end"]
+    assert fallback.x_max is not None
+
+    impossible = dict(base(), early_end=6, ops_start=6.25)
+    r = evaluate(impossible, CST, CH, DH)
+    assert not r.road.feasible and not r.hub.feasible
+    assert r.x_max is None
+    assert breakeven_grid(impossible, CST, CH, DH, [0.4], [30]) == [[None]]
+
+
+def test_road_wait_and_loading_change_departure_and_cost():
+    p = base()
+    normal = evaluate(p, CST, CH, DH)
+    no_wait = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
+    no_load = evaluate(dict(p, load_time_road=0), CST, CH, DH)
+    assert all(r.road.feasible for r in (normal, no_wait, no_load))
+    for r, departure in ((normal, 5.25), (no_wait, 5.0), (no_load, 5.0)):
+        early, = (b for b in r.road.blocks if b.window == "early")
+        assert early.t_dep == pytest.approx(departure)
+    assert normal.road.per_eup > no_wait.road.per_eup > no_load.road.per_eup
+    assert normal.road.lead_time_parts["load"] == pytest.approx(0.5)
+    assert no_load.road.lead_time_parts["load"] == 0
+    assert normal.road.lead_time_h > no_wait.road.lead_time_h
+
+
+def test_hub_departure_follows_arrival_handling_dwell_and_loading():
+    p = dict(base(), dwell_h=1.0)
+    normal = evaluate(p, CST, CH, DH)
+    no_load = evaluate(dict(p, load_time_lm=0), CST, CH, DH)
+    # 02:45 readiness plus 1 min at the KH, a half-cycle wait and the main haul.
+    t_arr = 2.75 + 1 / 60 + CST.cycle_time_s / 7200 + normal.hub.extra["t_main_h"]
+    assert normal.hub.extra["t_funicular_arr"] == pytest.approx(t_arr)
+    # Before starting a tour: two minutes of DH handling, an hour of dwell and vehicle loading.
+    t_dep = t_arr + 2 / 60 + 1 + 0.25
+    early, = (b for b in normal.hub.blocks if b.window == "early")
+    early_no_load, = (b for b in no_load.hub.blocks if b.window == "early")
+    assert early.t_dep == pytest.approx(t_dep)
+    assert early_no_load.t_dep == pytest.approx(t_dep - 0.25)
+    for chain in (normal.road, normal.hub):
+        mean_delivery = sum(b.eup * (b.t_arr + b.avg_in_area_h + b.avg_round_delay_h)
+                            for b in chain.blocks) / chain.eup_day
+        assert chain.lead_time_h == pytest.approx(mean_delivery - 2.75)
+    delayed = evaluate(dict(p, dwell_h=4), CST, CH, DH)
+    assert delayed.road.feasible and not delayed.hub.feasible
+    assert delayed.x_max is None
+
+
 def test_monotonic_effects():
     p = base()
     x0 = evaluate(p, CST, CH, DH).x_max
     assert evaluate(dict(p, handling_level=100), CST, CH, DH).x_max < x0
-    assert evaluate(dict(p, congestion_factor=1.5), CST, CH, DH).x_max > x0
+    assert evaluate(dict(p, congestion_factor=1.15), CST, CH, DH).x_max > x0
     assert evaluate(dict(p, wage_year=p["wage_year"] * 1.3), CST, CH, DH).x_max < x0
 
 
@@ -94,6 +167,33 @@ def test_handling_rate_bases():
     hi = handling_rate(dict(p, handling_level=100), CST)
     assert lo == pytest.approx(CST.handling_full_cost("low"))
     assert hi == pytest.approx(CST.handling_full_cost("high"))
+
+
+def test_two_mandatory_dh_moves_use_independent_units_and_rates():
+    cst = replace(CST, container_eup=2)
+    p = dict(defaults(build_params(cst)), chilled_share=0, offhours=0, cst_unload_per_container=6)
+    normal = evaluate(p, cst, CH, DH)
+    legacy = evaluate(dict(p, handling_steps=1), cst, CH, DH)
+    expensive_unload = evaluate(dict(p, cst_unload_per_container=8), cst, CH, DH)
+    market = evaluate(dict(p, cost_basis="market"), cst, CH, DH)
+    unload, outbound = "DH: CST-Behälter entladen", "DH: Kommissionieren und letzte Meile beladen"
+
+    assert P["handling_steps"].min == 2
+    assert P["cst_unload_per_container"].source == "Annahme"
+    assert legacy.hub.items == normal.hub.items
+    assert normal.hub.items_per_eup()[unload] == pytest.approx(3)
+    assert expensive_unload.hub.items_per_eup()[unload] == pytest.approx(4)
+    assert expensive_unload.hub.items[outbound] == normal.hub.items[outbound]
+    assert market.hub.items_per_eup()[unload] == pytest.approx(3)
+    assert market.hub.items_per_eup()[outbound] == pytest.approx(cst.handling_market_per_move)
+    assert normal.x_max - expensive_unload.x_max == pytest.approx(1)
+
+
+def test_tornado_evaluates_lower_congestion_instead_of_reusing_base():
+    p = dict(base(), congestion_factor=1.15)
+    row, = (r for r in tornado(p, CST, CH, DH, params_meta=P) if r["key"] == "congestion_factor")
+    assert row["low"] == pytest.approx(evaluate(base(), CST, CH, DH).x_max)
+    assert row["low"] < row["base"]
 
 
 def test_ring_and_best_candidate():
