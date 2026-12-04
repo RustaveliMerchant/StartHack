@@ -1,0 +1,4 @@
+# no-mistakes repository config
+# Repo has no GitHub CI: the model tests need the CST data pack, which must not be published,
+# so validation relies on the local review, test and lint steps.
+no_ci: true
