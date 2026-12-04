@@ -280,8 +280,12 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
             van = vehicle_spec("van_diesel", p)
             tb2 = tour_block(f"Versender {shipper} (Lieferwagen)", w, group, van, d, v_line, first_dep,
                              load_h, p, area, shared_fill=fill)
-            fallback = ("Diesel-Lieferwagen lieferfähig." if tb2.feasible
-                        else f"Auch Diesel-Lieferwagen nicht lieferfähig: {tb2.reason}")
+            if tb2.feasible:
+                fallback = "Diesel-Lieferwagen lieferfähig."
+            elif tb2.reason == tb.reason:
+                fallback = "Auch Diesel-Lieferwagen nicht lieferfähig."
+            else:
+                fallback = f"Auch Diesel-Lieferwagen nicht lieferfähig: {tb2.reason}"
             res.notes.append(f"{w}, Versender {shipper}: {tb.reason} {fallback}")
             tb = tb2
             res.co2_kg_day += _vehicle_co2("van_diesel", tb.km, p)

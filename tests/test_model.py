@@ -102,6 +102,7 @@ def test_audit_stau_and_impossible_window_have_no_price_ceiling():
     assert r.x_max is None
     note, = r.road.notes
     assert "Auch Diesel-Lieferwagen nicht lieferfähig" in note
+    assert note.count(early.reason) == 1
 
     # The van can leave before the night ban ends when consolidation wait is removed.
     fallback = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
