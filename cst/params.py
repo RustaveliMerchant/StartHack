@@ -1,0 +1,257 @@
+"""Registry of every adjustable variable of the model.
+
+Each parameter carries its default, range, unit and *source* so the app can build
+sliders automatically and show which values are CST data and which are our own
+assumptions (rule 6 of the case handbook).
+
+Sources:
+    "CST"         value from the CST data pack (read at runtime, never committed)
+    "CST-Spanne"  value chosen inside a range given by CST
+    "Regel"       rule from the case handbook / Swiss driving rules
+    "Team"        decision of our team (Overview CST.pdf)
+    "Annahme"     our own labelled assumption
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from .cst_data import CSTData
+
+
+@dataclass
+class Param:
+    key: str
+    label: str
+    group: str
+    default: Any
+    unit: str = ""
+    min: float | None = None
+    max: float | None = None
+    step: float | None = None
+    source: str = "Annahme"
+    note: str = ""
+    kind: str = "slider"  # slider | select | toggle
+    options: dict[str, str] = field(default_factory=dict)  # select: value -> label
+
+
+GROUPS = [
+    "Kostenbasis",
+    "Szenario & Nachfrage",
+    "Zeitfenster",
+    "Strasse (direkter LKW)",
+    "Hauptlauf (Funicular)",
+    "Distributionshub & Umschlag",
+    "Letzte Meile",
+    "Fahrzeugkostensätze",
+    "Personal",
+    "Emissionen",
+]
+
+VEHICLE_LABELS = {
+    "van_diesel": "Lieferwagen 3,5 t Diesel",
+    "van_electric": "E-Lieferwagen 3,5 t",
+    "truck18_diesel": "LKW 18 t Diesel",
+    "truck18_electric": "E-LKW 18 t",
+    "cargo_bike": "E-Cargo-Bike",
+}
+
+
+def build_params(cst: CSTData) -> dict[str, Param]:
+    v = cst.vehicles
+    hl_low = cst.handling_full_cost("low", excl_rent=True)
+    hl_high = cst.handling_full_cost("high", excl_rent=True)
+    P: list[Param] = [
+        # ---------------- Kostenbasis ----------------
+        Param("cost_basis", "Kostenbasis", "Kostenbasis", "full", kind="select",
+              options={"full": "Vollkosten (Standard)", "market": "Marktpreise"},
+              source="Regel",
+              note="Regel 6: eine Basis durchgehend verwenden. Vollkosten = CST-Kostensätze, "
+                   "Marktpreise = Preislisten inkl. Marge (Citytrans, Swiss Post Cargo)."),
+
+        # ---------------- Szenario ----------------
+        Param("share_grocers", "Teilnahme kleine Lebensmittelhändler", "Szenario & Nachfrage", 60,
+              "%", 0, 100, 5, "Annahme",
+              "Anteil der kleinen Händler in Kreis 4 (OSM, ohne grosse Ketten), die beliefert werden."),
+        Param("share_restaurants", "Teilnahme Restaurants", "Szenario & Nachfrage", 30,
+              "%", 0, 100, 5, "Annahme", "Anteil der Restaurants in Kreis 4 (OSM), die beliefert werden."),
+        Param("eup_grocer", "Paletten pro Stopp – Händler", "Szenario & Nachfrage", 1.0,
+              "EUP/Tag", 0.1, 4.0, 0.1, "Annahme",
+              "Tägliche Abgabemenge pro kleinem Händler (Datenpaket Blatt 7: eigene Annahme)."),
+        Param("eup_restaurant", "Paletten pro Stopp – Restaurant", "Szenario & Nachfrage", 0.4,
+              "EUP/Tag", 0.1, 2.0, 0.05, "Annahme",
+              "Restaurants erhalten Rollcontainer: 2 Rollcontainer = 1 EUP-Äquivalent (CST)."),
+        Param("kg_per_eup_grocer", "Gewicht pro EUP – Händler", "Szenario & Nachfrage", 350,
+              "kg", 100, 800, 10, "Annahme", "Gemischte Lebensmittel, durchschnittliche Palette."),
+        Param("kg_per_eup_restaurant", "Gewicht pro EUP – Restaurant", "Szenario & Nachfrage", 250,
+              "kg", 100, 600, 10, "Annahme", "Frischware/Getränke in Rollcontainern."),
+        Param("chilled_share", "Anteil Kühlware", "Szenario & Nachfrage", 40,
+              "%", 0, 100, 5, "Annahme", "Anteil gekühlter Paletten (Lebensmittel + Gastro)."),
+        Param("bundling", "Bündelung im Hub (beide Versender auf denselben Touren)",
+              "Szenario & Nachfrage", True, kind="toggle", source="Team",
+              note="Aus: jeder Versender fährt auch ab Hub eigene Touren. Die Strasse fährt immer getrennt."),
+        Param("overlap", "Überlappung: Restaurants, die auch vom Lebensmittel-Grosshändler beziehen",
+              "Szenario & Nachfrage", 30, "%", 0, 100, 5, "Annahme",
+              "Diese Restaurants erhalten Ware von beiden Versendern (gleiche Adresse)."),
+        Param("operating_days", "Betriebstage pro Jahr", "Szenario & Nachfrage", 260,
+              "Tage", 200, 365, 5, "CST", "CST rechnet mit 260 Tagen (Fahrzeugkostenmodell)."),
+
+        # ---------------- Zeitfenster ----------------
+        Param("early_share_grocers", "Händler mit Frühfenster (sonst Morgenfenster)", "Zeitfenster", 80,
+              "%", 0, 100, 5, "Annahme", "Händler wollen die Ware vor Ladenöffnung."),
+        Param("morning_share_restaurants", "Restaurants mit Morgenfenster (sonst Tagfenster)",
+              "Zeitfenster", 70, "%", 0, 100, 5, "Annahme", "Anlieferung vor der Mittags-Mise-en-place."),
+        Param("ops_start", "Start der Hub-Touren (frühestens)", "Zeitfenster", 5.0,
+              "Uhr", 3.0, 7.0, 0.25, "Annahme",
+              "Fahrzeuge ≤ 3,5 t dürfen nachts fahren; Lärmschutz im Quartier: nicht vor 05:00."),
+        Param("early_end", "Frühfenster endet", "Zeitfenster", 7.0, "Uhr", 6.0, 8.0, 0.25, "Annahme",
+              "Früh-Fenster: [Tourstart, early_end]."),
+        Param("morning_end", "Morgenfenster endet", "Zeitfenster", 10.0, "Uhr", 8.5, 12.0, 0.25,
+              "Annahme", "Morgen-Fenster: [early_end, morning_end]."),
+        Param("day_end", "Tagfenster endet", "Zeitfenster", 16.0, "Uhr", 12.0, 19.0, 0.5, "Annahme",
+              "Tag-Fenster: [morning_end, day_end]."),
+        Param("night_ban_end", "Ende Nachtfahrverbot > 3,5 t", "Zeitfenster", 5.0, "Uhr", 5.0, 5.0,
+              0.25, "Regel", "Nachtfahrverbot 22–05 Uhr für schwere Güterfahrzeuge (Datenpaket Blatt 1)."),
+
+        # ---------------- Strasse ----------------
+        Param("road_vehicle", "Fahrzeug Strasse", "Strasse (direkter LKW)", "truck18_diesel",
+              kind="select", source="CST",
+              options={k: VEHICLE_LABELS[k] for k in ("truck18_diesel", "truck18_electric", "van_diesel")},
+              note="Heutige Direktbelieferung ab Konsolidierungshub."),
+        Param("road_cap_eup", "Kapazität LKW 18 t", "Strasse (direkter LKW)", 15, "EUP", 8, 18, 1,
+              "Annahme", "Ladefläche 18-t-Koffer ≈ 15 EUP; Gewichtslimit aus CST-Nutzlast."),
+        Param("road_shared", "Anfahrt anteilig: LKW bedient auf derselben Fahrt weitere Kunden",
+              "Strasse (direkter LKW)", True, kind="toggle", source="Annahme",
+              note="Faire Baseline: Anfahrtskosten nur für den Anteil des LKW, den Kreis 4 belegt "
+                   "(max. aus Lade- und Zeitanteil). Aus = LKW fährt nur für Kreis 4."),
+        Param("road_fill", "Auslastung LKW (bei anteiliger Anfahrt)", "Strasse (direkter LKW)", 80, "%",
+              30, 100, 5, "Annahme", "Durchschnittliche Auslastung eines Stückgut-LKW."),
+        Param("road_detour", "Umwegfaktor Strasse (Strecke/Luftlinie)", "Strasse (direkter LKW)", 1.25,
+              "×", 1.0, 1.6, 0.05, "Annahme", "Typisch 1,2–1,3 für Autobahnverbindungen."),
+        Param("v_motorway", "Ø Geschwindigkeit LKW Hauptstrecke", "Strasse (direkter LKW)", 60,
+              "km/h", 30, 80, 1, "Annahme", "Inkl. Zufahrt; LKW max. 80 km/h."),
+        Param("congestion_factor", "Stau-Faktor Zufahrt (Reisezeit ×)", "Strasse (direkter LKW)", 1.0,
+              "×", 1.0, 2.5, 0.05, "Annahme",
+              "Vollkosten: Stau wirkt als zusätzliche Fahrzeit (Std. × Satz), nicht als %-Zuschlag."),
+        Param("road_dep_wait", "Wartezeit bis Abfahrt (Ladungsbündelung)", "Strasse (direkter LKW)", 2.0,
+              "h", 0.0, 8.0, 0.25, "Annahme", "LKW fährt erst bei voller Ladung/fixer Abfahrt; Funicular sofort."),
+        Param("load_time_road", "Beladen LKW am Konsolidierungshub", "Strasse (direkter LKW)", 0.5,
+              "h/Tour", 0.0, 1.5, 0.05, "Annahme",
+              "Fahrzeugzeit beim Beladen (Swiss Post Cargo: 5 min pro 1'000 kg)."),
+        Param("fuel_correction", "Treibstoffkorrektur Diesel (CST-Zuschlag) anwenden",
+              "Strasse (direkter LKW)", True, kind="toggle", source="CST",
+              note="ASTAG-Treibstofftabelle: Dieselpreis über Basis → Kostenkorrektur auf Dieselfahrzeuge."),
+
+        # ---------------- Hauptlauf ----------------
+        Param("ring_min", "Ring um Konsolidierungshub: min. Distanz", "Hauptlauf (Funicular)", 45, "km",
+              30, 60, 1, "Team", "Team-Vorgabe 50 ± 5 km (CST-Referenz ~50 km)."),
+        Param("ring_max", "Ring um Konsolidierungshub: max. Distanz", "Hauptlauf (Funicular)", 55, "km",
+              40, 80, 1, "Team", "Team-Vorgabe 50 ± 5 km."),
+        Param("enforce_ring", "Ring-Bedingung erzwingen", "Hauptlauf (Funicular)", True, kind="toggle",
+              source="Team", note="Distributionshubs ausserhalb des Rings werden ausgeschlossen."),
+        Param("tunnel_factor", "Streckenfaktor Funicular (Strecke/Luftlinie)", "Hauptlauf (Funicular)",
+              1.1, "×", 1.0, 1.4, 0.05, "Annahme", "Unterirdische Linie, nahezu gerade."),
+        Param("funicular_speed", "Fördergeschwindigkeit", "Hauptlauf (Funicular)", cst.funicular_speed_kmh,
+              "km/h", 18, 54, 1, "CST", "10 m/s = 36 km/h (Datenpaket Blatt 5)."),
+
+        # ---------------- Hub & Umschlag ----------------
+        Param("handling_level", "Umschlag-Vollkosten: Position in der CST-Spanne", "Distributionshub & Umschlag",
+              50, "%", 0, 100, 5, "CST-Spanne",
+              f"0 % = Untergrenze, 100 % = Obergrenze (exkl. Gebäude/Miete: {hl_low:.2f}–{hl_high:.2f} CHF/EUP)."),
+        Param("handling_steps", "Zusätzliche Umschläge am Distributionshub", "Distributionshub & Umschlag", 2,
+              "Schritte", 1, 4, 1, "Regel",
+              "Regel 5: Entladen CST-Behälter (1) + Bereitstellen/Laden letzte Meile (2)."),
+        Param("count_ch_loading", "Beladen CST-Behälter am Konsolidierungshub als Zusatz-Umschlag zählen",
+              "Distributionshub & Umschlag", False, kind="toggle", source="Annahme",
+              note="Standard: hebt sich mit dem LKW-Beladen auf (Mentorenfrage)."),
+        Param("chilled_handling", "Aufschlag gekühlter Umschlag", "Distributionshub & Umschlag", 20, "%",
+              0, 60, 5, "Annahme", "Referenz: Kühlfahrzeuge +20 % (Citytrans, Datenpaket Blatt 1)."),
+        Param("unload_min", "Umladezeit pro Umschlag", "Distributionshub & Umschlag", 1.0, "min/EUP",
+              0.5, 6.0, 0.25, "Team", "Team-Annahme 1 min/Umschlag; Swiss Post: 5 min pro 1'000 kg."),
+        Param("dwell_h", "Ø Pufferzeit im Hub bis Tourstart", "Distributionshub & Umschlag", 0.5, "h",
+              0.0, 4.0, 0.25, "Annahme", "Kommissionierung/Bereitstellung."),
+        Param("m2_per_eup", "Flächenbedarf pro Palette Tagesdurchsatz", "Distributionshub & Umschlag", 2.0,
+              "m²", 0.5, 6.0, 0.25, "Annahme", "Bereitstellfläche inkl. Verkehrsfläche (Blatt 3: eigene Annahme)."),
+        Param("fleet_m2", "Fläche pro Fahrzeug (Abstellen/Laden)", "Distributionshub & Umschlag", 30, "m²",
+              5, 80, 5, "Annahme", "Abstellplatz inkl. Ladeinfrastruktur."),
+        Param("rent_level", "Miete: Position in der CST-Spanne der Lage", "Distributionshub & Umschlag", 50,
+              "%", 0, 100, 5, "CST-Spanne", "Lage (Stadtrand/Innenstadt) kommt vom gewählten Hub-Standort."),
+        Param("build_instead_of_rent", "Neubau statt Miete (CST-Referenzhub City)",
+              "Distributionshub & Umschlag", False, kind="toggle", source="CST",
+              note="Kapitalkosten pro m² = Investition/GF × Annuitätsfaktor (40 J., 4 %), ohne Land."),
+
+        # ---------------- Letzte Meile ----------------
+        Param("lm_vehicle", "Fahrzeug letzte Meile", "Letzte Meile", "van_electric", kind="select",
+              source="Team", options={k: VEHICLE_LABELS[k] for k in
+                                      ("van_electric", "truck18_electric", "cargo_bike", "van_diesel")},
+              note="Fahrzeuge ≤ 3,5 t dürfen vor 05:00 fahren (kein Nachtfahrverbot)."),
+        Param("cap_eup_van", "Kapazität Lieferwagen 3,5 t", "Letzte Meile", 3, "EUP", 1, 5, 1, "Annahme",
+              "Laderaum ≈ 3 EUP bzw. 6 Rollcontainer; Gewicht limitiert auf CST-Nutzlast 0,85 t."),
+        Param("cap_eup_truck18", "Kapazität E-LKW 18 t", "Letzte Meile", 15, "EUP", 8, 18, 1, "Annahme",
+              "Wie Strassen-LKW."),
+        Param("cap_eup_bike", "Kapazität E-Cargo-Bike", "Letzte Meile", 0.5, "EUP", 0.25, 1.0, 0.25,
+              "Annahme", "1 Rollcontainer (= 0,5 EUP) pro Fahrt."),
+        Param("cap_kg_bike", "Nutzlast E-Cargo-Bike", "Letzte Meile", 200, "kg", 100, 400, 10, "Annahme",
+              "Schwerlast-Cargo-Bike mit Anhänger."),
+        Param("v_city", "Ø Geschwindigkeit Stadt (Fahrzeug)", "Letzte Meile", 15, "km/h", 6, 30, 1,
+              "Annahme", "Innerstädtisch inkl. Ampeln, gilt für Strasse und Hub."),
+        Param("v_bike", "Ø Geschwindigkeit Cargo-Bike", "Letzte Meile", 14, "km/h", 8, 25, 1, "Annahme",
+              "Velowege, keine Parkplatzsuche."),
+        Param("city_detour", "Umwegfaktor Stadt", "Letzte Meile", 1.3, "×", 1.0, 1.8, 0.05, "Annahme",
+              "Strassennetz vs. Luftlinie."),
+        Param("stop_time_min", "Fixe Zeit pro Stopp", "Letzte Meile", 10, "min", 2, 30, 1, "Annahme",
+              "Parkieren, Übergabe, Unterschrift."),
+        Param("unload_min_per_t", "Entladezeit pro Tonne", "Letzte Meile", 5, "min/t", 2, 20, 1, "CST",
+              "Swiss Post Cargo: 5 min pro 1'000 kg (Datenpaket Blatt 4)."),
+        Param("load_time_lm", "Beladen pro Tour am Hub", "Letzte Meile", 0.25, "h/Tour", 0.0, 1.0, 0.05,
+              "Annahme", "Ware steht bereit (Cross-Dock)."),
+        Param("k_tsp", "Daganzo-Konstante k (Tourlänge)", "Letzte Meile", 0.75, "", 0.5, 1.1, 0.01,
+              "Annahme", "Tourlänge ≈ k·√(n·A); Literatur 0,7–0,9; mit OR-Tools kalibrierbar."),
+        Param("max_shift_h", "Max. Schichtdauer Fahrer", "Letzte Meile", 9.0, "h", 6, 11, 0.5, "Regel",
+              "ARV 1: Lenk- und Arbeitszeit; vereinfachte Obergrenze."),
+
+        # ---------------- Fahrzeugkostensätze ----------------
+        *[p for key in ("van_diesel", "van_electric", "truck18_diesel", "truck18_electric") for p in (
+            Param(f"{key}_var", f"{VEHICLE_LABELS[key]}: variabel", "Fahrzeugkostensätze", v[key].var_chf_km,
+                  "CHF/km", 0.0, 4.0, 0.01, "CST", "ASTAG-Kostenmodell (Datenpaket Blatt 2)."),
+            Param(f"{key}_fix", f"{VEHICLE_LABELS[key]}: fix (inkl. Chauffeur)", "Fahrzeugkostensätze",
+                  v[key].fix_chf_h, "CHF/h", 20.0, 200.0, 0.5, "CST", "Enthält Lohn, Ablöser, Sozialleistungen."),
+            Param(f"{key}_payload", f"{VEHICLE_LABELS[key]}: Nutzlast", "Fahrzeugkostensätze",
+                  v[key].payload_t, "t", 0.3, 30.0, 0.05, "CST", ""),
+        )],
+        Param("cargo_bike_var", "E-Cargo-Bike: variabel", "Fahrzeugkostensätze", 0.10, "CHF/km", 0.0, 1.0,
+              0.01, "Annahme", "Unterhalt, Energie, Reifen."),
+        Param("cargo_bike_fix", "E-Cargo-Bike: fix inkl. Fahrer", "Fahrzeugkostensätze", 42.0, "CHF/h",
+              20.0, 90.0, 0.5, "Annahme",
+              "Fahrerlohn ≈ 31 CHF/h × 1,19 Sozialabgaben + Fahrzeug (≈ 15'000 CHF / 5 J. / 2'000 h)."),
+
+        # ---------------- Personal ----------------
+        Param("wage_year", "Bruttojahreslohn Lager (Median ZH)", "Personal", cst.wage_year, "CHF/Jahr",
+              40000, 90000, 500, "CST", "lohncheck.ch Q1 2026. Skaliert den Personalanteil im Umschlag."),
+        Param("social_rate", "Arbeitgeberbeiträge", "Personal", cst.social_rate * 100, "%", 10, 30, 0.5,
+              "CST", "ASTAG-Basis."),
+        Param("paid_hours", "Bezahlte Stunden pro Jahr", "Personal", cst.paid_hours_year, "h", 1600, 2200,
+              10, "CST", "Planungsannahme CST."),
+        Param("offhours", "Off-Hours-Zuschlag (vor 07:00 / nachts)", "Personal", cst.offhours_surcharge * 100,
+              "%", 0, 100, 5, "CST", "Citytrans 04/2025: +50 % auf Fahrzeug- und Personalstunden."),
+        Param("handling_min_per_eup", "Personalzeit pro Umschlag", "Personal", 3.0, "min/EUP", 1, 10, 0.5,
+              "Annahme", "Für Personalplanung (FTE); Kosten stecken im Umschlagsatz."),
+
+        # ---------------- Emissionen ----------------
+        Param("ef_truck18_diesel", "Emissionsfaktor LKW 18 t Diesel", "Emissionen", 0.95, "kg CO2e/km",
+              0.4, 2.0, 0.01, "Annahme", "Platzhalter – mobitool v3.1 Wert eintragen."),
+        Param("ef_van_diesel", "Emissionsfaktor Lieferwagen Diesel", "Emissionen", cst.ef_van_diesel,
+              "kg CO2e/km", 0.1, 1.0, 0.01, "CST", "mobitool v3.0 (Datenpaket Blatt 8)."),
+        Param("kwh_per_km_van", "Verbrauch E-Lieferwagen", "Emissionen", 0.25, "kWh/km", 0.1, 0.5, 0.01,
+              "Annahme", "Herstellerangaben typ. 0,2–0,3 kWh/km."),
+        Param("kwh_per_km_truck18", "Verbrauch E-LKW 18 t", "Emissionen", 1.0, "kWh/km", 0.6, 1.6, 0.05,
+              "CST", "Praxis ≈ 100 kWh/100 km (konservativ 150, Datenpaket Blatt 1)."),
+        Param("ef_electricity", "Strom-Mix ewz", "Emissionen", cst.ef_electricity_kwh, "kg CO2e/kWh",
+              0.0, 0.5, 0.001, "CST", "ewz-Stromkennzeichnung 2022 (nur Betrieb)."),
+    ]
+    return {p.key: p for p in P}
+
+
+def defaults(params: dict[str, Param]) -> dict[str, Any]:
+    return {k: p.default for k, p in params.items()}

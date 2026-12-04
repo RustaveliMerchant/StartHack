@@ -224,3 +224,9 @@ __marimo__/
 
 # firstmate agent distro (separate repo)
 firstmate/
+
+# CST case data: use only for the hack, never commit or publish (handbook section 8)
+data/
+CST_Case_*
+Emission factors*
+*.xlsx
