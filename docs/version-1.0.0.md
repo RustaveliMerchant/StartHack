@@ -25,7 +25,7 @@
 ```bash
 pip install -r requirements.txt
 streamlit run app.py          # http://localhost:8501
-python -m pytest -q tests     # 8 Tests: Handrechnung = Code, Regeln, Routing
+python -m pytest -q tests     # Handrechnung = Code, Regeln, Routing
 ```
 
 Die CST-Excel-Datei wird **zur Laufzeit** gelesen (`cst/cst_data.py`). Gesucht wird in `CST_DATA_FILE`, `data/cst_data_*.xlsx` oder unter dem Originalnamen `CST_Case_Pitch_START_Hack_2026_*.pdf`. Achtung: Die Case-Dateien haben vertauschte Endungen; diese «.pdf» ist in Wirklichkeit die Excel-Datei. Im Code steht keine einzige CST-Zahl.

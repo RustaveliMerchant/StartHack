@@ -32,8 +32,8 @@ class Param:
     step: float | None = None
     source: str = "Annahme"
     note: str = ""
-    kind: str = "slider"  # slider | select | toggle
-    options: dict[str, str] = field(default_factory=dict)  # select: value -> label
+    kind: str = "slider"  # slider | select | toggle | multiselect
+    options: dict[str, str] = field(default_factory=dict)  # select or multiselect: value -> label
 
 
 GROUPS = [
@@ -55,6 +55,18 @@ VEHICLE_LABELS = {
     "truck18_diesel": "LKW 18 t Diesel",
     "truck18_electric": "E-LKW 18 t",
     "cargo_bike": "E-Cargo-Bike",
+}
+
+ROUTING_PARAMS = {
+    prm.key: prm for prm in (
+        Param("routing_time_limit_s", "Solver-Zeitbudget gesamt", "Touren", 4,
+              "s", 2, 30, 1, "Annahme", "Gemeinsames Suchbudget für alle Strassen- und Hub-Gruppen."),
+        Param("routing_hub_fleet", "Fahrzeugtypen ab Hub", "Touren", [], kind="multiselect",
+              options={k: VEHICLE_LABELS[k] for k in
+                       ("van_electric", "truck18_electric", "cargo_bike", "van_diesel")},
+              source="Annahme", note="Leer: Fahrzeug aus dem Regler Letzte Meile. Auswahl: erlaubte Typen "
+                                    "mit eigenen Sätzen, Kapazitäten und Geschwindigkeiten."),
+    )
 }
 
 
@@ -250,7 +262,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("ef_electricity", "Strom-Mix ewz", "Emissionen", cst.ef_electricity_kwh, "kg CO2e/kWh",
               0.0, 0.5, 0.001, "CST", "ewz-Stromkennzeichnung 2022 (nur Betrieb)."),
     ]
-    return {p.key: p for p in P}
+    return {p.key: p for p in P} | ROUTING_PARAMS
 
 
 def defaults(params: dict[str, Param]) -> dict[str, Any]:
