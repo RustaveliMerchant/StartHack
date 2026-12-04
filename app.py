@@ -20,15 +20,49 @@ from cst.demand import SHIPPER_LABELS, WINDOW_LABELS, build_shipments, merge_by_
 from cst.geo import kreis4_area_km2, kreis4_boundary
 from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_candidate,
                           evaluate_candidates)
-from cst.model import breakeven_grid, evaluate, fmt_h, tornado, vehicle_spec
-from cst.params import GROUPS, build_params
-from cst.routing import solve_vrptw, vehicles_needed
+from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehicle_spec
+from cst.params import GROUPS, VEHICLE_LABELS, build_params
+from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
 
 def chf(x: float, d: int = 2) -> str:
     return f"{x:,.{d}f}".replace(",", "'")
+
+
+@st.cache_data(show_spinner=False, max_entries=128)
+def cached_routing_job(depot, stops, fleet, settings, depot_detour, depot_speed,
+                       earliest_dep, load_h, time_limit_s):
+    return solve_vrptw(depot, list(stops), fleet, dict(settings), depot_detour=depot_detour,
+                       depot_speed=depot_speed, earliest_dep=earliest_dep, load_h=load_h,
+                       time_limit_s=time_limit_s)
+
+
+def cached_vrptw(depot, stops, fleet, p, *, depot_detour, depot_speed, earliest_dep, load_h, time_limit_s):
+    settings = tuple((key, p[key]) for key in SOLVER_PARAMS)
+    return cached_routing_job(depot, tuple(stops), fleet, settings, depot_detour, depot_speed,
+                              earliest_dep, load_h, time_limit_s)
+
+
+def routed_chain_cost(results, analytic, p, cst):
+    """Reprice tours at their own rates and retain the analytical hub overhead."""
+    cost = sum(value for item, value in analytic.items.items()
+               if item in ("Umschlag am Hub", "Off-Hours-Zuschlag Hub-Personal", "Hubfläche"))
+    for rr in results.values():
+        for route in rr.routes:
+            veh = vehicle_spec(route.vehicle, p)
+            surcharge = 0.0
+            if p["cost_basis"] == "market" and veh.key != "cargo_bike":
+                surcharge += cst.congestion_surcharge
+            if veh.diesel and (p["cost_basis"] == "market" or p["fuel_correction"]):
+                surcharge += cst.fuel_surcharge
+            cost += route.cost * (1 + surcharge)
+    return cost
+
+
+def apply_routing_k(k):
+    st.session_state["p_k_tsp"] = k
 
 
 # --------------------------------------------------------------------------- data
@@ -259,80 +293,147 @@ with tabs[1]:
 
 # =========================================================================== TAB 3
 with tabs[2]:
-    st.subheader("Optimierte Touren mit Zeitfenstern und Kapazitäten (Google OR-Tools)")
+    st.subheader("Optimierte Touren mit Zeitfenstern und Kapazitäten")
+    fleet_param = PARAMS["routing_hub_fleet"]
+    limit_param = PARAMS["routing_time_limit_s"]
+    st.session_state.setdefault(f"p_{fleet_param.key}", fleet_param.default)
+    st.session_state.setdefault(f"p_{limit_param.key}", limit_param.default)
     c1, c2, c3 = st.columns(3)
-    which = c1.radio("Kette", ["Hub (letzte Meile)", "Strasse (pro Versender, ohne Anteilsrechnung)"])
-    tlimit = c2.slider("Rechenzeit Solver [s]", 2, 30, 6)
-    run = c3.button("▶ Touren optimieren", type="primary", width="stretch")
-    if run:
-        out = []
-        if which.startswith("Hub"):
-            veh = vehicle_spec(p["lm_vehicle"], p)
-            stops = merge_by_customer(ships) if p["bundling"] else ships
-            groups = {"gebündelt": stops} if p["bundling"] else {
-                s: [x for x in stops if x.shipper == s] for s in sorted({x.shipper for x in stops})}
-            for g, st_list in groups.items():
-                rr = solve_vrptw((dh.lat, dh.lon), st_list, veh, p, depot_detour=p["city_detour"],
-                                 depot_speed=veh.v_city,
-                                 earliest_dep=max(p["ops_start"], p["night_ban_end"]) if veh.heavy else p["ops_start"],
-                                 load_h=p["load_time_lm"], time_limit_s=tlimit)
-                out.append((g, rr, (dh.lat, dh.lon)))
-        else:
-            veh = vehicle_spec(p["road_vehicle"], p)
-            for s_ in sorted({x.shipper for x in ships}):
-                st_list = [x for x in ships if x.shipper == s_]
-                rr = solve_vrptw((ch.lat, ch.lon), st_list, veh, p, depot_detour=p["road_detour"],
-                                 depot_speed=p["v_motorway"] / p["congestion_factor"],
-                                 earliest_dep=p["night_ban_end"] if veh.heavy else 0.0,
-                                 load_h=p["load_time_road"], time_limit_s=tlimit)
-                out.append((f"Versender {s_}", rr, (ch.lat, ch.lon)))
-        st.session_state["routing"] = (which, out, p["lm_vehicle"] if which.startswith("Hub") else p["road_vehicle"])
-    if "routing" in st.session_state:
-        which_s, out, vkey = st.session_state["routing"]
-        tot_cost = sum(rr.cost for _, rr, _ in out)
-        tot_eup = sum(sum(s.eup for s in rr.stops) for _, rr, _ in out)
-        unserved = sum(len(rr.unserved) for _, rr, _ in out)
-        a, b, c, d_ = st.columns(4)
-        a.metric("Touren", sum(rr.tours for _, rr, _ in out))
-        b.metric("Fahrzeuge (Touren verkettet)", sum(vehicles_needed(rr.routes) for _, rr, _ in out))
-        c.metric("Kosten Fahrzeuge pro EUP", f"CHF {chf(tot_cost / tot_eup if tot_eup else 0)}")
-        d_.metric("Nicht bedient", unserved)
-        if which_s.startswith("Hub"):
-            ana = hub.items_per_eup().get("Letzte Meile: Fahrt & Stunden", 0)
-            st.caption(f"Vergleich analytisches Modell: CHF {chf(ana)}/EUP. Kalibrierung k: "
-                       + ", ".join(f"{g}: lokale km OR-Tools {rr.local_km:.1f}" for g, rr, _ in out))
-        mm = folium.Map(location=[47.378, 8.525], zoom_start=14, tiles="OpenStreetMap")
+    fleet_keys = c1.multiselect(
+        fleet_param.label, list(fleet_param.options), key=f"p_{fleet_param.key}",
+        format_func=fleet_param.options.__getitem__,
+        placeholder=VEHICLE_LABELS[p["lm_vehicle"]],
+        help=f"{fleet_param.source} · {fleet_param.note}",
+    )
+    tlimit = c2.slider(f"{limit_param.label} [{limit_param.unit}]", limit_param.min, limit_param.max,
+                       step=limit_param.step, key=f"p_{limit_param.key}",
+                       help=f"{limit_param.source} · {limit_param.note}")
+    p[fleet_param.key], p[limit_param.key] = fleet_keys, tlimit
+    if c3.button("▶ Touren optimieren", type="primary", width="stretch"):
+        st.session_state["routing_live"] = True
+
+    if st.session_state.get("routing_live"):
+        road_groups = shipment_groups(ships, bundled=False)
+        hub_groups = shipment_groups(ships, bundled=p["bundling"])
+        group_budget = tlimit / (len(road_groups) + len(hub_groups))
+        hub_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys or [p["lm_vehicle"]]))
+        road_fleet = (vehicle_spec(p["road_vehicle"], p),)
+        with st.spinner("Touren für Hub und Strasse berechnen …"):
+            hub_results = solve_hub_routes(p, dh, hub_groups, hub_fleet, group_budget, solve=cached_vrptw)
+            road_results = {
+                label: cached_vrptw(
+                    (ch.lat, ch.lon), stops, road_fleet, p, depot_detour=p["road_detour"],
+                    depot_speed=p["v_motorway"] / p["congestion_factor"], earliest_dep=0.0,
+                    load_h=p["load_time_road"], time_limit_s=group_budget,
+                )
+                for label, stops in road_groups.items()
+            }
+
+        dedicated_road = road_chain(ships, ch, p | {"road_shared": False}, CST, kreis4_area_km2())
+        chains = [
+            ("Strasse", road_results, ch, dedicated_road, "Fahrzeug: Fahrt & Stunden", "#a24f06"),
+            ("Hub", hub_results, dh, hub, "Letzte Meile: Fahrt & Stunden", "#166d85"),
+        ]
+        comparison = {}
+        complete_costs = {}
+        statuses, unserved_rows, route_rows = [], [], []
+        mm = folium.Map(location=[dh.lat, dh.lon], zoom_start=14, tiles="OpenStreetMap")
         for ring in kreis4_boundary():
             folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(mm)
-        colors = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#46f0f0", "#f032e6", "#bcf60c",
-                  "#008080", "#9a6324", "#800000", "#808000", "#000075", "#808080"]
-        rows, ci = [], 0
-        for g, rr, depot in out:
-            for ri_, rt in enumerate(rr.routes):
-                col = colors[ci % len(colors)]
-                ci += 1
-                pts = [depot] + [(rr.stops[k].lat, rr.stops[k].lon) for k in rt.stops]
-                if which_s.startswith("Hub"):
-                    pts = pts + [depot]
-                else:
-                    pts = pts[1:]
-                folium.PolyLine(pts, color=col, weight=3, opacity=0.85,
-                                tooltip=f"{g} Tour {ri_ + 1}: {fmt_h(rt.start_h)}–{fmt_h(rt.end_h)}").add_to(mm)
-                for k in rt.stops:
-                    s = rr.stops[k]
-                    folium.CircleMarker([s.lat, s.lon], radius=4, color=col, fill=True, fill_opacity=1,
-                                        tooltip=f"{s.name} · {s.eup:.2f} EUP · {WINDOW_LABELS[s.window]}").add_to(mm)
-                rows.append({"Gruppe": g, "Tour": ri_ + 1, "Start": fmt_h(rt.start_h), "Ende": fmt_h(rt.end_h),
-                             "Stopps": len(rt.stops), "EUP": round(rt.eup, 2), "kg": round(rt.kg),
-                             "km": round(rt.km, 1), "Std.": round(rt.hours, 2), "Kosten CHF": round(rt.cost)})
-        if which_s.startswith("Hub"):
-            folium.Marker([dh.lat, dh.lon], tooltip=dh.name, icon=folium.Icon(color="purple", icon="warehouse",
-                                                                               prefix="fa")).add_to(mm)
-        st_folium(mm, height=520, use_container_width=True, returned_objects=[])
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+
+        for chain, results, depot, analytic, vehicle_item, color in chains:
+            tours = sum(rr.tours for rr in results.values())
+            visits = sum(len(rr.stops) for rr in results.values())
+            missed = sum(len(rr.unserved) for rr in results.values())
+            eup = sum(rt.eup for rr in results.values() for rt in rr.routes)
+            complete = visits > 0 and missed == 0 and eup > 0
+            routed_vehicle = sum(rr.cost for rr in results.values()) / eup if eup else None
+            analytic_vehicle = analytic.items_per_eup().get(vehicle_item, 0)
+            is_hub = chain == "Hub"
+            if complete:
+                complete_costs[chain] = routed_chain_cost(results, analytic, p, CST) / eup
+
+            comparison[chain] = {
+                "Touren": str(tours),
+                "Fahrzeuge (Touren verkettet)": str(sum(vehicles_needed(rr.routes) for rr in results.values())),
+                "Fahrzeugstunden inkl. Beladung": chf(sum(rr.hours for rr in results.values())),
+                "Teilladungen / Stopps bedient": f"{visits - missed} / {visits}",
+                "EUP bedient": f"{chf(eup)} / {chf(analytic.eup_day)}",
+                "Fahrt & Stunden OR-Tools (CHF/bediente EUP)": chf(routed_vehicle) if eup else "–",
+                "Fahrt & Stunden analytisch (CHF/EUP)": chf(analytic_vehicle),
+                "Δ Fahrt & Stunden OR-Tools − analytisch (CHF/EUP)":
+                    f"{routed_vehicle - analytic_vehicle:+.2f}" if complete else "–",
+                "Kettenkosten OR-Tools (CHF/EUP)": chf(complete_costs[chain]) if complete else "–",
+                "Kettenkosten analytisch (CHF/EUP)": chf(analytic.per_eup),
+                "Δ Kettenkosten OR-Tools − analytisch (CHF/EUP)":
+                    f"{complete_costs[chain] - analytic.per_eup:+.2f}" if complete else "–",
+            }
+            layer = folium.FeatureGroup(name=chain).add_to(mm)
+            folium.Marker([depot.lat, depot.lon], tooltip=depot.name).add_to(layer)
+            for label, rr in results.items():
+                group = f"Versender {label}" if label in SHIPPER_LABELS else label
+                statuses.append({"Kette": chain, "Gruppe": group, "Plan": rr.status,
+                                 "Solver": rr.solver_status.removeprefix("ROUTING_") or "–",
+                                 "Nicht bedient": len(rr.unserved)})
+                for k in rr.unserved:
+                    stop = rr.stops[k]
+                    unserved_rows.append({"Kette": chain, "Gruppe": group, "Stopp": stop.name,
+                                          "Zeitfenster": WINDOW_LABELS[stop.window], "EUP": round(stop.eup, 3)})
+                for i, route in enumerate(rr.routes, start=1):
+                    depot_point = (depot.lat, depot.lon)
+                    points = [depot_point] + [(rr.stops[k].lat, rr.stops[k].lon) for k in route.stops] + [depot_point]
+                    vehicle = VEHICLE_LABELS[route.vehicle]
+                    tooltip = f"{chain} · {group} · Tour {i} · {vehicle} · {fmt_h(route.start_h)}–{fmt_h(route.end_h)}"
+                    folium.PolyLine(points, color=color, weight=3, opacity=0.8,
+                                    dash_array=None if is_hub else "7 5", tooltip=tooltip).add_to(layer)
+                    for point in points[1:-1]:
+                        folium.CircleMarker(point, radius=3, color=color, fill=True, tooltip=tooltip).add_to(layer)
+                    route_rows.append({"Kette": chain, "Gruppe": group, "Tour": i, "Fahrzeug": vehicle,
+                                       "Start Beladung": fmt_h(route.start_h), "Ende": fmt_h(route.end_h),
+                                       "Stopps": len(route.stops), "EUP": round(route.eup, 2), "kg": round(route.kg),
+                                       "km": round(route.km, 1), "Std.": round(route.hours, 2),
+                                       "Kosten CHF": round(route.cost, 2)})
+
+        st.table(pd.DataFrame(comparison))
+        st.caption("Strasse mit eigenen Touren pro Versender und voller Anfahrt. Der Hub übernimmt Umschlag und "
+                   "Flächenkosten aus dem analytischen Modell. Die Hub-Kettenkosten gelten vor dem Funicular-Hauptlauf. "
+                   "Die Hub-Analytik verwendet das Fahrzeug aus dem Regler Letzte Meile.")
+        if len(complete_costs) == len(chains):
+            st.metric("Max. Hauptlauf aus optimierten Touren (CHF/EUP)",
+                      chf(complete_costs["Strasse"] - complete_costs["Hub"]))
+
+        st.dataframe(pd.DataFrame(statuses), hide_index=True, width="stretch")
+        if unserved_rows:
+            st.warning("Die Touren lassen Teilladungen oder Stopps offen. Der Kettenvergleich und die "
+                       "Kalibrierung benötigen vollständige Bedienung der jeweils verwendeten Kette.")
+            st.dataframe(pd.DataFrame(unserved_rows), hide_index=True, width="stretch")
+
+        k_fit = calibrate_k(p, CST, dh, ships=ships, results=hub_results)
+        with st.expander("Daganzo-Kalibrierung", expanded=True):
+            st.latex(r"k = \frac{L_{\mathrm{lokal,\ OR\text{-}Tools}}}"
+                     r"{f_{\mathrm{Stadt}} \sum_g \sqrt{n_g A}}")
+            st.caption("Lokale km zählen zwischen Stopps, ohne Depotfahrten. Die Summe verwendet die analytischen "
+                       "Versender- und Zeitfenstergruppen und zählt die Stopps vor der Aufteilung grosser Lieferungen.")
+            if k_fit is None:
+                st.info("Für einen Schätzwert braucht der Hub vollständige Touren mit Verbindungen zwischen Stopps.")
+            else:
+                k_param = PARAMS["k_tsp"]
+                step_count = round((k_fit - k_param.min) / k_param.step)
+                slider_k = round(min(k_param.max, max(k_param.min, k_param.min + step_count * k_param.step)), 10)
+                local_km = sum(rr.local_km for rr in hub_results.values())
+                analytic_km = sum(block.km_local for block in hub.blocks)
+                st.write(f"Lokale km · OR-Tools {chf(local_km)} · Analytik {chf(analytic_km)}  "
+                         f"\nGeschätzt k = {chf(k_fit, 3)} · Regler {chf(p['k_tsp'])}")
+                if not k_param.min <= k_fit <= k_param.max:
+                    st.caption(f"Der Regler übernimmt den nächsten zulässigen Wert ({chf(slider_k)}).")
+                st.button("k übernehmen", on_click=apply_routing_k, args=(slider_k,))
+
+        folium.LayerControl().add_to(mm)
+        st_folium(mm, height=520, use_container_width=True, returned_objects=[], key="routing_comparison")
+        if route_rows:
+            st.dataframe(pd.DataFrame(route_rows), hide_index=True, width="stretch")
     else:
-        st.info("Klicke auf **Touren optimieren**. Der Solver plant echte Touren zu den OSM-Kunden mit harten "
-                "Zeitfenstern, Paletten- und Gewichtskapazität und dem Nachtfahrverbot.")
+        st.info("Touren optimieren startet den Vergleich. Danach werden Touren bei geänderten Annahmen neu berechnet.")
 
 # =========================================================================== TAB 4
 with tabs[3]:
