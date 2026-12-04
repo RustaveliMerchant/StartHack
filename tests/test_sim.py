@@ -69,3 +69,20 @@ def test_standard_day_is_fast_and_repeatable(standard_day):
     day = simulate_day(*standard_day)
     assert perf_counter() - start < 2
     assert day == simulate_day(*standard_day)
+
+
+@pytest.mark.parametrize(("start_h", "minutes", "hits"), [
+    (2.0, 360, True),    # starts with the 02:00-05:00 intake window
+    (4.5, 60, True),     # inside the intake window
+    (0.0, 60, False),    # ends before intake starts at ops_start - sim_intake_min
+    (10.0, 240, False),  # midday, after the whole day's volume was delivered by ops_start
+])
+def test_outage_outside_intake_is_flagged_and_has_no_effect(standard_day, start_h, minutes, hits):
+    p, data, result = standard_day
+    normal = simulate_day(p, data, result)
+    outage = simulate_day(dict(p, sim_scenario="funicular_outage", sim_outage_start_h=start_h,
+                               sim_outage_min=minutes), data, result)
+    assert outage.outage_delays_intake is hits
+    assert not normal.outage_delays_intake
+    if not hits:
+        assert outage.metrics == normal.metrics

@@ -272,7 +272,7 @@ def simulation_params() -> dict[str, Param]:
         Param("sim_peak_pct", "Zusätzliche Nachfrage", group, 50, "%", 0, 200, 5,
               note="Spitzentag mit proportional mehr EUP, Stopps und Touren je Zeitfenster bei gleicher Flotte."),
         Param("sim_outage_start_h", "Ausfallbeginn Funicular", group, 2.0, "Uhr", 0.0, 23.75, 0.25,
-              note="Testet einen Stillstand zu einer frei wählbaren Tageszeit. Standard ist der Beginn der morgendlichen Anlieferung."),
+              note="Testet einen Stillstand zu einer frei wählbaren Tageszeit. Standard ist der Beginn der morgendlichen Anlieferung. Da das Tagesvolumen bis zum Tourbeginn vorgeliefert wird, wirkt nur ein Ausfall, der in den geplanten Behälterzulauf fällt."),
         Param("sim_outage_min", "Ausfalldauer Funicular", group, 240, "min", 0, 1440, 15,
               note="Vier Stunden als Standardstressfall. Die aufgelaufenen Behälter folgen nach Wiederanlauf im CST-Takt."),
         Param("sim_absent_staff", "Ausfallendes Personal", group, 2, "Personen", 1, 20, 1,

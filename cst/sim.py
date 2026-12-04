@@ -67,6 +67,7 @@ class SimulationResult:
     minimum_staff: int | None
     staffing_limit: int
     fleet_size: int
+    outage_delays_intake: bool
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,7 @@ class _Plan:
     unload_min: float
     load_min: float
     docks: int
+    outage_delays_intake: bool
 
 
 def _container_loads(quantity: float, capacity: float) -> tuple[float, ...]:
@@ -152,17 +154,19 @@ def _build_plan(p: dict, cst: CSTData, result: ScenarioResult) -> _Plan:
     outage_start = p["sim_outage_start_h"] * 60
     outage_end = outage_start + p["sim_outage_min"] if scenario == "funicular_outage" else outage_start
     containers = []
+    outage_hit = False
     previous = intake_start - cycle
     for tour_id, tour in enumerate(tours):
         for eup in tour.loads:
             arrival = max(previous + cycle, intake_start + len(containers) * spacing)
             if outage_start <= arrival < outage_end:
                 arrival = outage_end
+                outage_hit = True
             containers.append((arrival, tour_id, eup))
             previous = arrival
 
     return _Plan(tuple(tours), tuple(fleet), tuple(containers), intake_start,
-                 p["unload_min"] + p["handling_min_per_eup"], load_min, p["sim_docks"])
+                 p["unload_min"] + p["handling_min_per_eup"], load_min, p["sim_docks"], outage_hit)
 
 
 def _run(plan: _Plan, staff_count: int, *, record_samples: bool = False) -> tuple[DayMetrics, tuple[MinuteSample, ...]]:
@@ -289,4 +293,5 @@ def simulate_day(p: dict, cst: CSTData, result: ScenarioResult) -> SimulationRes
             if trial.on_time_share >= target:
                 minimum = crew
                 break
-    return SimulationResult(metrics, samples, available, minimum, limit, sum(plan.fleet))
+    return SimulationResult(metrics, samples, available, minimum, limit, sum(plan.fleet),
+                            plan.outage_delays_intake)

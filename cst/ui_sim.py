@@ -75,6 +75,14 @@ def render_sim_tab(p: dict, cst: CSTData, result: ScenarioResult) -> None:
 
     day = simulate_day(p | settings, cst, result)
     m = day.metrics
+    if scenario == "funicular_outage" and not day.outage_delays_intake:
+        st.info(
+            "Das gewählte Ausfallfenster trifft keinen geplanten Behälterzulauf. Die Simulation liefert "
+            "das ganze Tagesvolumen im Anlieferfenster vor dem geplanten Tourbeginn (`ops_start`) per "
+            "Funicular an. Ein Ausfall vor oder nach diesem Zulauf verschiebt deshalb keine Ankunft, "
+            "und das Ergebnis entspricht dem Normalbetrieb. Für eine Wirkung muss der Ausfall in das "
+            "Anlieferfenster fallen."
+        )
     punctuality = "—" if m.on_time_share is None else f"{m.on_time_share:.1%}"
     staff = "—"
     if day.minimum_staff is not None:
