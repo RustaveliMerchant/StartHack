@@ -641,7 +641,7 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
         "stop_time_min": ("Fixe Zeit pro Stopp auf der letzten Meile (min)", "Stoppzeit letzte Meile",
                           "19_stoppzeit.png", "min"),
         "load_time_lm": ("Beladen pro Tour am Hub (min)", "Beladen am Hub", "20_beladen.png", "min"),
-        "__eup_factor": ("Paletten je Kunde und Tag (EUP, log. Skala)", "Paletten je Kunde",
+        "__eup_factor": ("Paletten je Kunde und Tag (EUP)", "Paletten je Kunde",
                          "21_paletten_je_kunde.png", "EUP"),
     }[key]
     xlabel, name, fname, unit = cfg
@@ -653,7 +653,6 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
         road_today = next(r["road"] for r in rows if abs(r["v"] - (1.0 if key == "__eup_factor" else r["v"])) < 1e-9
                           and (key != "__eup_factor" or r["v"] == 1.0))
         if key == "__eup_factor":
-            ax.set_xscale("log")
             ax.plot([r["x"] for r in rows], [r["road"] for r in rows], "--", color=ROAD, lw=2,
                     label="LKW bei gleicher Menge je Kunde", zorder=3)
             road_line = [r["road"] for r in ok]
@@ -675,15 +674,16 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
         # today
         bx = base_x[scale]
         b = min(ok, key=lambda r: abs(r["x"] - bx))
-        ax.axvline(bx, color=MUTED, ls=":", lw=1.3)
-        ax.scatter([b["x"]], [b["hub"]], s=90, color=NAVY, zorder=6)
-        ax.annotate(f"heute: {chf(b['x'], 2 if unit == 'EUP' else 0)} {unit}\n{chf(b['hub'], 0)} CHF/EUP",
-                    (b["x"], b["hub"]), xytext=(10, -42), textcoords="offset points", fontsize=9, color=NAVY,
-                    weight="bold")
-        # optimum and limit
-        best = min(ok, key=lambda r: r["hub"])
-        ax.scatter([best["x"]], [best["hub"]], s=180, marker="*", color=GOLD, edgecolor=NAVY, zorder=7,
-                   label="Optimum (tiefste CST-Kosten)")
+        if key != "load_time_lm":
+            ax.axvline(bx, color=MUTED, ls=":", lw=1.3)
+        if key == "__eup_factor":
+            ax.scatter([b["x"]], [b["hub"]], s=90, color=NAVY, zorder=6)
+            ax.annotate(f"heute: {chf(b['x'], 2)} {unit}\n{chf(b['hub'], 0)} CHF/EUP",
+                        (b["x"], b["hub"]), xytext=(14, 14), textcoords="offset points", fontsize=9, color=NAVY,
+                        weight="bold")
+            best = min(ok, key=lambda r: r["hub"])
+            ax.scatter([best["x"]], [best["hub"]], s=180, marker="*", color=GOLD, edgecolor=NAVY, zorder=7,
+                       label="Optimum (tiefste CST-Kosten)")
         if key == "__eup_factor":
             knee = next((a for a, c in zip(ok, ok[1:]) if (a["hub"] - c["hub"]) / (c["x"] - a["x"]) < 2), None)
             if knee:
@@ -696,10 +696,6 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
                         (small["x"], min(small["hub"], 290)), xytext=(small["x"] * 2.2, 270), fontsize=9,
                         color=INK, arrowprops=dict(arrowstyle="->", color=INK))
         else:
-            slope = (ok[min(len(ok) - 1, ok.index(b) + 2)]["hub"] - ok[max(0, ok.index(b) - 2)]["hub"]) / (
-                ok[min(len(ok) - 1, ok.index(b) + 2)]["x"] - ok[max(0, ok.index(b) - 2)]["x"])
-            ax.text(0.03, 0.4, f"um heute: jede {unit} weniger\n= −{chf(slope, 2)} CHF/EUP",
-                    transform=ax.transAxes, fontsize=10, color=PRO, weight="bold")
             cross = _crossing(rows)
             if cross:
                 ax.axvline(cross, color=CON, lw=1.8)
@@ -713,8 +709,9 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
         ax.set_title(scale, loc="left")
         ax.set_xlabel(xlabel)
         ymax = max(ymax, road_today * 1.35)
+        ax.set_xlim(left=0)
         if key == "__eup_factor":
-            ax.set_xticks([0.2, 0.5, 1, 2, 5, 10], ["0.2", "0.5", "1", "2", "5", "10"])
+            ax.set_xlim(0, max(xs) * 1.05)
             ymax = 300
     axes[0].set_ylim(0, ymax)
     axes[0].set_ylabel("CHF pro EUP")
