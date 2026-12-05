@@ -1,6 +1,6 @@
 # StartHack 2026 – CST Letzte Meile
 
-Prototyp **v1.1.0** für den Cargo-sous-terrain-Case: Kostenmodell (TCO pro Palette, Hub-Kette vs. direkter LKW, max. zulässige Hauptlaufkosten), Routenoptimierung mit OR-Tools und Optimierung der Distributionshub-Standorte für Kreis 4 Zürich.
+Prototyp **v1.2.0** für den Cargo-sous-terrain-Case: Kostenmodell (TCO pro Palette, Hub-Kette vs. direkter LKW, max. zulässige Hauptlaufkosten), Routenoptimierung mit OR-Tools und Optimierung der Distributionshub-Standorte für Kreis 4 Zürich. Die SimPy-Simulation untersucht einen Betriebstag am Hub und auf der letzten Meile mit verschiedenen Störfällen (Tab «🏭 Hub-Simulation»).
 
 ```bash
 pip install -r requirements.txt
@@ -8,7 +8,9 @@ streamlit run app.py
 python -m pytest -q tests
 ```
 
-Theorie, Formeln, Annahmen und Ergebnisse: [docs/version-1.0.0.md](docs/version-1.0.0.md)
+Machbarkeit, gemeinsame Zeitachse und Umschlagsätze: [docs/version-1.0.1.md](docs/version-1.0.1.md). Ursprüngliche Theorie: [docs/version-1.0.0.md](docs/version-1.0.0.md)
+
+Hub-Simulation: [docs/v1.1-hub-simulation.md](docs/v1.1-hub-simulation.md)
 
 Tourenvergleich, Solver-Zeitbudget und Daganzo-Kalibrierung: [docs/v1.1-routing.md](docs/v1.1-routing.md)
 
