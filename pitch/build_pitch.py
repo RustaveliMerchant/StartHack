@@ -393,6 +393,175 @@ def chart_retail_hubs(rt: dict) -> str:
     return save(fig, "13_grossverteiler_hubs.png")
 
 
+def hhmm(t):
+    return f"{int(t):02d}:{int(round((t % 1) * 60)):02d}"
+
+
+def chart_start_time(curves: dict, base_t: float) -> str:
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.4), sharey=True)
+    for ax, (scale, rows) in zip(axes, curves.items()):
+        ts = [r["t"] for r in rows]
+        ok = [r for r in rows if r["feasible"]]
+        ax.plot(ts, [r["road"] for r in rows], color=ROAD, lw=2.6, label="Strasse (LKW direkt)", zorder=3)
+        ax.plot([r["t"] for r in ok], [r["hub"] for r in ok], "o-", color=CST, lw=2.6, ms=4,
+                label="CST-Kette ohne Hauptlauf", zorder=3)
+        ax.fill_between([r["t"] for r in ok], [r["hub"] for r in ok], [r["road"] for r in ok], color=PRO,
+                        alpha=0.15, zorder=2, label="X max = Spielraum Hauptlauf")
+        last = ok[-1]
+        bad = [r["t"] for r in rows if not r["feasible"]]
+        if bad:
+            ax.axvspan(min(bad) - 0.125, max(ts) + 0.125, color=CON, alpha=0.12, zorder=1)
+            ax.text(min(bad) - 0.05, 12, "nicht\nlieferfähig", color=CON, weight="bold", fontsize=10)
+        ax.axvline(base_t, color=MUTED, ls=":", lw=1.2)
+        ax.text(base_t + 0.04, 5, "heute", color=MUTED, fontsize=9)
+        #ax.annotate(f"letzte Startzeit {hhmm(last['t'])}\nX max {chf(last['x_max'], 0)} CHF/EUP",
+        #            (last["t"], (last["hub"] + last["road"]) / 2), xytext=(4.2, last["road"] - 25), textcoords="data",
+        #            fontsize=9.5, color=NAVY, weight="bold", arrowprops=dict(arrowstyle="->", color=NAVY))
+        first = ok[0]
+        ax.text(first["t"] + 0.05, (first["hub"] + first["road"]) / 2, f"X max {chf(first['x_max'], 0)}",
+                color=PRO, weight="bold", fontsize=11)
+        ax.set_xticks([t for t in ts if t == int(t)], [hhmm(t) for t in ts if t == int(t)])
+        ax.set_xlim(min(ts) - 0.125, max(ts) + 0.125)
+        ax.set_ylim(0, max(r["road"] for r in rows) * 1.15)
+        ax.set_title(scale, loc="left")
+        ax.set_xlabel("Frühester Ladebeginn am Distributionshub")
+    axes[0].set_ylabel("CHF pro EUP")
+    axes[0].legend(frameon=False, loc="upper left", fontsize=9)
+    fig.suptitle("Ab wann lohnt sich CST nicht mehr? Kosten je EUP nach Startzeit am Hub", color=NAVY,
+                 fontsize=15, weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.17)
+    subtitle(fig, "Später starten = weniger Runden im Frühfenster = mehr Fahrzeuge. Kippt das Frühfenster (bis "
+                  "07:00), kann die CST-Kette nicht mehr alle Kunden rechtzeitig beliefern. Strasse unverändert.")
+    return save(fig, "14_startzeit.png")
+
+
+INCOME_COLORS = {
+    "Enge Zeitfenster": "#12A07A", "Emissionsfreie Lieferung": "#34C39A", "Nacht-/Frühlieferung (vor 07:00)": "#5FD6B2",
+    "Verzicht auf Lager in der Stadt": "#9BE6CF", "Retouren": "#F2B705", "Leergut- und Ladungsträgermanagement": "#F7CF4D",
+    "Vermietung von Hubflächen": "#FBE39A", "Dienstleistungen für Gemeinden": "#FDF1CC",
+}
+
+
+def chart_income(inc: dict) -> str:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 5.8), gridspec_kw={"width_ratios": [1.35, 1]})
+    names = list(inc)
+    for y, scale in enumerate(names):
+        d = inc[scale]
+        left = 0.0
+        parts = [("Deckt die CST-Kette", d["chain"], "#CBD5E1"), ("Kostenvorsprung zum LKW (X max)", d["edge"], NAVY)]
+        parts += [(k, v, INCOME_COLORS[k]) for k, v in d["services"].items()]
+        parts += [(k, v, INCOME_COLORS[k]) for k, v in d["extras"].items()]
+        for label, v, color in parts:
+            if v <= 0.01:
+                continue
+            ax1.barh(y, v, left=left, color=color, height=0.55, zorder=3, label=label if y == 0 else None)
+            if v > 8:
+                ax1.text(left + v / 2, y, chf(v, 0), ha="center", va="center", fontsize=10, weight="bold",
+                         color="white" if color == NAVY else INK)
+            left += v
+        ax1.text(left + 2, y, f"{chf(left, 0)} CHF/EUP", va="center", fontsize=10, weight="bold", color=INK)
+        ax1.axvline(d["road"], ymin=0, ymax=1, color=ROAD, lw=0)  # keeps scale
+        ax1.plot([d["road"]] * 2, [y - 0.38, y + 0.38], color=ROAD, lw=2.2, zorder=4)
+        ax1.text(d["road"], y + 0.42, "Preis LKW heute", ha="center", fontsize=8, color=ROAD)
+    ax1.set_yticks(range(len(names)), names)
+    ax1.invert_yaxis()
+    ax1.set_xlabel("CHF pro EUP")
+    ax1.set_xlim(0, max(i["road"] + sum(i["services"].values()) + sum(i["extras"].values()) for i in inc.values()) * 1.18)
+    ax1.set_title("Was eine Palette einbringt", loc="left")
+    ax1.grid(axis="y", visible=False)
+    ax1.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
+
+    # yearly CHF above the chain cost, grouped by source
+    groups = [("Kostenvorsprung\nzum LKW", lambda d: d["edge"]),
+              ("Services\n(Zahlungs-\nbereitschaft)", lambda d: sum(d["services"].values())),
+              ("Zusatz-\nerträge", lambda d: sum(d["extras"].values()))]
+    w = 0.38
+    for j, scale in enumerate(names):
+        d = inc[scale]
+        vals = [f(d) * d["eup_day"] * d["days"] / 1e6 for _, f in groups]
+        xs = [i + (j - 0.5) * w for i in range(len(groups))]
+        ax2.bar(xs, vals, w * 0.95, color=SCALE_COLORS[scale], zorder=3, label=scale)
+        for x, v in zip(xs, vals):
+            ax2.text(x, v + 0.12, f"{v:.1f}" if v >= 0.95 else f"{v * 1000:.0f} Tsd.", ha="center", fontsize=9,
+                     weight="bold", color=INK)
+    ax2.set_xticks(range(len(groups)), [g[0] for g in groups], fontsize=9)
+    ax2.set_ylabel("Mio. CHF pro Jahr")
+    ax2.set_title("Pro Jahr: der Vorsprung zum LKW trägt", loc="left")
+    ax2.legend(frameon=False)
+    ax2.grid(axis="x", visible=False)
+    fig.suptitle("Was generiert Einkommen? Kostenvorsprung, Services und Zusatzerträge", color=NAVY, fontsize=15,
+                 weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.28, wspace=0.18)
+    z = inc[names[-1]]
+    subtitle(fig, f"Preis auf Strassenniveau: Versender zahlen, was der LKW heute kostet. Nicht verrechnet: Nutzen "
+                  f"der Empfänger (Läden, Restaurants) von {chf(z['benefit'], 1)} CHF/EUP. "
+                  "Emissionsfreie Lieferung: noch ohne Preisanker, Startwert 0.")
+    return save(fig, "15_einkommen.png")
+
+
+def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
+    ncols = 3 if rt else 2
+    fig, axes = plt.subplots(1, ncols, figsize=(16, 5.6), gridspec_kw={"width_ratios": [1, 1, 0.9][:ncols]})
+    for ax, (scale, rows) in zip(axes, vt.items()):
+        xs = range(len(rows))
+        ax.bar(xs, [r["revenue_year"] / 1e6 for r in rows], 0.68, color="#CBD5E1", zorder=2,
+               label="Umsatz zum LKW-Preis")
+        ax.bar(xs, [r["budget_year"] / 1e6 for r in rows], 0.68, color=SCALE_COLORS[scale], zorder=3,
+               label="davon Budget Hauptlauf")
+        for i, r in enumerate(rows):
+            ax.text(i + 0.36, r["revenue_year"] / 1e6, f"{r['revenue_year'] / 1e6:.1f}", ha="left", va="center",
+                    fontsize=8, color=MUTED, rotation=90)
+            ax.text(i, r["budget_year"] / 1e6 / 2, f"{r['budget_year'] / 1e6:.1f}", ha="center", fontsize=8.5,
+                    color="white", weight="bold")
+        ax.set_xticks(list(xs), [f"{r['share']} %" for r in rows])
+        ax.set_xlabel("Teilnahme Läden und Restaurants")
+        ax.set_ylim(0, max(r["revenue_year"] for r in rows) / 1e6 * 1.15)
+        ax.grid(axis="x", visible=False)
+        tw = ax.twinx()
+        tw.plot(list(xs), [r["x_max"] for r in rows], "o-", color=CON, lw=2.4, zorder=5, label="X max CHF/EUP")
+        for i in (0, len(rows) - 1):
+            tw.annotate(f"{chf(rows[i]['x_max'], 0)}", (i, rows[i]["x_max"]), xytext=(0, 9),
+                        textcoords="offset points", ha="center", color=CON, weight="bold", fontsize=10)
+        tw.set_ylim(0, max(r["x_max"] for r in rows) * 1.35)
+        tw.grid(False)
+        tw.spines["right"].set_visible(True)
+        tw.tick_params(axis="y", colors=CON)
+        if ax is axes[ncols - 2]:
+            tw.set_ylabel("X max CHF/EUP", color=CON)
+        k = base[scale]
+        ax.set_title(f"{scale}: heute {chf(k['eup_day'], 0)} EUP/Tag", loc="left")
+        if ax is axes[0]:
+            ax.set_ylabel("Mio. CHF pro Jahr")
+            h1, l1 = ax.get_legend_handles_labels()
+            h2, l2 = tw.get_legend_handles_labels()
+            ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=8.5, loc="upper left")
+    if rt:
+        ax = axes[-1]
+        small = base["Ganz Zürich"]
+        days = rt["budget_year"] / rt["budget_day"]
+        sb = small["x_max"] * small["eup_day"] * days / 1e6
+        rb = rt["budget_year"] / 1e6
+        bars = [("Kleinkunden", small["x_max"], sb, SCALE_COLORS["Ganz Zürich"]),
+                ("Gross-\nverteiler", rt["x_max"], rb, CST),
+                ("Zusammen", (sb + rb) * 1e6 / days / (small["eup_day"] + rt["eup_day"]), sb + rb, NAVY)]
+        for i, (lab, x, b, c) in enumerate(bars):
+            ax.bar(i, b, 0.62, color=c, zorder=3)
+            ax.text(i, b + 0.3, f"{b:.1f} Mio.", ha="center", weight="bold", color=INK, fontsize=10)
+            ax.text(i, b / 2, f"{chf(x, 0)}\nCHF/EUP", ha="center", va="center", color="white", fontsize=9.5,
+                    weight="bold")
+        ax.set_xticks(range(3), [b[0] for b in bars])
+        ax.set_ylim(0, (sb + rb) * 1.15)
+        ax.set_title("Neue Kundengruppe: ganz Zürich", loc="left")
+        ax.set_ylabel("Budget Hauptlauf, Mio. CHF pro Jahr")
+        ax.grid(axis="x", visible=False)
+    fig.suptitle("Mehr Kunden: X max pro EUP sinkt, Umsatz und Budget pro Jahr steigen", color=NAVY, fontsize=15,
+                 weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.17, wspace=0.42)
+    subtitle(fig, "Umsatz = Strassenkosten je EUP × EUP/Tag × Betriebstage (Preis auf heutigem LKW-Niveau). "
+                  "Budget Hauptlauf = X max × EUP/Tag × Betriebstage. Grossverteiler: eigene Hubplanung (Grafik 12).")
+    return save(fig, "16_mehr_kunden_umsatz.png")
+
+
 # ---------------------------------------------------------------- page and numbers
 def findings(sw: dict, po: dict, el: dict) -> list[dict]:
     out = []
@@ -459,6 +628,27 @@ def write_numbers(data: dict) -> None:
         for lim in rt["limits"]:
             lines.append(f"| {'unbegrenzt' if lim['limit'] == 0 else chf(lim['limit'], 0) + ' m²'} | "
                          f"{' + '.join(lim['hubs'])} | {chf(lim['hub'])} | {chf(lim['x_max'])} |")
+    if "start_time" in data:
+        lines += ["", "## Ladebeginn am Distributionshub (X max CHF/EUP)", "", "| Start | Kreis 4 | Ganz Zürich |",
+                  "|---|---:|---:|"]
+        for a, b in zip(data["start_time"]["Kreis 4"], data["start_time"]["Ganz Zürich"]):
+            fmt = lambda r: chf(r["x_max"]) if r["feasible"] else "nicht lieferfähig"
+            lines.append(f"| {hhmm(a['t'])} | {fmt(a)} | {fmt(b)} |")
+        lines += ["", "## Einkommen je EUP (CHF/EUP)", "", "| Quelle | Kreis 4 | Ganz Zürich |", "|---|---:|---:|"]
+        a, b = data["income"]["Kreis 4"], data["income"]["Ganz Zürich"]
+        for label, key in (("Deckt die CST-Kette", "chain"), ("Kostenvorsprung zum LKW (X max)", "edge")):
+            lines.append(f"| {label} | {chf(a[key])} | {chf(b[key])} |")
+        for grp in ("services", "extras"):
+            for k_ in a[grp]:
+                lines.append(f"| {k_} | {chf(a[grp][k_])} | {chf(b[grp][k_])} |")
+        lines.append(f"| Nutzen Empfänger (nicht verrechnet) | {chf(a['benefit'])} | {chf(b['benefit'])} |")
+        lines += ["", "## Mehr Kunden: pro EUP gegen pro Jahr", "",
+                  "| Gebiet | Teilnahme | EUP/Tag | X max CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |",
+                  "|---|---:|---:|---:|---:|---:|"]
+        for scale, rows in data["volume_totals"].items():
+            for r in rows:
+                lines.append(f"| {scale} | {r['share']} % | {chf(r['eup_day'], 0)} | {chf(r['x_max'])} | "
+                             f"{chf(r['revenue_year'] / 1e6, 1)} | {chf(r['budget_year'] / 1e6, 1)} |")
     (OUT / "KENNZAHLEN.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -482,6 +672,9 @@ def write_page(images: dict, k: dict) -> None:
             ("package", "Massnahmenpaket", "Hebel kombiniert."),
             ("retail_volume", "Neue Kundengruppe Grossverteiler", "Paletten pro Tag und Budget für den Hauptlauf."),
             ("retail_hubs", "Grossverteiler: optimale Hubs", "Standorte, Zuordnung der Filialen und Flächengrenze."),
+            ("start", "Ab wann lohnt es sich nicht mehr?", "Kosten je EUP nach Ladebeginn am Distributionshub."),
+            ("income", "Was generiert Einkommen?", "Kostenvorsprung zum LKW, Services und Zusatzerträge."),
+            ("volume_total", "Mehr Kunden, mehr Umsatz", "X max pro EUP sinkt, das Jahresbudget steigt."),
         ) if key in images)
     html = f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -534,6 +727,12 @@ def main() -> None:
     districts = A.per_district(s)
     found = findings(sw, po, el)
     rt = A.retail(s)
+    st_, inc, vt = {}, {}, {}
+    for scale, districts_ in A.SCALES.items():
+        p = A.scale_params(s, districts_)
+        st_[scale] = A.start_curve(s, p, dhs[scale])
+        inc[scale] = A.income(s, p, A.run(s, p, dhs[scale]))
+        vt[scale] = A.volume_totals(s, districts_)
 
     images = {
         "kpis": chart_kpis(kp),
@@ -551,11 +750,15 @@ def main() -> None:
         "levers": chart_levers(el),
         "retail_volume": chart_retail_volume(rt, kp["Ganz Zürich"]),
         "retail_hubs": chart_retail_hubs(rt),
+        "start": chart_start_time(st_, s.base["ops_start"]),
+        "income": chart_income(inc),
+        "volume_total": chart_volume_total(vt, kp, rt),
     }
     write_numbers({"kpis": kp, "elasticities": el, "switches": sw, "policy": po, "package": pk, "shippers": sh,
                    "volume": vol, "districts": districts, "findings": found,
                    "dh": {k: v.name for k, v in dhs.items()},
-                   "retail": {k: v for k, v in rt.items() if k not in ("points", "hub_points")}})
+                   "retail": {k: v for k, v in rt.items() if k not in ("points", "hub_points")},
+                   "start_time": st_, "income": inc, "volume_totals": vt})
     write_page(images, kp)
     print("ok:", ", ".join(images.values()))
 
