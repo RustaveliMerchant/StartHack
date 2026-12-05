@@ -31,25 +31,53 @@ def _feasibility(run):
     return "Beide nicht lieferfähig"
 
 
-def _heatmap(runs):
+# Status tiles for slots without a time comparison (one colour per case).
+_STATUS_COLORS = {
+    "Nur CST lieferfähig": "#4f9d69",
+    "Nur Strasse lieferfähig": "#d9a441",
+    "Beide nicht lieferfähig": "#5b616b",
+}
+
+
+def _heatmap(runs, kh_ready_h=None):
     days = sorted({run.day for run in runs})
-    hours = [f"{h:02d}:00" for h in HOURS]
+    hours = [f"{h:02d}" for h in HOURS]
+    y = [_label(day) for day in days]
     by_slot = {(r.day, r.ready_h): r for r in runs}
-    missing = [r for r in runs if r.saved_min is None]
-    values = [[by_slot[day, h].saved_min for h in HOURS] for day in days]
-    fig = go.Figure(go.Heatmap(
-        x=hours, y=[_label(day) for day in days], z=values, zmid=0, colorscale="RdBu",
-        colorbar={"title": "Min."}, hoverongaps=False,
-        hovertemplate="%{y} · %{x}<br>Zeitersparnis CST %{z:+.1f} min<extra></extra>",
-    ))
-    if missing:
-        fig.add_scatter(x=[hours[r.ready_h] for r in missing], y=[_label(r.day) for r in missing],
-                        text=[_feasibility(r) for r in missing], mode="markers",
-                        marker={"symbol": "x", "color": "#7f8792", "size": 8},
-                        hovertemplate="%{y} · %{x}<br>%{text}<extra></extra>", showlegend=False)
-    fig.update_layout(height=315, margin={"l": 10, "t": 15, "r": 10, "b": 10},
-                      xaxis_title="Ware bereit am KH (Ortszeit)", xaxis={"categoryorder": "array",
-                      "categoryarray": hours}, yaxis={"autorange": "reversed"})
+    slots = [[by_slot.get((day, h)) for h in HOURS] for day in days]
+    saved = [[r.saved_min if r else None for r in row] for row in slots]
+    span = max((abs(v) for row in saved for v in row if v is not None), default=1.0) or 1.0
+
+    fig = go.Figure()
+    for status, color in _STATUS_COLORS.items():
+        z = [[1 if r and r.saved_min is None and _feasibility(r) == status else None for r in row]
+             for row in slots]
+        if not any(v for row in z for v in row):
+            continue
+        fig.add_heatmap(x=hours, y=y, z=z, colorscale=[[0, color], [1, color]], showscale=False,
+                        xgap=2, ygap=2, hoverongaps=False, name=status,
+                        hovertemplate=f"%{{y}} · %{{x}}:00<br>{status}<extra></extra>")
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=status, showlegend=True,
+                        marker={"symbol": "square", "size": 12, "color": color})
+    fig.add_heatmap(
+        x=hours, y=y, z=saved, zmin=-span, zmax=span, colorscale="RdBu", xgap=2, ygap=2,
+        hoverongaps=False, name="Zeitersparnis", texttemplate="%{z:+.0f}", textfont={"size": 11},
+        colorbar={"title": {"text": "CST schneller<br>(min)", "side": "top"}, "thickness": 12,
+                  "len": 0.9},
+        hovertemplate="%{y} · %{x}:00<br>CST %{z:+.1f} min schneller als Strasse<extra></extra>",
+    )
+    if kh_ready_h is not None:
+        fig.add_vline(x=kh_ready_h - HOURS[0], line={"dash": "dot", "width": 2, "color": "#e6e6e6"},
+                      annotation={"text": f"Normalbetrieb {int(kh_ready_h):02d}:{round(kh_ready_h % 1 * 60):02d}",
+                                  "font": {"size": 11}}, annotation_position="top right")
+    fig.update_layout(
+        height=340, margin={"l": 10, "t": 40, "r": 10, "b": 10},
+        legend={"orientation": "h", "y": 1.12, "x": 0, "font": {"size": 12}},
+        xaxis={"title": "Ware bereit am Konsolidierungshub (Uhr)", "type": "category",
+               "categoryorder": "array", "categoryarray": hours, "showgrid": False},
+        yaxis={"autorange": "reversed", "showgrid": False},
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
     return fig
 
 
@@ -99,8 +127,10 @@ def render_backtest_tab(p, cst, ch, dh, ships, main_haul_chf):
     st.caption(f"{summary.comparable} von {summary.total} Fällen mit zwei lieferfähigen Ketten "
                f"als Basis der Kennzahlen · nur CST {summary.cst_only} · nur Strasse {summary.road_only} "
                f"· keine {neither} · Ø Kostenvorteil CST {_metric(summary.mean_saved_chf_per_eup, ' CHF/EUP', 2)}")
-    st.plotly_chart(_heatmap(runs), width="stretch")
-    st.caption("Positive Werte zeigen einen Zeitvorteil für CST. × markiert Fälle ohne Zeitvergleich.")
+    st.plotly_chart(_heatmap(runs, p.get("kh_ready_h")), width="stretch")
+    st.caption("Zahl im Feld = Minuten, die CST schneller liefert (blau) bzw. langsamer (rot). "
+               "Grün, gelb und grau: nur eine bzw. keine Kette schafft alle Lieferfenster, "
+               "meist weil das Frühfenster verpasst wird.")
     if summary.comparable:
         time_column, cost_column = st.columns(2)
         time_column.plotly_chart(_histogram([r.saved_min for r in runs if r.saved_min is not None],
