@@ -154,7 +154,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("road_fill", "Auslastung LKW (bei anteiliger Anfahrt)", "Strasse (direkter LKW)", 80, "%",
               30, 100, 5, "Annahme", "Durchschnittliche Auslastung eines Stückgut-LKW."),
         Param("road_detour", "Umwegfaktor Strasse (Strecke/Luftlinie)", "Strasse (direkter LKW)", 1.25,
-              "×", 1.0, 1.6, 0.05, "Annahme", "Typisch 1,2–1,3 für Autobahnverbindungen."),
+              "×", 1.0, 1.6, 0.05, "Annahme", "Näherung für die Zufahrt, wenn keine OSRM-Distanz vorliegt."),
         Param("v_motorway", "Ø Geschwindigkeit LKW Hauptstrecke", "Strasse (direkter LKW)", 60,
               "km/h", 30, 80, 1, "Annahme", "Inkl. Zufahrt; LKW max. 80 km/h."),
         Param("congestion_factor", "Stau-Faktor Zufahrt (Reisezeit ×)", "Strasse (direkter LKW)", 1.0,
@@ -177,7 +177,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("enforce_ring", "Ring-Bedingung erzwingen", "Hauptlauf (Funicular)", True, kind="toggle",
               source="Team", note="Distributionshubs ausserhalb des Rings werden ausgeschlossen."),
         Param("tunnel_factor", "Streckenfaktor Funicular (Strecke/Luftlinie)", "Hauptlauf (Funicular)",
-              1.1, "×", 1.0, 1.4, 0.05, "Annahme", "Unterirdische Linie, nahezu gerade."),
+              1.1, "×", 1.0, 1.4, 0.05, "Annahme", "Näherung für den Hauptlauf, wenn keine OSRM-Distanz vorliegt."),
         Param("funicular_speed", "Fördergeschwindigkeit", "Hauptlauf (Funicular)", cst.funicular_speed_kmh,
               "km/h", 18, 54, 1, "CST", "10 m/s = 36 km/h (Datenpaket Blatt 5)."),
 
