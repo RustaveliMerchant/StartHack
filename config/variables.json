@@ -1,0 +1,102 @@
+{
+  "_hinweis": "Startwerte aller einstellbaren Annahmen. Die wichtigsten sind in der Sidebar live änderbar, alle anderen unter '⚙️ Alle Annahmen'. CST-Datenwerte stehen nicht hier: sie kommen aus dem Excel und sind fix. Gültige Bereiche: cst/params.py.",
+  "auswahl": {
+    "ch": "haerkingen",
+    "dh": "auto",
+    "main_haul": 0.0
+  },
+  "variablen": {
+    "Kostenbasis": {
+      "cost_basis": "full"
+    },
+    "Szenario & Nachfrage": {
+      "share_grocers": 60,
+      "share_restaurants": 30,
+      "eup_grocer": 1.0,
+      "eup_restaurant": 0.4,
+      "kg_per_eup_grocer": 350,
+      "kg_per_eup_restaurant": 250,
+      "chilled_share": 40,
+      "bundling": true,
+      "overlap": 30
+    },
+    "Warenweitergabe": {
+      "transfer_share": 0,
+      "transfer_eup": 0.25,
+      "transfer_forward_share": 50,
+      "transfer_pickup_window": "morning",
+      "transfer_delivery_window": "day"
+    },
+    "Zeitfenster": {
+      "early_share_grocers": 80,
+      "morning_share_restaurants": 70,
+      "kh_ready_h": 2.5,
+      "ops_start": 5.0,
+      "early_end": 7.0,
+      "morning_end": 10.0,
+      "day_end": 16.0
+    },
+    "Strasse (direkter LKW)": {
+      "road_vehicle": "truck18_diesel",
+      "road_cap_eup": 15,
+      "road_shared": true,
+      "road_fill": 80,
+      "road_detour": 1.25,
+      "v_motorway": 60,
+      "congestion_factor": 1.0,
+      "road_dep_wait": 2.0,
+      "load_time_road": 0.5,
+      "fuel_correction": true
+    },
+    "Hauptlauf (Funicular)": {
+      "ring_min": 45,
+      "ring_max": 55,
+      "enforce_ring": true,
+      "tunnel_factor": 1.1
+    },
+    "Distributionshub & Umschlag": {
+      "handling_level": 50,
+      "cst_unload_per_container": 2.55,
+      "handling_steps": 2,
+      "count_ch_loading": false,
+      "chilled_handling": 20,
+      "unload_min": 1.0,
+      "dwell_h": 0.5,
+      "m2_per_eup": 2.0,
+      "fleet_m2": 30,
+      "rent_level": 50,
+      "build_instead_of_rent": false
+    },
+    "Letzte Meile": {
+      "lm_vehicle": "van_electric",
+      "cap_eup_van": 3,
+      "cap_eup_truck18": 15,
+      "cap_eup_bike": 0.5,
+      "cap_kg_bike": 200,
+      "v_city": 15,
+      "v_bike": 14,
+      "city_detour": 1.3,
+      "stop_time_min": 10,
+      "load_time_lm": 0.25,
+      "k_tsp": 0.75,
+      "max_shift_h": 9.0
+    },
+    "Fahrzeugkostensätze": {
+      "cargo_bike_var": 0.1,
+      "cargo_bike_fix": 42.0
+    },
+    "Personal": {
+      "handling_min_per_eup": 3.0,
+      "driver_tour_limit": 500,
+      "driver_limit_period": "year"
+    },
+    "Emissionen": {
+      "ef_truck18_diesel": 0.95,
+      "kwh_per_km_van": 0.25
+    },
+    "Touren": {
+      "routing_time_limit_s": 4,
+      "routing_hub_fleet": []
+    }
+  }
+}
