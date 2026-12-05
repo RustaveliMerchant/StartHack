@@ -89,6 +89,33 @@ def kreis4_area_km2() -> float:
     return sum(ring_area_km2(r) for r in kreis4_boundary())
 
 
+ZURICH_DISTRICTS = tuple(range(1, 13))
+DEFAULT_DISTRICTS = (4,)
+
+
+@lru_cache(maxsize=1)
+def _zurich_boundaries() -> dict:
+    return json.loads((ASSETS / "zurich_districts.json").read_text())
+
+
+def district_boundary(district: int) -> list:
+    if district == 4:
+        return kreis4_boundary()
+    return _zurich_boundaries()[str(district)]
+
+
+@lru_cache(maxsize=64)
+def delivery_area_km2(districts: tuple[int, ...] = DEFAULT_DISTRICTS) -> float:
+    area = 0.0
+    for district in districts:
+        if district == 4:
+            area += kreis4_area_km2()
+        else:
+            outer, *holes = district_boundary(district)
+            area += ring_area_km2(outer) - sum(ring_area_km2(hole) for hole in holes)
+    return area
+
+
 def centroid(points: list[tuple[float, float]]) -> tuple[float, float]:
     if not points:
         raise ValueError("no points")

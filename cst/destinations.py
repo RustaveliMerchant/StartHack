@@ -87,7 +87,7 @@ def _customers(ships: list[Shipment]) -> list[Shipment]:
     return sorted(merge_by_customer(ships), key=lambda s: (s.name.lower(), s.customer))
 
 
-def render_destination_picker(ships: list[Shipment], key: str = "dest") -> set[str]:
+def render_destination_picker(ships: list[Shipment], key: str = "dest", *, district_rings=None) -> set[str]:
     """Map + multiselect to choose destinations. Returns the selected customer ids.
 
     Clicking a marker toggles it. The selection lives in ``st.session_state[key]``.
@@ -124,8 +124,11 @@ def render_destination_picker(ships: list[Shipment], key: str = "dest") -> set[s
     center = (sum(s.lat for s in customers) / len(customers), sum(s.lon for s in customers) / len(customers)) \
         if customers else (47.375, 8.52)
     m = folium.Map(location=center, zoom_start=14, tiles="OpenStreetMap")
-    for ring in kreis4_boundary():
+    rings = kreis4_boundary() if district_rings is None else district_rings
+    for ring in rings:
         folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(m)
+    if rings:
+        m.fit_bounds([point for ring in rings for point in ring])
     for s in customers:
         on = s.customer in selected
         base = "#2e75b6" if s.segment == "grocer" else "#ed7d31"
@@ -156,7 +159,8 @@ def render_destination_picker(ships: list[Shipment], key: str = "dest") -> set[s
     return set(st.session_state[key])
 
 
-def render_selected_routes(depot: Location, results: dict[str, RoutingResult]) -> None:
+def render_selected_routes(depot: Location, results: dict[str, RoutingResult], *,
+                           district_rings=None) -> None:
     """Map with one polyline per tour in visiting order, plus the tour table."""
     import folium
     import pandas as pd
@@ -167,8 +171,11 @@ def render_selected_routes(depot: Location, results: dict[str, RoutingResult]) -
         st.info("Keine Touren berechnet.")
         return
     m = folium.Map(location=[depot.lat, depot.lon], zoom_start=14, tiles="OpenStreetMap")
-    for ring in kreis4_boundary():
+    rings = kreis4_boundary() if district_rings is None else district_rings
+    for ring in rings:
         folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(m)
+    if rings:
+        m.fit_bounds([point for ring in rings for point in ring])
     folium.Marker([depot.lat, depot.lon], tooltip=f"Depot: {depot.name}",
                   icon=folium.Icon(color="darkblue", icon="warehouse", prefix="fa")).add_to(m)
     n = 0

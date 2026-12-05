@@ -12,6 +12,7 @@ and location type are our assumption; the location type selects the CST rent ran
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 
 from .cst_data import CSTData
@@ -74,3 +75,33 @@ def best_candidate(results: list[CandidateResult], enforce_ring: bool) -> Candid
     if not pool:
         return None
     return min(pool, key=lambda r: r.hub_per_eup)
+
+def read_reference_route(data: bytes) -> list[tuple[float, float]]:
+    """Read one ordered WGS84 GeoJSON LineString as (latitude, longitude)."""
+    try:
+        geometry = json.loads(data)
+        if geometry["type"] == "FeatureCollection":
+            geometry, = geometry["features"]
+        if geometry["type"] == "Feature":
+            geometry = geometry["geometry"]
+        if geometry["type"] != "LineString":
+            raise ValueError
+        points = []
+        for coordinate in geometry["coordinates"]:
+            lon, lat, *_ = coordinate
+            if type(lat) not in (int, float) or type(lon) not in (int, float):
+                raise ValueError
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                raise ValueError
+            points.append((lat, lon))
+        if len(set(points)) < 2:
+            raise ValueError
+    except (ValueError, KeyError, TypeError, RecursionError):
+        raise ValueError("Bitte eine GeoJSON-LineString-Route mit mindestens zwei verschiedenen Punkten "
+                         "in der Reihenfolge Längengrad, Breitengrad hochladen.") from None
+    return points
+
+
+def route_access_km(hub: Location, route: list[tuple[float, float]], detour: float) -> float:
+    """Estimated distance to join the existing route and return to the hub."""
+    return detour * sum(haversine_km(hub.lat, hub.lon, *point) for point in (route[0], route[-1]))
