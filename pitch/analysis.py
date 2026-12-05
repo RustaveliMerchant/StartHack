@@ -347,3 +347,28 @@ def volume_totals(s: Setup, districts, shares=(10, 20, 30, 45, 60, 80, 100)) -> 
                      "budget_year": k["x_max"] * k["eup_day"] * days,
                      "budget_total_year": k["x_total"] * k["eup_day"] * days})
     return rows
+
+
+# --------------------------------------------------------------------------- CST variables: cost curves
+SWEEPS = {
+    "stop_time_min": tuple(range(1, 61)),                              # min per stop
+    "load_time_lm": tuple(round(m / 60, 4) for m in range(0, 121, 5)),  # h per tour (axis in min)
+    "__eup_factor": (0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0,
+                     8.0, 10.0, 14.0, 20.0),                           # × today's pallets per customer
+}
+
+
+def variable_sweep(s: Setup, p: dict, dh, key: str) -> list[dict]:
+    """CST chain and road cost per EUP over a wide range of one CST variable."""
+    rows = []
+    for v in SWEEPS[key]:
+        if key == "__eup_factor":
+            q = dict(p, eup_grocer=p["eup_grocer"] * v, eup_restaurant=p["eup_restaurant"] * v)
+        else:
+            q = dict(p, **{key: v})
+        r = run(s, q, dh)
+        customers = len({x.customer for x in r.ships}) or 1
+        x = {"stop_time_min": v, "load_time_lm": v * 60}.get(key, r.hub.eup_day / customers)
+        ok = r.x_max is not None
+        rows.append({"v": v, "x": x, "hub": r.hub.per_eup if ok else None, "road": r.road.per_eup, "feasible": ok})
+    return rows

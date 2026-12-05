@@ -334,7 +334,37 @@ Die Lieferung bringt fast 98 % des Einkommens. Die Zusatzerträge machen 2–3 %
 
 Kleinkunden bringen die hohe Margin pro Palette, die Grossverteiler die Menge und den grösseren Umsatz.
 
-## 13. Grenzen der Aussagen
+## 13. Die drei wichtigsten Variablen der CST-Kette
+
+Jede Variable wird über einen weiten Bereich verschoben, alles andere bleibt auf den Startwerten. Blau sind die Kosten der CST-Kette ohne Hauptlauf, braun ist der LKW. Die Fläche dazwischen ist die Margin für den Hauptlauf. Der Stern markiert die tiefsten CST-Kosten.
+
+### Stoppzeit auf der letzten Meile
+
+![Stoppzeit](img/19_stoppzeit.png)
+
+- Heute 10 min pro Stopp. **Jede Minute weniger spart rund 2 CHF/EUP** (Kreis 4: 2,3; ganz Zürich: 2,0). Die Kosten steigen fast linear, es gibt keine Sättigung.
+- Optimum: so kurz wie möglich, zum Beispiel mit reservierten Ladezonen, Rollcontainern und festen Übergabeplätzen.
+- **Grenze: ab 48 min (Kreis 4) bzw. 57 min (ganz Zürich) ist die CST-Kette allein teurer als der LKW**, ohne Hauptlauf. Realistisch wird es aber schon früher eng, weil der Hauptlauf noch dazukommt.
+
+### Beladen am Hub
+
+![Beladen](img/20_beladen.png)
+
+- Heute 15 min pro Tour. **Jede Minute weniger spart rund 0,7 CHF/EUP.** Bis etwa 60 min steigen die Kosten gleichmässig, danach steil.
+- Optimum: 0 min, also Ware bereitgestellt (Cross-Dock), sodass das Fahrzeug sofort losfährt.
+- **Grenze:** In Kreis 4 ist die Kette ab 101 min teurer als der LKW, ab 110 min nicht mehr lieferfähig. In ganz Zürich kippt das Frühfenster ab 105 min.
+
+### Paletten je Kunde
+
+![Paletten je Kunde](img/21_paletten_je_kunde.png)
+
+- Heute rund 0,7 EUP pro Kunde und Tag. Läden und Restaurants werden gemeinsam skaliert.
+- **Mehr Menge pro Kunde senkt die CST-Kosten, aber mit abnehmendem Nutzen:** Ab etwa 3,5 EUP je Kunde spart jede zusätzliche Palette weniger als 2 CHF/EUP.
+- **Der LKW profitiert stärker:** Seine Kosten fallen von über 500 CHF/EUP (0,2 EUP je Kunde) auf rund 43 CHF/EUP (13 EUP je Kunde). Die Margin schrumpft mit der Menge von über 370 auf 16–18 CHF/EUP.
+- Hier ist die LKW-Linie keine Konstante: Die gestrichelte Kurve zeigt den LKW bei gleicher Menge, die durchgezogene Linie den LKW heute.
+- **Folgerung:** CST ist am stärksten bei vielen kleinen Lieferungen. Grosse Mengen pro Kunde (wie bei Grossverteilern) machen CST günstiger, den LKW aber noch mehr.
+
+## 14. Grenzen der Aussagen
 
 - **Schwelleneffekte:** Zeitfenster, Stau und Stoppzeit verändern die Zahl nötiger Fahrzeuge in Sprüngen. Die grossen Werte (+60 bis +126) sind als Grössenordnung zu lesen.
 - **Ein DH für ganz Zürich** braucht 63 Fahrzeuge an einem Standort. Real sind wohl mehrere DH nötig; das senkt die Kosten der letzten Meile, erhöht aber die Fixkosten.

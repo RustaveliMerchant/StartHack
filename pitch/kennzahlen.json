@@ -2096,5 +2096,1523 @@
     "budget_total_year": 21513380.858
    }
   ]
+ },
+ "variable_sweeps": {
+  "stop_time_min": {
+   "Kreis 4": [
+    {
+     "v": 1,
+     "x": 1,
+     "hub": 30.661,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 2,
+     "x": 2,
+     "hub": 32.676,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 3,
+     "x": 3,
+     "hub": 34.691,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 4,
+     "x": 4,
+     "hub": 36.707,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 5,
+     "x": 5,
+     "hub": 39.347,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 6,
+     "x": 6,
+     "hub": 41.362,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 7,
+     "x": 7,
+     "hub": 44.273,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 8,
+     "x": 8,
+     "hub": 46.288,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 9,
+     "x": 9,
+     "hub": 48.928,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 10,
+     "x": 10,
+     "hub": 51.27,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 11,
+     "x": 11,
+     "hub": 53.407,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 12,
+     "x": 12,
+     "hub": 55.422,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 13,
+     "x": 13,
+     "hub": 57.437,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 14,
+     "x": 14,
+     "hub": 59.453,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 15,
+     "x": 15,
+     "hub": 61.468,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 16,
+     "x": 16,
+     "hub": 67.774,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 17,
+     "x": 17,
+     "hub": 69.789,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 18,
+     "x": 18,
+     "hub": 71.804,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 19,
+     "x": 19,
+     "hub": 73.82,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 20,
+     "x": 20,
+     "hub": 75.835,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 21,
+     "x": 21,
+     "hub": 77.85,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 22,
+     "x": 22,
+     "hub": 79.866,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 23,
+     "x": 23,
+     "hub": 81.881,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 24,
+     "x": 24,
+     "hub": 84.55,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 25,
+     "x": 25,
+     "hub": 86.565,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 26,
+     "x": 26,
+     "hub": 88.58,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 27,
+     "x": 27,
+     "hub": 90.838,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 28,
+     "x": 28,
+     "hub": 92.853,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 29,
+     "x": 29,
+     "hub": 94.868,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 30,
+     "x": 30,
+     "hub": 96.884,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 31,
+     "x": 31,
+     "hub": 98.899,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 32,
+     "x": 32,
+     "hub": 100.914,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 33,
+     "x": 33,
+     "hub": 102.929,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 34,
+     "x": 34,
+     "hub": 104.945,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 35,
+     "x": 35,
+     "hub": 106.96,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 36,
+     "x": 36,
+     "hub": 109.986,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 37,
+     "x": 37,
+     "hub": 112.001,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 38,
+     "x": 38,
+     "hub": 114.016,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 39,
+     "x": 39,
+     "hub": 116.031,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 40,
+     "x": 40,
+     "hub": 118.047,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 41,
+     "x": 41,
+     "hub": 121.017,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 42,
+     "x": 42,
+     "hub": 124.111,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 43,
+     "x": 43,
+     "hub": 126.127,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 44,
+     "x": 44,
+     "hub": 128.142,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 45,
+     "x": 45,
+     "hub": 130.157,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 46,
+     "x": 46,
+     "hub": 133.1,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 47,
+     "x": 47,
+     "hub": 136.222,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 48,
+     "x": 48,
+     "hub": 138.237,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 49,
+     "x": 49,
+     "hub": 140.252,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 50,
+     "x": 50,
+     "hub": 142.267,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 51,
+     "x": 51,
+     "hub": 145.184,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 52,
+     "x": 52,
+     "hub": 148.332,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 53,
+     "x": 53,
+     "hub": 151.655,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 54,
+     "x": 54,
+     "hub": 153.67,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 55,
+     "x": 55,
+     "hub": 156.696,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 56,
+     "x": 56,
+     "hub": 158.575,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 57,
+     "x": 57,
+     "hub": 161.75,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 58,
+     "x": 58,
+     "hub": 163.765,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 59,
+     "x": 59,
+     "hub": 165.307,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 60,
+     "x": 60,
+     "hub": 168.332,
+     "road": 137.334,
+     "feasible": true
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 1,
+     "x": 1,
+     "hub": 35.336,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 2,
+     "x": 2,
+     "hub": 37.312,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 3,
+     "x": 3,
+     "hub": 39.826,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 4,
+     "x": 4,
+     "hub": 42.47,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 5,
+     "x": 5,
+     "hub": 44.645,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 6,
+     "x": 6,
+     "hub": 46.491,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 7,
+     "x": 7,
+     "hub": 49.244,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 8,
+     "x": 8,
+     "hub": 51.221,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 9,
+     "x": 9,
+     "hub": 53.446,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 10,
+     "x": 10,
+     "hub": 55.422,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 11,
+     "x": 11,
+     "hub": 57.355,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 12,
+     "x": 12,
+     "hub": 59.311,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 13,
+     "x": 13,
+     "hub": 65.977,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 14,
+     "x": 14,
+     "hub": 67.954,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 15,
+     "x": 15,
+     "hub": 69.931,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 16,
+     "x": 16,
+     "hub": 71.908,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 17,
+     "x": 17,
+     "hub": 74.281,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 18,
+     "x": 18,
+     "hub": 76.258,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 19,
+     "x": 19,
+     "hub": 78.314,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 20,
+     "x": 20,
+     "hub": 80.29,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 21,
+     "x": 21,
+     "hub": 82.267,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 22,
+     "x": 22,
+     "hub": 84.244,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 23,
+     "x": 23,
+     "hub": 86.22,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 24,
+     "x": 24,
+     "hub": 88.197,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 25,
+     "x": 25,
+     "hub": 90.174,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 26,
+     "x": 26,
+     "hub": 92.151,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 27,
+     "x": 27,
+     "hub": 94.127,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 28,
+     "x": 28,
+     "hub": 96.104,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 29,
+     "x": 29,
+     "hub": 98.081,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 30,
+     "x": 30,
+     "hub": 100.057,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 31,
+     "x": 31,
+     "hub": 102.034,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 32,
+     "x": 32,
+     "hub": 104.011,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 33,
+     "x": 33,
+     "hub": 106.319,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 34,
+     "x": 34,
+     "hub": 108.461,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 35,
+     "x": 35,
+     "hub": 110.603,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 36,
+     "x": 36,
+     "hub": 112.911,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 37,
+     "x": 37,
+     "hub": 115.049,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 38,
+     "x": 38,
+     "hub": 117.096,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 39,
+     "x": 39,
+     "hub": 119.647,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 40,
+     "x": 40,
+     "hub": 122.606,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 41,
+     "x": 41,
+     "hub": 125.323,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 42,
+     "x": 42,
+     "hub": 127.873,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 43,
+     "x": 43,
+     "hub": 130.255,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 44,
+     "x": 44,
+     "hub": 132.805,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 45,
+     "x": 45,
+     "hub": 135.207,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 46,
+     "x": 46,
+     "hub": 137.923,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 47,
+     "x": 47,
+     "hub": 140.139,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 48,
+     "x": 48,
+     "hub": 143.041,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 49,
+     "x": 49,
+     "hub": 145.257,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 50,
+     "x": 50,
+     "hub": 147.973,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 51,
+     "x": 51,
+     "hub": 150.375,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 52,
+     "x": 52,
+     "hub": 152.926,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 53,
+     "x": 53,
+     "hub": 155.642,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 54,
+     "x": 54,
+     "hub": 158.044,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 55,
+     "x": 55,
+     "hub": 160.76,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 56,
+     "x": 56,
+     "hub": 162.976,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 57,
+     "x": 57,
+     "hub": 165.527,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 58,
+     "x": 58,
+     "hub": 168.094,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 59,
+     "x": 59,
+     "hub": 170.645,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 60,
+     "x": 60,
+     "hub": 173.026,
+     "road": 165.012,
+     "feasible": true
+    }
+   ]
+  },
+  "load_time_lm": {
+   "Kreis 4": [
+    {
+     "v": 0.0,
+     "x": 0.0,
+     "hub": 40.599,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.083,
+     "x": 4.998,
+     "hub": 44.055,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.167,
+     "x": 10.002,
+     "hub": 47.949,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.25,
+     "x": 15.0,
+     "hub": 51.27,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.333,
+     "x": 19.998,
+     "hub": 54.265,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.417,
+     "x": 25.002,
+     "hub": 57.384,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 30.0,
+     "hub": 62.17,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.583,
+     "x": 34.998,
+     "hub": 65.165,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.667,
+     "x": 40.002,
+     "hub": 68.163,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 45.0,
+     "hub": 71.157,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.833,
+     "x": 49.998,
+     "hub": 74.152,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 0.917,
+     "x": 55.002,
+     "hub": 77.15,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 60.0,
+     "hub": 80.144,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.083,
+     "x": 64.998,
+     "hub": 87.816,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.167,
+     "x": 70.002,
+     "hub": 91.032,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 75.0,
+     "hub": 94.245,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.333,
+     "x": 79.998,
+     "hub": 97.457,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.417,
+     "x": 85.002,
+     "hub": 100.673,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 90.0,
+     "hub": 107.343,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.583,
+     "x": 94.998,
+     "hub": 118.595,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.667,
+     "x": 100.002,
+     "hub": 133.626,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 105.0,
+     "hub": 161.612,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.833,
+     "x": 109.998,
+     "hub": null,
+     "road": 137.334,
+     "feasible": false
+    },
+    {
+     "v": 1.917,
+     "x": 115.002,
+     "hub": null,
+     "road": 137.334,
+     "feasible": false
+    },
+    {
+     "v": 2.0,
+     "x": 120.0,
+     "hub": null,
+     "road": 137.334,
+     "feasible": false
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 0.0,
+     "x": 0.0,
+     "hub": 45.632,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.083,
+     "x": 4.998,
+     "hub": 49.587,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.167,
+     "x": 10.002,
+     "hub": 52.506,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.25,
+     "x": 15.0,
+     "hub": 55.422,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.333,
+     "x": 19.998,
+     "hub": 58.251,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.417,
+     "x": 25.002,
+     "hub": 63.457,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 30.0,
+     "hub": 66.373,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.583,
+     "x": 34.998,
+     "hub": 69.289,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.667,
+     "x": 40.002,
+     "hub": 72.208,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 45.0,
+     "hub": 78.79,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.833,
+     "x": 49.998,
+     "hub": 81.912,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.917,
+     "x": 55.002,
+     "hub": 85.038,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 60.0,
+     "hub": 88.558,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.083,
+     "x": 64.998,
+     "hub": 91.68,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.167,
+     "x": 70.002,
+     "hub": 94.806,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 75.0,
+     "hub": 97.929,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.333,
+     "x": 79.998,
+     "hub": 101.008,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.417,
+     "x": 85.002,
+     "hub": 106.986,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 90.0,
+     "hub": 117.237,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.583,
+     "x": 94.998,
+     "hub": 131.514,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.667,
+     "x": 100.002,
+     "hub": 153.195,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 105.0,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 1.833,
+     "x": 109.998,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 1.917,
+     "x": 115.002,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 2.0,
+     "x": 120.0,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    }
+   ]
+  },
+  "__eup_factor": {
+   "Kreis 4": [
+    {
+     "v": 0.25,
+     "x": 0.169,
+     "hub": 132.566,
+     "road": 506.859,
+     "feasible": true
+    },
+    {
+     "v": 0.3,
+     "x": 0.203,
+     "hub": 112.637,
+     "road": 424.496,
+     "feasible": true
+    },
+    {
+     "v": 0.4,
+     "x": 0.271,
+     "hub": 93.774,
+     "road": 322.718,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 0.338,
+     "hub": 79.665,
+     "road": 260.728,
+     "feasible": true
+    },
+    {
+     "v": 0.6,
+     "x": 0.406,
+     "hub": 71.942,
+     "road": 219.4,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 0.508,
+     "hub": 59.087,
+     "road": 178.069,
+     "feasible": true
+    },
+    {
+     "v": 0.9,
+     "x": 0.609,
+     "hub": 53.166,
+     "road": 150.513,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 0.677,
+     "hub": 51.27,
+     "road": 137.334,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 0.846,
+     "hub": 45.511,
+     "road": 115.212,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 1.015,
+     "hub": 41.4,
+     "road": 98.619,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 1.185,
+     "hub": 39.612,
+     "road": 89.774,
+     "feasible": true
+    },
+    {
+     "v": 2.0,
+     "x": 1.354,
+     "hub": 37.126,
+     "road": 81.83,
+     "feasible": true
+    },
+    {
+     "v": 2.5,
+     "x": 1.692,
+     "hub": 34.599,
+     "road": 72.67,
+     "feasible": true
+    },
+    {
+     "v": 3.0,
+     "x": 2.031,
+     "hub": 32.686,
+     "road": 63.544,
+     "feasible": true
+    },
+    {
+     "v": 3.5,
+     "x": 2.369,
+     "hub": 31.186,
+     "road": 62.796,
+     "feasible": true
+    },
+    {
+     "v": 4.0,
+     "x": 2.708,
+     "hub": 30.334,
+     "road": 58.035,
+     "feasible": true
+    },
+    {
+     "v": 5.0,
+     "x": 3.385,
+     "hub": 28.929,
+     "road": 52.978,
+     "feasible": true
+    },
+    {
+     "v": 6.0,
+     "x": 4.062,
+     "hub": 28.109,
+     "road": 50.745,
+     "feasible": true
+    },
+    {
+     "v": 8.0,
+     "x": 5.415,
+     "hub": 27.125,
+     "road": 47.219,
+     "feasible": true
+    },
+    {
+     "v": 10.0,
+     "x": 6.769,
+     "hub": 26.367,
+     "road": 45.738,
+     "feasible": true
+    },
+    {
+     "v": 14.0,
+     "x": 9.477,
+     "hub": 25.447,
+     "road": 44.277,
+     "feasible": true
+    },
+    {
+     "v": 20.0,
+     "x": 13.538,
+     "hub": 24.822,
+     "road": 43.1,
+     "feasible": true
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 0.25,
+     "x": 0.174,
+     "hub": 145.234,
+     "road": 616.881,
+     "feasible": true
+    },
+    {
+     "v": 0.3,
+     "x": 0.209,
+     "hub": 123.147,
+     "road": 516.398,
+     "feasible": true
+    },
+    {
+     "v": 0.4,
+     "x": 0.279,
+     "hub": 99.513,
+     "road": 390.793,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 0.349,
+     "hub": 86.483,
+     "road": 315.585,
+     "feasible": true
+    },
+    {
+     "v": 0.6,
+     "x": 0.418,
+     "hub": 77.852,
+     "road": 265.445,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 0.523,
+     "hub": 68.409,
+     "road": 215.152,
+     "feasible": true
+    },
+    {
+     "v": 0.9,
+     "x": 0.628,
+     "hub": 58.226,
+     "road": 181.708,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 0.697,
+     "hub": 55.422,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 0.872,
+     "hub": 49.854,
+     "road": 135.536,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 1.046,
+     "hub": 46.506,
+     "road": 115.858,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 1.22,
+     "hub": 42.997,
+     "road": 102.151,
+     "feasible": true
+    },
+    {
+     "v": 2.0,
+     "x": 1.395,
+     "hub": 40.499,
+     "road": 92.644,
+     "feasible": true
+    },
+    {
+     "v": 2.5,
+     "x": 1.743,
+     "hub": 37.41,
+     "road": 78.854,
+     "feasible": true
+    },
+    {
+     "v": 3.0,
+     "x": 2.092,
+     "hub": 35.796,
+     "road": 69.52,
+     "feasible": true
+    },
+    {
+     "v": 3.5,
+     "x": 2.441,
+     "hub": 34.368,
+     "road": 64.583,
+     "feasible": true
+    },
+    {
+     "v": 4.0,
+     "x": 2.79,
+     "hub": 33.592,
+     "road": 60.41,
+     "feasible": true
+    },
+    {
+     "v": 5.0,
+     "x": 3.487,
+     "hub": 31.993,
+     "road": 54.928,
+     "feasible": true
+    },
+    {
+     "v": 6.0,
+     "x": 4.184,
+     "hub": 30.648,
+     "road": 51.459,
+     "feasible": true
+    },
+    {
+     "v": 8.0,
+     "x": 5.579,
+     "hub": 29.402,
+     "road": 46.422,
+     "feasible": true
+    },
+    {
+     "v": 10.0,
+     "x": 6.974,
+     "hub": 28.803,
+     "road": 45.428,
+     "feasible": true
+    },
+    {
+     "v": 14.0,
+     "x": 9.764,
+     "hub": 28.043,
+     "road": 44.199,
+     "feasible": true
+    },
+    {
+     "v": 20.0,
+     "x": 13.948,
+     "hub": 27.365,
+     "road": 43.439,
+     "feasible": true
+    }
+   ]
+  }
  }
 }

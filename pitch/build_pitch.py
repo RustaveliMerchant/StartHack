@@ -618,6 +618,112 @@ def chart_revenue_groups(base: dict, rt: dict) -> str:
     return save(fig, "18_umsatz_kundengruppe.png")
 
 
+def _crossing(rows: list[dict]):
+    """First x where the CST chain gets as expensive as today's truck (linear interpolation)."""
+    ok = [r for r in rows if r["feasible"]]
+    for a, b in zip(ok, ok[1:]):
+        da, db = a["hub"] - a["road"], b["hub"] - b["road"]
+        if da < 0 <= db:
+            return a["x"] + (b["x"] - a["x"]) * (-da) / (db - da)
+    return None
+
+
+def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
+    cfg = {
+        "stop_time_min": ("Fixe Zeit pro Stopp auf der letzten Meile (min)", "Stoppzeit letzte Meile",
+                          "19_stoppzeit.png", "min"),
+        "load_time_lm": ("Beladen pro Tour am Hub (min)", "Beladen am Hub", "20_beladen.png", "min"),
+        "__eup_factor": ("Paletten je Kunde und Tag (EUP, log. Skala)", "Paletten je Kunde",
+                         "21_paletten_je_kunde.png", "EUP"),
+    }[key]
+    xlabel, name, fname, unit = cfg
+    fig, axes = plt.subplots(1, 2, figsize=(15, 5.8), sharey=True)
+    ymax = 0
+    for ax, (scale, rows) in zip(axes, curves.items()):
+        ok = [r for r in rows if r["feasible"]]
+        xs, hub = [r["x"] for r in ok], [r["hub"] for r in ok]
+        road_today = next(r["road"] for r in rows if abs(r["v"] - (1.0 if key == "__eup_factor" else r["v"])) < 1e-9
+                          and (key != "__eup_factor" or r["v"] == 1.0))
+        if key == "__eup_factor":
+            ax.set_xscale("log")
+            ax.plot([r["x"] for r in rows], [r["road"] for r in rows], "--", color=ROAD, lw=2,
+                    label="LKW bei gleicher Menge je Kunde", zorder=3)
+            road_line = [r["road"] for r in ok]
+        else:
+            road_line = [road_today] * len(ok)
+        ax.axhline(road_today, color=ROAD, lw=2.6, zorder=3, label="LKW heute")
+        ax.text(0.99, road_today + 4, f"LKW heute {chf(road_today, 0)} CHF/EUP", transform=ax.get_yaxis_transform(),
+                ha="right", va="bottom", color=ROAD, weight="bold", fontsize=10)
+        ax.plot(xs, hub, "o-", color=CST, lw=2.6, ms=3.5, zorder=4, label="CST-Kette ohne Hauptlauf")
+        ax.fill_between(xs, hub, road_line, where=[h <= r for h, r in zip(hub, road_line)], color=PRO, alpha=0.15,
+                        interpolate=True, label="Margin (CST günstiger)", zorder=2)
+        if any(h > r for h, r in zip(hub, road_line)):
+            ax.fill_between(xs, hub, road_line, where=[h > r for h, r in zip(hub, road_line)], color=CON,
+                            alpha=0.18, interpolate=True, label="CST teurer als LKW", zorder=2)
+        # today
+        bx = base_x[scale]
+        b = min(ok, key=lambda r: abs(r["x"] - bx))
+        ax.axvline(bx, color=MUTED, ls=":", lw=1.3)
+        ax.scatter([b["x"]], [b["hub"]], s=90, color=NAVY, zorder=6)
+        ax.annotate(f"heute: {chf(b['x'], 2 if unit == 'EUP' else 0)} {unit}\n{chf(b['hub'], 0)} CHF/EUP",
+                    (b["x"], b["hub"]), xytext=(10, -42), textcoords="offset points", fontsize=9, color=NAVY,
+                    weight="bold")
+        # optimum and limit
+        best = min(ok, key=lambda r: r["hub"])
+        ax.scatter([best["x"]], [best["hub"]], s=180, marker="*", color=GOLD, edgecolor=NAVY, zorder=7,
+                   label="Optimum (tiefste CST-Kosten)")
+        if key == "__eup_factor":
+            knee = next((a for a, c in zip(ok, ok[1:]) if (a["hub"] - c["hub"]) / (c["x"] - a["x"]) < 2), None)
+            if knee:
+                ax.axvspan(knee["x"], max(xs) * 1.05, color=GRID, alpha=0.6, zorder=1)
+                ax.annotate(f"ab ~{chf(knee['x'], 1)} EUP je Kunde:\nweniger als 2 CHF/EUP Ersparnis\n"
+                            f"pro zusätzliche Palette", (knee["x"], knee["hub"]), xytext=(knee["x"] * 0.9, 215),
+                            fontsize=9, color=INK, arrowprops=dict(arrowstyle="->", color=INK))
+            small = ok[0]
+            ax.annotate(f"wenig Menge: CST {chf(small['hub'], 0)},\nLKW {chf(small['road'], 0)} CHF/EUP",
+                        (small["x"], min(small["hub"], 290)), xytext=(small["x"] * 2.2, 270), fontsize=9,
+                        color=INK, arrowprops=dict(arrowstyle="->", color=INK))
+        else:
+            slope = (ok[min(len(ok) - 1, ok.index(b) + 2)]["hub"] - ok[max(0, ok.index(b) - 2)]["hub"]) / (
+                ok[min(len(ok) - 1, ok.index(b) + 2)]["x"] - ok[max(0, ok.index(b) - 2)]["x"])
+            ax.text(0.03, 0.4, f"um heute: jede {unit} weniger\n= −{chf(slope, 2)} CHF/EUP",
+                    transform=ax.transAxes, fontsize=10, color=PRO, weight="bold")
+            cross = _crossing(rows)
+            if cross:
+                ax.axvline(cross, color=CON, lw=1.8)
+                ax.text(cross, 8, f"ab {chf(cross, 0)} {unit} teurer als LKW ", color=CON, weight="bold",
+                        fontsize=9.5, ha="right")
+            bad = [r["x"] for r in rows if not r["feasible"]]
+            if bad:
+                ax.axvspan(min(bad) - 2.5, max(r["x"] for r in rows) + 2.5, color=CON, alpha=0.12, zorder=1)
+                ax.text(min(bad), 45, f" ab {chf(min(bad), 0)} {unit}\n nicht\n lieferfähig", color=CON,
+                        weight="bold", fontsize=9.5)
+        ax.set_title(scale, loc="left")
+        ax.set_xlabel(xlabel)
+        ymax = max(ymax, road_today * 1.35)
+        if key == "__eup_factor":
+            ax.set_xticks([0.2, 0.5, 1, 2, 5, 10], ["0.2", "0.5", "1", "2", "5", "10"])
+            ymax = 300
+    axes[0].set_ylim(0, ymax)
+    axes[0].set_ylabel("CHF pro EUP")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.06))
+    titles = {
+        "stop_time_min": "Stoppzeit: jede Minute beim Kunden kostet, ab ~50 min ist der LKW günstiger",
+        "load_time_lm": "Beladen am Hub: schneller ist besser, zu langsam kippt das Frühfenster",
+        "__eup_factor": "Paletten je Kunde: mehr Menge senkt die CST-Kosten, hilft aber vor allem dem LKW",
+    }
+    fig.suptitle(titles[key], color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.27, top=0.86)
+    notes = {
+        "stop_time_min": "Reglerbereich 2–30 min, hier bis 60 min gerechnet. Der LKW hat eine eigene Stoppzeit und bleibt gleich.",
+        "load_time_lm": "Beladen pro Tour verlängert jede Runde; ab der Grenze passen nicht mehr alle Touren ins Frühfenster.",
+        "__eup_factor": "Läden und Restaurants gemeinsam skaliert. Die LKW-Kosten ändern sich mit, die durchgezogene Linie zeigt den LKW heute. Y-Achse bei 300 abgeschnitten.",
+    }
+    subtitle(fig, notes[key] + " CST-Kette ohne Hauptlauf; Differenz zum LKW = Margin für den Hauptlauf.")
+    return save(fig, fname)
+
+
 # ---------------------------------------------------------------- page and numbers
 def findings(sw: dict, po: dict, el: dict) -> list[dict]:
     out = []
@@ -733,6 +839,9 @@ def write_page(images: dict, k: dict) -> None:
             ("volume_total", "Mehr Kunden, mehr Umsatz", "X max pro EUP sinkt, das Jahresbudget steigt."),
             ("income_pie", "Einkommensquellen pro Europalette", "Lieferung und Zusatzerträge."),
             ("revenue_groups", "Umsatz nach Kundengruppe", "Kleinkunden und Grossverteiler, ganz Zürich."),
+            ("sweep_stop_time_min", "Stoppzeit letzte Meile", "Kosten je EUP über der Stoppzeit, mit LKW als Grenze."),
+            ("sweep_load_time_lm", "Beladen am Hub", "Kosten je EUP über der Beladezeit, mit LKW als Grenze."),
+            ("sweep___eup_factor", "Paletten je Kunde", "Kosten je EUP über der Menge je Kunde, CST und LKW."),
         ) if key in images)
     html = f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -786,11 +895,17 @@ def main() -> None:
     found = findings(sw, po, el)
     rt = A.retail(s)
     st_, inc, vt = {}, {}, {}
+    sweeps = {k: {} for k in A.SWEEPS}
+    sweep_base = {k: {} for k in A.SWEEPS}
     for scale, districts_ in A.SCALES.items():
         p = A.scale_params(s, districts_)
         st_[scale] = A.start_curve(s, p, dhs[scale])
         inc[scale] = A.income(s, p, A.run(s, p, dhs[scale]))
         vt[scale] = A.volume_totals(s, districts_)
+        for k in A.SWEEPS:
+            sweeps[k][scale] = A.variable_sweep(s, p, dhs[scale], k)
+            sweep_base[k][scale] = (p["load_time_lm"] * 60 if k == "load_time_lm" else
+                                    kp[scale]["eup_day"] / kp[scale]["customers"] if k == "__eup_factor" else p[k])
 
     images = {
         "kpis": chart_kpis(kp),
@@ -813,12 +928,14 @@ def main() -> None:
         "volume_total": chart_volume_total(vt, kp, None),
         "income_pie": chart_income_pie(inc),
         "revenue_groups": chart_revenue_groups(kp, rt),
+        **{f"sweep_{k}": chart_sweep(sweeps[k], sweep_base[k], k) for k in A.SWEEPS},
     }
     write_numbers({"kpis": kp, "elasticities": el, "switches": sw, "policy": po, "package": pk, "shippers": sh,
                    "volume": vol, "districts": districts, "findings": found,
                    "dh": {k: v.name for k, v in dhs.items()},
                    "retail": {k: v for k, v in rt.items() if k not in ("points", "hub_points")},
-                   "start_time": st_, "income": inc, "volume_totals": vt})
+                   "start_time": st_, "income": inc, "volume_totals": vt,
+                   "variable_sweeps": sweeps})
     write_page(images, kp)
     print("ok:", ", ".join(images.values()))
 
