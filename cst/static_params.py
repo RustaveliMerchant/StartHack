@@ -42,6 +42,8 @@ _CELLS = {
     "wtp_tariff_window": (1, "B23"),
     "wtp_rent_low": (3, "B7"),
     "wtp_rent_high": (3, "C7"),
+    "rev_pallet_exchange": (1, "B26"),
+    "rev_handling_move": (4, "B24"),
 }
 STATIC_KEYS: frozenset[str] = frozenset(_CELLS)
 
@@ -56,6 +58,7 @@ _UNIT_FACTORS = {
     "social_rate": 100,          # fraction to percent
     "offhours": 100,             # fraction to percent
     "kwh_per_km_truck18": 0.01,  # kWh/100 km to kWh/km
+    "rev_pallet_exchange": 100,  # fraction to percent
 }
 
 
