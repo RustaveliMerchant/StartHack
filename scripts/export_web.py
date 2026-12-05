@@ -50,7 +50,7 @@ def thin(line, step=4):
     return [[round(a, 5), round(b, 5)] for a, b in pts]
 
 
-def tours(s, p, r, time_limit_s: float = 8.0):
+def tours(s, p, r, time_limit_s: float = 8.0, cst_step: int = 3):
     """Optimised tours (OR-Tools VRPTW, OSRM roads) for both chains: stop order, times, km, road geometry."""
     hub_groups = shipment_groups(r.ships, bundled=p["bundling"])
     road_groups = shipment_groups(r.ships, bundled=False)
@@ -79,7 +79,7 @@ def tours(s, p, r, time_limit_s: float = 8.0):
                                "window": rr.stops[k].window,
                                "arrival": fmt_h(route.arrivals_h[j]) if j < len(route.arrivals_h) else None}
                               for j, k in enumerate(route.stops)],
-                    "path": [pt for line, _ in net.geometry(pts) for pt in thin(line, 3 if chain == "cst" else 30)],
+                    "path": [pt for line, _ in net.geometry(pts) for pt in thin(line, cst_step if chain == "cst" else 30)],
                 })
     return out
 
@@ -121,7 +121,7 @@ def scope(s, districts):
         "start_time": [{"t": fmt_h(row["t"]), "x_max": r2(row["x_max"])} for row in start_curve(s, p, dh)],
         "depots": {"cst": {"name": dh.name, "lat": dh.lat, "lon": dh.lon},
                    "road": {"name": s.ch.name, "lat": s.ch.lat, "lon": s.ch.lon}},
-        "tours": [] if len(districts) > 1 else tours(s, p, r),
+        "tours": tours(s, p, r, *((60.0, 10) if len(districts) > 1 else (8.0, 3))),
     }
     return out
 
