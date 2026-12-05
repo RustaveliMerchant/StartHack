@@ -18,6 +18,8 @@ Strassendistanzen und -geometrien mit OSRM, Offline-Cache und Umwegfaktoren: [do
 
 Matrix der Zahlungsbereitschaft je Kundensegment (Tab «💰 Zahlungsbereitschaft»): [docs/v1.3-zahlungsbereitschaft.md](docs/v1.3-zahlungsbereitschaft.md)
 
+Zusatzerträge (Retouren, Leergut, Hubflächen, Gemeindedienste) und X max inkl. Mehrerlös und Zusatzerträgen (Tab «🧾 Zusatzerträge»): [docs/v1.5-zusatzertraege.md](docs/v1.5-zusatzertraege.md)
+
 CST-Daten werden zur Laufzeit aus der lokalen Excel-Datei gelesen (siehe `cst/cst_data.py`). Die CST-Dateien nur für den Hack verwenden und nach dem Event löschen.
 
 **Neu in v1.1.0:** CST-Datenwerte sind fix statt einstellbar (`cst/static_params.py`), Destinationen lassen sich auf der Karte auswählen und routen (`cst/destinations.py`), Fahrerbedarf mit Fahrtenlimit (`cst/drivers.py`) und ein ständig sichtbarer Vergleich mit dem direkten LKW (`cst/baseline.py`). Integrationsnotizen: `docs/integration-*.md`.

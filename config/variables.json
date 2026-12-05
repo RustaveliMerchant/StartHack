@@ -138,6 +138,18 @@
       "wtp_B_no_storage_price": 25.0,
       "wtp_B_no_storage_acceptance": 25
     },
+    "Zusatzerträge": {
+      "rev_return_share": 25,
+      "rev_return_eup": 0.25,
+      "rev_return_price_pct": 25,
+      "rev_return_stop_min": 2,
+      "rev_empties_share": 25,
+      "rev_empties_moves": 2,
+      "rev_area_occupancy": 50,
+      "rev_municipal_flat": 0,
+      "rev_municipal_eup": 0.0,
+      "rev_municipal_margin": 0.0
+    },
     "Touren": {
       "routing_time_limit_s": 4,
       "routing_hub_fleet": []

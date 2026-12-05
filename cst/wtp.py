@@ -169,6 +169,10 @@ class WTPResult:
     benefit_chf_eup: float
     x_max_with_revenue: float | None
 
+    def x_max_with_extras(self, extras_chf_eup: float) -> float | None:
+        """X max incl. WTP revenue and additional revenue (cst/revenue.py), each counted once."""
+        return None if self.x_max_with_revenue is None else self.x_max_with_revenue + extras_chf_eup
+
 
 def aggregate(cells: Iterable[Cell], x_max: float | None) -> WTPResult:
     revenue = benefit = 0.0

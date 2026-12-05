@@ -84,6 +84,8 @@ class Param:
     chain: str = SHARED_CHAIN  # which chain reads the value (see chain_of)
 
 
+REVENUE_GROUP = "Zusatzerträge"
+
 GROUPS = [
     "Kostenbasis",
     "Szenario & Nachfrage",
@@ -97,6 +99,7 @@ GROUPS = [
     "Personal",
     "Emissionen",
     WTP_GROUP,
+    REVENUE_GROUP,
 ]
 
 VEHICLE_LABELS = {
@@ -169,6 +172,48 @@ def _wtp_cst_params(cst: CSTData) -> list[Param]:
     )
     return [Param(key, label, WTP_GROUP, value, unit, value, value, source="CST", note=source)
             for key, label, value, unit, source in sources]
+
+
+
+def revenue_params(cst: CSTData) -> list[Param]:
+    """Additional revenue streams (cst/revenue.py). Shares without an anchor are assumptions."""
+    g = REVENUE_GROUP
+    return [
+        # returns
+        Param("rev_return_share", "Retouren: Anteil Empfänger mit Retoure je Tag", g, 25, "%", 0, 100, 1,
+              "Annahme", "Kein Mengenanker. Startwert wie die Akzeptanzannahmen der Zahlungsbereitschaft "
+              "(v1.3). Wird ersetzt, wenn die Warenweitergabe Rückläufe an den Hub plant."),
+        Param("rev_return_eup", "Retouren: Menge je Retoure", g, 0.25, "EUP", 0.05, 2.0, 0.05, "Annahme",
+              "Wie die Menge je Abgabe der Warenweitergabe (kleine Teilladung)."),
+        Param("rev_return_price_pct", "Retouren: Preis (% der Strassenkosten je EUP)", g, 25, "%", 0, 100, 1,
+              "Annahme", "Anteil der heutigen Strassenkosten je EUP als Referenzpreis für die Rückführung. "
+              "Startwert wie die Referenzanteile der Zahlungsbereitschaft."),
+        Param("rev_return_stop_min", "Retouren: Zusatzzeit beim Stopp", g, 2, "min/Retoure", 0, 15, 1,
+              "Annahme", "Übernahme beim Lieferstopp, keine eigene Fahrt."),
+        # empties and load carriers
+        Param("rev_empties_share", "Leergut: Anteil Ladungsträger mit Tausch/Rücknahme", g, 25, "%", 0, 100, 1,
+              "Annahme", "Anteil der gelieferten Ladungsträger (EUP-Äquivalente), für die der Hub Tausch und "
+              "Rücknahme verrechnet. Startwert wie die Akzeptanzannahmen der Zahlungsbereitschaft."),
+        Param("rev_empties_moves", "Leergut: Umschläge je Ladungsträger", g, 2, "Bewegungen", 0, 4, 1,
+              "Annahme", "Vom Fahrzeug in den Hub und in den CST-Behälter zurück."),
+        # hub space
+        Param("rev_area_occupancy", "Hubfläche: Vermietungsgrad der freien Fläche", g, 50, "%", 0, 100, 5,
+              "Annahme", "Kein Anker. Mitte des Bereichs: Restflächen sind nur teilweise vermietbar."),
+        # municipal services
+        Param("rev_municipal_flat", "Gemeinden: Pauschale (z. B. Paketstation, Entsorgungspunkt)", g, 0,
+              "CHF/Jahr", 0, 200000, 1000, "Annahme", "Kein Anker. Startwert 0 bis zu einem Angebot."),
+        Param("rev_municipal_eup", "Gemeinden: Belieferung städtischer Einrichtungen", g, 0.0, "EUP/Tag",
+              0.0, 50.0, 0.5, "Annahme", "Kein Anker. Startwert 0."),
+        Param("rev_municipal_margin", "Gemeinden: Deckungsbeitrag je EUP", g, 0.0, "CHF/EUP", 0.0, 100.0, 1.0,
+              "Annahme", "Preis minus Zusatzkosten je EUP. Kein Anker, Startwert 0."),
+        # CST values shown for transparency (read via CSTData)
+        Param("rev_pallet_exchange", "Palettentausch (Swiss Post Cargo)", g, cst.pallet_exchange_share * 100,
+              "% der Fracht", cst.pallet_exchange_share * 100, cst.pallet_exchange_share * 100,
+              source="CST", note="Blatt 1 B26"),
+        Param("rev_handling_move", "Palettenbewegung ein oder aus (Citytrans, Marktpreis)", g,
+              cst.handling_market_per_move, "CHF/EUP", cst.handling_market_per_move,
+              cst.handling_market_per_move, source="CST", note="Blatt 4 B24"),
+    ]
 
 
 def build_params(cst: CSTData) -> dict[str, Param]:
@@ -399,6 +444,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
     ]
     P.extend(wtp_assumption_params())
     P.extend(_wtp_cst_params(cst))
+    P.extend(revenue_params(cst))
     params = {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
     return {k: replace(p, chain=chain_of(k)) for k, p in params.items()}
 

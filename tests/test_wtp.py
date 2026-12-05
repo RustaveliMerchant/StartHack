@@ -147,7 +147,7 @@ def test_raw_anchors_are_fixed_and_not_in_config(cst_data):
 def test_app_updates_wtp_in_all_tabs_without_changing_original_x_max(cst_data):
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=45).run()
     assert not app.exception
-    assert len(app.tabs) == 9
+    assert len(app.tabs) == 10  # + Zusatzerträge (v1.5)
     tab = next(tab for tab in app.tabs if tab.label == "💰 Zahlungsbereitschaft")
     assert len(tab.get("plotly_chart")) == 2
     assert len(tab.dataframe[0].value) == 16

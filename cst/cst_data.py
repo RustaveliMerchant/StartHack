@@ -59,6 +59,7 @@ class CSTData:
     surcharge_window_2h: float = 0.0
     offhours_surcharge: float = 0.0
     chilled_vehicle_surcharge: float = 0.0
+    pallet_exchange_share: float = 0.0   # share of freight, 1_Road_Baseline B26
     rent: dict[str, tuple[float, float]] = field(default_factory=dict)
     ref_hub_city_invest: float = 0.0
     ref_hub_city_gfa: float = 0.0
@@ -175,6 +176,7 @@ def load_cst_data(path: str | Path | None = None) -> CSTData:
     d.surcharge_window_2h = _num(s_road, "B23")
     d.offhours_surcharge = _num(s_road, "B28")
     d.chilled_vehicle_surcharge = _num(s_road, "B29")
+    d.pallet_exchange_share = _num(s_road, "B26")
 
     d.rent = {
         "periphery": (_num(s_hub, "B5"), _num(s_hub, "C5")),
