@@ -34,7 +34,7 @@ Koordinaten: OpenStreetMap Nominatim. Strassen-km: OSRM, im mitgelieferten Cache
 | **X max realistisch** | **26.58** (−69.31) |
 | X max realistisch inkl. Vorlauf Winterthur → Härkingen (≈ 91–95 km) | −29.66 |
 
-Grund: Aus Winterthur (≈ 25–29 km) ist der LKW um 05:25 statt 06:07 im Gebiet. Im Frühfenster braucht er 3 statt 6 Touren, und jede Anfahrt ist dreimal kürzer.
+Grund: Aus Winterthur (≈ 25–29 km) ist der LKW um 05:25 statt 06:10 im Gebiet (ab Härkingen ≈ 70 Strassen-km). Im Frühfenster braucht er 3 statt 6 Touren, und jede Anfahrt ist dreimal kürzer.
 
 ## Grenzen
 
