@@ -28,6 +28,7 @@ from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehi
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
 from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
 from cst.static_params import render_static_table, split_params, static_values
+from cst.ui_sim import render_sim_tab
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
@@ -201,7 +202,7 @@ render_comparison_banner(CMP)
 
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
                 "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
-                "📍 Destinationen"])
+                "📍 Destinationen", "🏭 Hub-Simulation"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -622,3 +623,7 @@ with tabs[6]:
         render_selected_routes(dh, stored[2])
     elif stored:
         st.caption("Auswahl oder Depot geändert – Route neu berechnen.")
+
+# =========================================================================== TAB 8
+with tabs[7]:
+    render_sim_tab(p, CST, R)

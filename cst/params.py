@@ -265,5 +265,33 @@ def build_params(cst: CSTData) -> dict[str, Param]:
     return {p.key: p for p in P} | ROUTING_PARAMS
 
 
+def simulation_params() -> dict[str, Param]:
+    """Controls owned by the Hub-Simulation tab."""
+    group = "Hub-Simulation"
+    params = [
+        Param("sim_scenario", "Betriebsszenario", group, "normal", kind="select",
+              options={"normal": "Normalbetrieb", "peak": "Nachfragespitze",
+                       "funicular_outage": "Funicular-Ausfall", "staff_outage": "Personalausfall"},
+              note="Je Lauf wird eine Störung vorgegeben, um ihre Wirkung isoliert zu zeigen."),
+        Param("sim_intake_min", "Anlieferfenster vor Tourstart", group, 180, "min", 15, 180, 15,
+              note="Die Tagesmenge wird vor dem frühesten Tourstart eingeplant. Drei Stunden sind der Ausgangspunkt des Betriebskonzepts."),
+        Param("sim_staff", "Geplantes Umschlagpersonal", group, 4, "Personen", 1, 20, 1,
+              note="Kleines Team für Entladen, Bereitstellen und Beladen. Eine Person bearbeitet jeweils einen Vorgang."),
+        Param("sim_docks", "Rampen für die letzte Meile", group, 3, "Plätze", 1, 20, 1,
+              note="Je Platz kann ein Fahrzeug zum Beladen bereitstehen. Die Funicular hat eine eigene Entladestelle."),
+        Param("sim_target_pct", "Ziel für Lieferungen im Zeitfenster", group, 95, "%", 50, 100, 1,
+              note="Veränderbares Serviceziel für die Suche nach der kleinsten Personalbesetzung."),
+        Param("sim_peak_pct", "Zusätzliche Nachfrage", group, 50, "%", 0, 200, 5,
+              note="Spitzentag mit proportional mehr EUP, Stopps und Touren je Zeitfenster bei gleicher Flotte."),
+        Param("sim_outage_start_h", "Ausfallbeginn Funicular", group, 2.0, "Uhr", 0.0, 23.75, 0.25,
+              note="Testet einen Stillstand zu einer frei wählbaren Tageszeit. Standard ist der Beginn der morgendlichen Anlieferung. Da das Tagesvolumen bis zum Tourbeginn vorgeliefert wird, wirkt nur ein Ausfall, der in den geplanten Behälterzulauf fällt."),
+        Param("sim_outage_min", "Ausfalldauer Funicular", group, 240, "min", 0, 1440, 15,
+              note="Vier Stunden als Standardstressfall. Die aufgelaufenen Behälter folgen nach Wiederanlauf im CST-Takt."),
+        Param("sim_absent_staff", "Ausfallendes Personal", group, 2, "Personen", 1, 20, 1,
+              note="Die ausgewählte Anzahl geplanter Mitarbeitender fällt für den ganzen Betriebstag aus."),
+    ]
+    return {param.key: param for param in params}
+
+
 def defaults(params: dict[str, Param]) -> dict[str, Any]:
     return {k: p.default for k, p in params.items()}
