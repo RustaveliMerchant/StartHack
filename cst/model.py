@@ -1,7 +1,7 @@
 """Analytical TCO model: direct road vs. CST chain, per Euro-pallet (EUP).
 
 Everything here is closed-form so the app reacts instantly to every slider.
-The formulas are documented in docs/version-1.0.0.md (same symbols).
+The formulas are documented in docs/version-1.0.1.md.
 
 Chains (system boundary of the case, rule 3):
     Road  : consolidation hub (CH) --truck--> customers in Kreis 4
@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING
 from .cst_data import CSTData
 from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
 from .geo import centroid, haversine_km, kreis4_area_km2
+from .params import KH_READY_H, MIN_DH_HANDLING_STEPS, container_unload_components
 
 if TYPE_CHECKING:
     from .transfers import Transfer, TransferCosts
@@ -86,6 +87,7 @@ class TourBlock:
     reason: str = ""
     t_dep: float = 0.0
     t_arr: float = 0.0
+    t_end: float = 0.0
     km_line: float = 0.0
     km_local: float = 0.0
     service_h: float = 0.0
@@ -93,6 +95,7 @@ class TourBlock:
     m_cap: int = 0
     m_win: int = 0
     avg_in_area_h: float = 0.0
+    avg_round_delay_h: float = 0.0
     line_tours_charged: float = 0.0
 
 
@@ -117,22 +120,27 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     # (1) local tour length inside the area (Daganzo): L = k * sqrt(n * A) * city detour
     L_local = k * math.sqrt(n * area_km2) * p["city_detour"]
     # (2) service time: fixed per stop + unloading per tonne
-    S = n * p["stop_time_min"] / 60 + (W / 1000) * p["unload_min_per_t"] / 60
+    stop_h = p["stop_time_min"] / 60
+    unload_h_per_kg = p["unload_min_per_t"] / 60_000
+    S = n * stop_h + W * unload_h_per_kg
     # (3) departure/arrival with night ban for heavy vehicles
     t_line = d_km / v_line
     earliest = max(earliest_dep, p["night_ban_end"]) if veh.heavy else earliest_dep
     t_dep = max(earliest, a - t_line)
     t_arr = t_dep + t_line
+    tb.t_dep, tb.t_arr = t_dep, t_arr
     U = b - t_arr  # usable time in the window
     # (4) number of tours: capacity vs. time window
-    m_cap = max(1, math.ceil(max(E / veh.cap_eup, W / veh.cap_kg) - 1e-9))
-    if U <= 0.05:
+    # Each stop needs its full service time and its share of local driving.
+    # The longest service must fit even when every tour has just one stop.
+    min_stop_h = L_local / (n * v_city) + stop_h + max(s.kg for s in stops) * unload_h_per_kg
+    if U <= 0 or U + 1e-9 < min_stop_h:
         tb.feasible = False
-        tb.reason = (f"Ankunft {fmt_h(t_arr)} nach Fensterende {fmt_h(b)}"
-                     + (" (Nachtfahrverbot > 3,5 t)" if veh.heavy else ""))
-        m_win = m_cap
-    else:
-        m_win = max(1, math.ceil((L_local / v_city + S) / U - 1e-9))
+        tb.reason = (f"Ankunft {fmt_h(t_arr)}, Fensterende {fmt_h(b)}. "
+                     f"Verfügbar: {max(0, U) * 60:.1f} min, benötigt: {min_stop_h * 60:.1f} min für einen Stopp.")
+        return tb
+    m_cap = max(1, math.ceil(max(E / veh.cap_eup, W / veh.cap_kg) - 1e-9))
+    m_win = max(1, math.ceil((L_local / v_city + S) / U - 1e-9))
     m = max(m_cap, m_win)
     # (5) per tour
     h_tour = load_h + 2 * t_line + (L_local / m) / v_city + S / m
@@ -140,7 +148,7 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     # line-haul tours charged to this area (shared trucks) vs. all tours (dedicated)
     if shared_fill:
         m_frac_load = max(E / (veh.cap_eup * shared_fill), W / (veh.cap_kg * shared_fill))
-        m_frac_time = (L_local / v_city + S) / U if U > 0.05 else m
+        m_frac_time = (L_local / v_city + S) / U
         m_line = min(m, max(m_frac_load, m_frac_time))
     else:
         m_line = m
@@ -151,12 +159,13 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     vehicles = max(1, math.ceil(m / per_vehicle))
     # (7) off-hours share over the rounds
     rounds = math.ceil(m / vehicles)
-    off_h, tot_h = 0.0, 0.0
+    off_h, tot_h, round_delay = 0.0, 0.0, 0.0
     for r in range(rounds):
         tours_in_round = min(vehicles, m - r * vehicles)
         s0 = t_dep - load_h + r * h_tour
         off_h += offhours_share(s0, s0 + h_tour, p) * h_tour * tours_in_round
         tot_h += h_tour * tours_in_round
+        round_delay += r * h_tour * tours_in_round
     off_share = off_h / tot_h if tot_h else 0.0
     # (8) cost
     off = p["offhours"] / 100
@@ -164,18 +173,19 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     km = m_line * 2 * d_km + L_local
     cost = km * veh.var + hours * veh.fix * (1 + off * off_share)
     tb.tours, tb.vehicles, tb.km, tb.hours, tb.cost = m, vehicles, km, hours, cost
-    tb.t_dep, tb.t_arr = t_dep, t_arr
+    tb.t_end = t_dep - load_h + rounds * h_tour
     tb.km_line, tb.km_local = 2 * d_km * m_line, L_local
     tb.line_tours_charged = m_line
     tb.service_h, tb.offhours_share = S, off_share
     tb.m_cap, tb.m_win = m_cap, m_win
     tb.avg_in_area_h = ((L_local / m) / v_city + S / m) / 2
+    tb.avg_round_delay_h = round_delay / m
     return tb
 
 
 def fmt_h(h: float) -> str:
-    h = h % 24
-    return f"{int(h):02d}:{int(round((h - int(h)) * 60)) % 60:02d}"
+    hours, minutes = divmod(round(h * 60) % (24 * 60), 60)
+    return f"{hours:02d}:{minutes:02d}"
 
 
 # --------------------------------------------------------------------------- chains
@@ -187,12 +197,13 @@ class ChainResult:
     items: dict[str, float] = field(default_factory=dict)   # CHF/day per cost item
     feasible: bool = True
     notes: list[str] = field(default_factory=list)
-    lead_time_h: float = 0.0
+    lead_time_h: float | None = None
     transport_time_h: float = 0.0
     co2_kg_day: float = 0.0
     city_vehicle_km_day: float = 0.0
     city_tours_day: int = 0
     extra: dict = field(default_factory=dict)
+    lead_time_parts: dict[str, float] = field(default_factory=dict)
 
     @property
     def cost_day(self) -> float:
@@ -204,6 +215,23 @@ class ChainResult:
 
     def items_per_eup(self) -> dict[str, float]:
         return {k: v / self.eup_day for k, v in self.items.items()} if self.eup_day else {}
+
+    def set_lead_time(self, first_dep_h: float, wait_h: float, load_h: float, main_h: float,
+                      handling_h: float = 0.0, local_h: float = 0.0) -> None:
+        """Average elapsed time to delivery, weighted by EUP across blocks."""
+        if not self.feasible or not self.eup_day:
+            return
+        additional_wait = sum(b.eup * (b.t_dep - first_dep_h + b.avg_round_delay_h)
+                              for b in self.blocks) / self.eup_day
+        in_area = sum(b.eup * b.avg_in_area_h for b in self.blocks) / self.eup_day
+        self.lead_time_parts = {
+            "wait": wait_h + additional_wait,
+            "load": load_h,
+            "main": main_h,
+            "handling": handling_h,
+            "local": local_h + in_area,
+        }
+        self.lead_time_h = sum(self.lead_time_parts.values())
 
 
 @dataclass
@@ -242,30 +270,40 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     c = centroid([(s.lat, s.lon) for s in ships])
     d = haversine_km(ch.lat, ch.lon, *c) * p["road_detour"]
     v_line = p["v_motorway"] / p["congestion_factor"]
+    t_ready = p.get("kh_ready_h", KH_READY_H)
+    wait_h = p["road_dep_wait"]
+    load_h = p["load_time_road"]
+    first_dep = t_ready + wait_h + load_h
     vehicle_cost = 0.0
-    lead_num = 0.0
     for (shipper, w), group in sorted(_group(ships, lambda s: (s.shipper, s.window)).items()):
         fill = p["road_fill"] / 100 if p["road_shared"] else None
-        tb = tour_block(f"Versender {shipper}", w, group, veh, d, v_line, 0.0,
-                        p["load_time_road"], p, area, shared_fill=fill)
+        tb = tour_block(f"Versender {shipper}", w, group, veh, d, v_line, first_dep,
+                        load_h, p, area, shared_fill=fill)
         if not tb.feasible and veh.heavy:
             # fallback: the shipper must use diesel vans (<= 3.5 t, no night ban)
             van = vehicle_spec("van_diesel", p)
-            tb2 = tour_block(f"Versender {shipper} (Lieferwagen)", w, group, van, d, v_line, 0.0,
-                             p["load_time_road"], p, area, shared_fill=fill)
-            res.notes.append(f"{w}: {tb.reason} → Versender {shipper} weicht auf Diesel-Lieferwagen aus.")
+            tb2 = tour_block(f"Versender {shipper} (Lieferwagen)", w, group, van, d, v_line, first_dep,
+                             load_h, p, area, shared_fill=fill)
+            if tb2.feasible:
+                fallback = "Diesel-Lieferwagen lieferfähig."
+            elif tb2.reason == tb.reason:
+                fallback = "Auch Diesel-Lieferwagen nicht lieferfähig."
+            else:
+                fallback = f"Auch Diesel-Lieferwagen nicht lieferfähig: {tb2.reason}"
+            res.notes.append(f"{w}, Versender {shipper}: {tb.reason} {fallback}")
             tb = tb2
             res.co2_kg_day += _vehicle_co2("van_diesel", tb.km, p)
+            if not tb.feasible:
+                res.feasible = False
         else:
             res.co2_kg_day += _vehicle_co2(veh.key, tb.km, p)
-        if not tb.feasible:
-            res.feasible = False
-            res.notes.append(f"{w}: {tb.reason}")
+            if not tb.feasible:
+                res.feasible = False
+                res.notes.append(f"{w}: {tb.reason}")
         res.blocks.append(tb)
         vehicle_cost += tb.cost
         res.city_vehicle_km_day += tb.km_local
         res.city_tours_day += tb.tours
-        lead_num += tb.eup * (p["road_dep_wait"] + d / v_line + tb.avg_in_area_h)
     diesel = veh.diesel
     res.items["Fahrzeug: Fahrt & Stunden"] = vehicle_cost
     if p["cost_basis"] == "full":
@@ -275,9 +313,9 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
         res.items["Stauzuschlag (Marktpreis)"] = vehicle_cost * cst.congestion_surcharge
         if diesel:
             res.items["Treibstoffzuschlag (Marktpreis)"] = vehicle_cost * cst.fuel_surcharge
-    res.lead_time_h = lead_num / E
+    res.set_lead_time(first_dep, wait_h, load_h, d / v_line)
     res.transport_time_h = d / v_line
-    res.extra = {"d_km": d, "v_line": v_line}
+    res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": t_ready + wait_h}
     return res
 
 
@@ -319,14 +357,24 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     v_line = veh.v_city
     L_main = haversine_km(ch.lat, ch.lon, dh.lat, dh.lon) * p["tunnel_factor"]
     t_main = L_main / p["funicular_speed"]
+    steps = max(MIN_DH_HANDLING_STEPS, p["handling_steps"])
+    move_h = p["unload_min"] / 60
+    kh_ready = p.get("kh_ready_h", KH_READY_H)
+    funicular_wait = cst.cycle_time_s / (2 * 3600)
+    funicular_dep = kh_ready + move_h + funicular_wait
+    funicular_arr = funicular_dep + t_main
+    dh_handling_h = steps * move_h + p["dwell_h"]
+    dh_ready = funicular_arr + dh_handling_h
+    load_h = p["load_time_lm"]
+    first_load = max(p["ops_start"], dh_ready)
     # ---- last mile
-    vehicle_cost, lead_num = 0.0, 0.0
+    vehicle_cost = 0.0
     key = (lambda s: s.window) if p["bundling"] else (lambda s: (s.shipper, s.window))
     early_eup = 0.0
     for gk, group in sorted(_group(stops, key).items()):
         w = gk if isinstance(gk, str) else gk[1]
         lbl = "gebündelt" if p["bundling"] else f"Versender {gk[0]}"
-        tb = tour_block(lbl, w, group, veh, d, v_line, p["ops_start"], p["load_time_lm"], p, area)
+        tb = tour_block(lbl, w, group, veh, d, v_line, first_load + load_h, load_h, p, area)
         if not tb.feasible:
             res.feasible = False
             res.notes.append(f"{w}: {tb.reason}")
@@ -337,9 +385,6 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
         res.city_tours_day += tb.tours
         if w == "early":
             early_eup += tb.eup
-        # lead time: main haul + handling + dwell + drive + half the in-area tour
-        lead_num += tb.eup * (t_main + p["handling_steps"] * p["unload_min"] / 60 + p["dwell_h"]
-                              + d / v_line + tb.avg_in_area_h)
     res.items["Letzte Meile: Fahrt & Stunden"] = vehicle_cost
     if p["cost_basis"] == "market" and veh.key != "cargo_bike":
         res.items["Stauzuschlag letzte Meile (Marktpreis)"] = vehicle_cost * cst.congestion_surcharge
@@ -348,16 +393,29 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     elif p["fuel_correction"] and veh.diesel:
         res.items["Treibstoffkorrektur Diesel"] = vehicle_cost * cst.fuel_surcharge
     # ---- handling
-    steps = p["handling_steps"] + (1 if p["count_ch_loading"] else 0)
     chilled = p["chilled_share"] / 100
-    rate_amb = handling_rate(p, cst, chilled=False)
-    rate_chl = handling_rate(p, cst, chilled=True)
-    handling = E * steps * ((1 - chilled) * rate_amb + chilled * rate_chl)
-    res.items["Umschlag am Hub"] = handling
+    chilled_factor = 1 + chilled * p["chilled_handling"] / 100
+    rate_amb = handling_rate(p, cst)
+    pallet_moves = steps - 1
+    unload_labour, unload_equipment = container_unload_components(cst)
+    unload_default = round(unload_labour + unload_equipment, 2)
+    unload_rate = p.get("cst_unload_per_container", unload_default)
+    containers = E / cst.container_eup
+    res.items["DH: CST-Behälter entladen"] = containers * unload_rate * chilled_factor
+    res.items["DH: Kommissionieren und letzte Meile beladen"] = E * rate_amb * chilled_factor
+    if steps > MIN_DH_HANDLING_STEPS:
+        res.items["DH: Weitere Umschläge"] = E * (steps - MIN_DH_HANDLING_STEPS) * rate_amb * chilled_factor
+    if p["count_ch_loading"]:
+        res.items["KH: CST-Behälter beladen"] = E * rate_amb * chilled_factor
     if p["cost_basis"] == "full":
-        # night/early handling: personnel part with off-hours surcharge
-        night = early_eup * steps * personnel_share(p, cst) * p["offhours"] / 100
-        res.items["Off-Hours-Zuschlag Hub-Personal"] = night
+        # Retain the early-volume proxy for off-hours labour, with the unloading rate's own labour share.
+        unload_personnel_per_eup = unload_rate * unload_labour / (unload_labour + unload_equipment) / cst.container_eup
+        pallet_personnel = personnel_share(p, cst)
+        offhours = p["offhours"] / 100
+        res.items["Off-Hours-Zuschlag DH-Personal"] = (
+            early_eup * (unload_personnel_per_eup + pallet_moves * pallet_personnel) * offhours)
+        if p["count_ch_loading"]:
+            res.items["Off-Hours-Zuschlag KH-Personal"] = early_eup * pallet_personnel * offhours
     # ---- hub space
     vehicles = sum(b.vehicles for b in res.blocks)
     area_m2 = E * p["m2_per_eup"] + vehicles * p["fleet_m2"]
@@ -375,10 +433,11 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     res.extra = {
         "d_km": d, "L_main_km": L_main, "t_main_h": t_main, "area_m2": area_m2, "m2_cost": m2_cost,
         "staff_h": staff_h, "fte": staff_h / 8.0, "drivers": vehicles, "stops": len(stops),
-        "handling_rate_amb": rate_amb, "handling_rate_chl": rate_chl, "steps": steps,
+        "handling_rate_amb": rate_amb, "unload_rate": unload_rate, "steps": steps,
+        "earliest_load_h": first_load, "t_funicular_dep": funicular_dep, "t_funicular_arr": funicular_arr,
         "funicular_load_share": E / (cst.capacity_per_dir_h * 24),
     }
-    res.lead_time_h = lead_num / E
+    res.set_lead_time(dh_ready + load_h, funicular_wait, move_h + load_h, t_main, dh_handling_h, d / v_line)
     res.transport_time_h = t_main + d / v_line
     return res
 
@@ -395,8 +454,10 @@ class ScenarioResult:
     transfer_costs: TransferCosts | None = None
 
     @property
-    def x_max(self) -> float:
-        """Max. allowable main-haul cost per EUP."""
+    def x_max(self) -> float | None:
+        """Max. allowable main-haul cost per EUP for two deliverable chains."""
+        if not (self.road.feasible and self.hub.feasible):
+            return None
         return self.road.per_eup - self.hub.per_eup
 
 
@@ -425,7 +486,7 @@ def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
     return result
 
 
-def x_max_for(p: dict, cst: CSTData, ch: Location, dh: Location) -> float:
+def x_max_for(p: dict, cst: CSTData, ch: Location, dh: Location) -> float | None:
     return evaluate(p, cst, ch, dh).x_max
 
 
@@ -443,6 +504,7 @@ SENSITIVITY_KEYS = [
     ("rent_level", "Miete"),
     ("road_detour", "Umwegfaktor Strasse"),
     ("v_motorway", "Geschwindigkeit LKW Hauptstrecke"),
+    ("kh_ready_h", "Ware bereit am Konsolidierungshub"),
 ]
 
 
@@ -463,16 +525,17 @@ def tornado(p: dict, cst: CSTData, ch: Location, dh: Location, delta: float = 0.
                 if m.max is not None:
                     nv = min(m.max, nv)
             if key == "congestion_factor":
-                nv = max(1.0, nv) if sign > 0 else max(1.0, val)
+                nv = max(1.0, nv)
             q[key] = nv
             out[sign] = x_max_for(q, cst, ch, dh)
-        rows.append({"param": label, "key": key, "low": out[-1], "high": out[1], "base": base,
-                     "span": abs(out[1] - out[-1])})
+        low, high = out[-1], out[1]
+        span = abs(high - low) if low is not None and high is not None else 0
+        rows.append({"param": label, "key": key, "low": low, "high": high, "base": base, "span": span})
     return sorted(rows, key=lambda r: r["span"])
 
 
 def breakeven_grid(p: dict, cst: CSTData, ch: Location, dh: Location,
-                   eup_values: list[float], share_values: list[float]) -> list[list[float]]:
+                   eup_values: list[float], share_values: list[float]) -> list[list[float | None]]:
     """X_max over (EUP per restaurant stop) x (restaurant participation share)."""
     grid = []
     for share in share_values:

@@ -340,15 +340,18 @@ def shipment_groups(ships: list[Shipment], *, bundled: bool) -> dict[str, list[S
 
 
 def solve_hub_routes(p: dict, dh: Location, groups: dict[str, list[Shipment]],
-                     fleet: tuple[VehicleSpec, ...], time_limit_s: float, *, solve=solve_vrptw,
+                     fleet: tuple[VehicleSpec, ...], time_limit_s: float, *,
+                     earliest_load_h: float | None = None, solve=solve_vrptw,
                      transfers: list[Transfer] | tuple[Transfer, ...] = (),
                      ) -> dict[str, RoutingResult]:
+    if earliest_load_h is None:
+        earliest_load_h = p["ops_start"]
     results = {}
     for label, stops in groups.items():
         orders = tuple(t for t in transfers if p["bundling"] or t.pickup.shipper == label)
         kwargs = {"transfers": orders} if orders else {}
         results[label] = solve((dh.lat, dh.lon), stops, fleet, p, depot_detour=p["city_detour"], depot_speed=None,
-                               earliest_dep=p["ops_start"], load_h=p["load_time_lm"], time_limit_s=time_limit_s,
+                               earliest_dep=earliest_load_h, load_h=p["load_time_lm"], time_limit_s=time_limit_s,
                                **kwargs)
     return results
 
