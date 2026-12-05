@@ -1,3 +1,3 @@
 """CST last-mile prototype: cost model, routing and hub location for the START Hack 2026 case."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

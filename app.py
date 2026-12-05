@@ -1,4 +1,4 @@
-"""CST Last-Mile Prototype v1.0.0 – Streamlit app.
+"""CST Last-Mile Prototype v1.1.0 – Streamlit app.
 
 Run:  streamlit run app.py
 Needs the CST data pack locally (see cst/cst_data.py), never committed.
@@ -15,14 +15,19 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from cst import __version__
+from cst.baseline import compare, render_comparison_banner
 from cst.cst_data import CSTDataMissing, load_cst_data
 from cst.demand import SHIPPER_LABELS, WINDOW_LABELS, build_shipments, merge_by_customer
+from cst.destinations import (filter_shipments, render_destination_picker, render_selected_routes,
+                              solve_selected)
+from cst.drivers import DRIVER_PARAMS, drivers_from_routes
 from cst.geo import kreis4_area_km2, kreis4_boundary
 from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_candidate,
                           evaluate_candidates)
 from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehicle_spec
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
 from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
+from cst.static_params import render_static_table, split_params, static_values
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
@@ -77,14 +82,26 @@ except CSTDataMissing as e:
     st.error(f"**CST-Datenpaket fehlt.** {e}")
     st.stop()
 
-PARAMS = build_params(CST)
+PARAMS = build_params(CST) | DRIVER_PARAMS
+STATIC, ADJUSTABLE = split_params(PARAMS)
+
+
+@st.cache_data(show_spinner=False)
+def cached_static_values(source_file: str) -> dict:
+    """Fixed CST values from the workbook, in the type of each parameter's default."""
+    values = static_values(PARAMS, CST)
+    return {k: int(v) if isinstance(PARAMS[k].default, int) and float(v).is_integer() else v
+            for k, v in values.items()}
+
+
+STATIC_VALUES = cached_static_values(CST.source_file)
 
 # --------------------------------------------------------------------------- sidebar
 st.sidebar.title("🚚 CST Letzte Meile")
 st.sidebar.caption(f"Prototyp v{__version__} · Kreis 4 Zürich · Lebensmittelhändler + Restaurants")
 
 if st.sidebar.button("↺ Alle Werte zurücksetzen", width="stretch"):
-    for k, prm in PARAMS.items():
+    for k, prm in ADJUSTABLE.items():
         st.session_state[f"p_{k}"] = prm.default
     st.rerun()
 
@@ -97,10 +114,13 @@ dh_choice = st.sidebar.selectbox("Distributionshub", ["auto"] + list(DH_CANDIDAT
 SRC_BADGE = {"CST": "🟦 CST", "CST-Spanne": "🟦 CST-Spanne", "Regel": "⚖️ Regel", "Team": "🟩 Team",
              "Annahme": "🟨 Annahme"}
 
-p: dict = {}
+p: dict = dict(STATIC_VALUES)
 for group in GROUPS:
+    group_params = [x for x in ADJUSTABLE.values() if x.group == group]
+    if not group_params:
+        continue
     with st.sidebar.expander(group, expanded=group in ("Kostenbasis", "Szenario & Nachfrage")):
-        for prm in [x for x in PARAMS.values() if x.group == group]:
+        for prm in group_params:
             key = f"p_{prm.key}"
             if key not in st.session_state:
                 st.session_state[key] = prm.default
@@ -124,10 +144,22 @@ for group in GROUPS:
             if p[prm.key] != prm.default and prm.kind != "select":
                 st.caption(f"↳ Standard: {prm.default} ({SRC_BADGE.get(prm.source)})")
 
+with st.sidebar.expander("📌 Feste CST-Werte (Datenpaket)"):
+    st.caption("Direkt aus dem CST-Datenpaket gelesen, daher nicht einstellbar.")
+    render_static_table(PARAMS, CST)
+main_haul = st.sidebar.number_input(
+    "Hauptlauf-Preis für den Vergleich [CHF/EUP]", min_value=0.0, value=0.0, step=0.5, key="main_haul",
+    help="🟨 Annahme · Preis des Freight Funicular pro Palette. Die Hub-Kette ist sonst ohne Hauptlauf gerechnet.")
+only_selection = st.sidebar.toggle(
+    "Nur ausgewählte Destinationen rechnen", key="dest_only",
+    help="Auswahl im Tab 📍 Destinationen. Ohne Auswahl werden alle Kunden gerechnet.")
+
 ch = CONSOLIDATION_HUBS[ch_key]
 
 # --------------------------------------------------------------------------- compute
-ships = build_shipments(p)
+all_ships = build_shipments(p)
+dest_ids = set(st.session_state.get("dest", set())) & {s.customer for s in all_ships}
+ships = filter_shipments(all_ships, dest_ids) if only_selection else all_ships
 if not ships:
     st.warning("Keine Kunden ausgewählt – erhöhe die Teilnahme.")
     st.stop()
@@ -162,9 +194,14 @@ k5.metric("Ø Durchlaufzeit Hub", f"{chf(hub.lead_time_h, 1)} h",
           delta=f"{chf(hub.lead_time_h - road.lead_time_h, 1)} h vs. Strasse", delta_color="inverse")
 for n in road.notes + hub.notes:
     st.info(n)
+if only_selection and dest_ids:
+    st.info(f"📍 Gerechnet wird nur mit {len(dest_ids)} ausgewählten Destinationen.")
+CMP = compare(R, p, main_haul)
+render_comparison_banner(CMP)
 
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
-                "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln"])
+                "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
+                "📍 Destinationen"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -355,9 +392,12 @@ with tabs[2]:
             if complete:
                 complete_costs[chain] = routed_chain_cost(results, analytic, p, CST) / eup
 
+            staff = drivers_from_routes(results, p)
             comparison[chain] = {
                 "Touren": str(tours),
                 "Fahrzeuge (Touren verkettet)": str(sum(vehicles_needed(rr.routes) for rr in results.values())),
+                "Fahrer (Fahrtenlimit)": f"{staff.drivers} · bindend: {staff.binding}",
+                "Fahrerlohn inkl. Beiträge (CHF/Jahr)": chf(staff.cost_year, 0),
                 "Fahrzeugstunden inkl. Beladung": chf(sum(rr.hours for rr in results.values())),
                 "Teilladungen / Stopps bedient": f"{visits - missed} / {visits}",
                 "EUP bedient": f"{chf(eup)} / {chf(analytic.eup_day)}",
@@ -558,3 +598,27 @@ with tabs[5]:
     adf["Standard"] = adf["Standard"].astype(str)
     st.dataframe(adf, hide_index=True, width="stretch", height=600)
     st.markdown("Vollständige Theorie, Formeln und Quellen: `docs/version-1.0.0.md`.")
+
+# =========================================================================== TAB 7
+with tabs[6]:
+    st.subheader("Destinationen auswählen und optimale Route berechnen")
+    st.caption("Kunden auf der Karte anklicken (nochmals klicken = abwählen) oder unten in der Liste wählen. "
+               "Mit dem Schalter in der Sidebar rechnet das ganze Modell nur mit dieser Auswahl.")
+    selected = render_destination_picker(all_ships, key="dest")
+    fleet_keys = st.session_state.get(f"p_{PARAMS['routing_hub_fleet'].key}") or [p["lm_vehicle"]]
+    dest_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys))
+    st.caption(f"Depot: **{dh.name}** · Flotte: {', '.join(VEHICLE_LABELS[k] for k in sorted(fleet_keys))} "
+               "(änderbar im Tab 🚐 Touren)")
+    if st.button("▶ Route für Auswahl berechnen", type="primary", disabled=not selected):
+        with st.spinner("Touren für die Auswahl berechnen …"):
+            st.session_state["dest_routes"] = (
+                frozenset(selected), dh_key,
+                solve_selected(p, dh, filter_shipments(all_ships, selected), dest_fleet,
+                               st.session_state.get(f"p_{PARAMS['routing_time_limit_s'].key}",
+                                                    PARAMS["routing_time_limit_s"].default),
+                               solve=cached_vrptw))
+    stored = st.session_state.get("dest_routes")
+    if stored and stored[0] == frozenset(selected) and stored[1] == dh_key:
+        render_selected_routes(dh, stored[2])
+    elif stored:
+        st.caption("Auswahl oder Depot geändert – Route neu berechnen.")

@@ -97,4 +97,4 @@ def render_comparison_banner(cmp: Comparison) -> None:
             costs = [cmp.road.costs.per_eup, cmp.hub.costs.per_eup, cmp.hub_with_haul.costs.per_eup]
             fig = go.Figure(go.Bar(x=costs, y=labels, orientation="h"))
             fig.update_layout(height=210, xaxis_title="CHF/EUP", margin=dict(t=5, b=25))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
