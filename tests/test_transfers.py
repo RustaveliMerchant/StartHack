@@ -92,6 +92,7 @@ def test_app_serves_most_transfers_with_standard_windows():
 
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=45).run()
     assert not app.exception
+    app.toggle(key="expert_mode").set_value(True).run()  # transfer settings live in the hidden menu
     app.slider(key="p_transfer_share").set_value(26)
     next(button for button in app.button if button.label == "▶ Touren optimieren").click()
     app.run()

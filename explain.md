@@ -435,6 +435,26 @@ Lesart: Bis zu **CHF 86.94 pro Palette** darf der Funicular kosten, dann ist die
 
 ## 6. Wie die Regler der Web-App funktionieren
 
+### 6.0 Sidebar: wenige Regler live, alles andere voreingestellt
+
+Die Sidebar zeigt nur die wichtigsten Annahmen, mit kurzen Namen in drei Abschnitten:
+
+| Abschnitt | Regler | Variable | Wirkung |
+|---|---|---|---|
+| 📦 Nachfrage | Paletten je Laden | `eup_grocer` | Paletten pro Tag und Lebensmittelladen |
+| | Paletten je Restaurant | `eup_restaurant` | Paletten pro Tag und Restaurant |
+| | Gemeinsam beliefern | `bundling` | beide Grosshändler auf denselben Touren ab Hub |
+| 🚐 Letzte Meile | Fahrzeug | `lm_vehicle` | Fahrzeug ab Distributionshub |
+| | Tourstart ab | `ops_start` | frühester Ladebeginn am Hub; greift erst, wenn die Ware am Hub ist (Startwerte: ab 05:00) |
+| | Zeit pro Stopp | `stop_time_min` | Parkieren, Übergabe, Unterschrift |
+| | Umschlagzeit | `handling_min_per_eup` | Personalzeit pro Palette und Umschlag |
+| 🚇 Hub & Hauptlauf | Hub-Abstand zum KH | `ring_min`, `ring_max` | ein Bereichsregler für den Ring, in dem der Hub gewählt wird |
+| | Hauptlauf-Preis | `main_haul` | Preis des Funiculars für den Vergleichsbanner |
+
+**Alle anderen Annahmen** haben ihren Startwert in [`config/variables.json`](config/variables.json) (nach Gruppen geordnet, mit Konsolidierungs- und Distributionshub unter `auswahl`). Beim Start prüft die App jeden Wert gegen `cst/params.py` (Bereich, Optionen); unbekannte Schlüssel und CST-Datenwerte werden abgelehnt, denn die kommen aus dem Excel. Änderbar sind sie live über den unauffälligen Schalter **„⚙️ Alle Annahmen“** ganz unten in der Sidebar. Dort liegen auch Hub-Auswahl, die festen CST-Werte und **„↺ Alles auf Startwerte“**. Werte, die dort geändert wurden, bleiben erhalten, wenn man das Menü wieder schliesst. Der Schalter „Ganzes Modell nur mit dieser Auswahl rechnen“ ist in den Tab 📍 Destinationen gewandert.
+
+Startwerte dauerhaft ändern: Wert in `config/variables.json` anpassen und die App neu laden.
+
 ### 6.1 Woher die Regler kommen
 
 Kein Regler ist von Hand in `app.py` gebaut. Jede Variable ist **einmal** in `cst/params.py` als `Param` registriert:
@@ -480,11 +500,11 @@ Weil das analytische Modell nur aus Formeln besteht, dauert das Bruchteile einer
 
 | Element | Ort | Wirkung |
 |---|---|---|
-| ↺ Alle Werte zurücksetzen | Sidebar oben | Setzt alle einstellbaren Regler auf ihren Standard. |
-| Konsolidierungshub | Sidebar | Startpunkt beider Ketten. |
-| Distributionshub | Sidebar | „automatisch“ = günstigster im Ring, sonst fester Kandidat. |
-| Hauptlauf-Preis für den Vergleich | Sidebar | Nur für den Banner: Preis des Funiculars pro EUP. |
-| Nur ausgewählte Destinationen rechnen | Sidebar | Ganzes Modell nur mit der Auswahl aus Tab 📍. |
+| ↺ Alles auf Startwerte | ⚙️ Alle Annahmen | Setzt alle Regler auf die Werte aus `config/variables.json`. |
+| Konsolidierungshub | ⚙️ Alle Annahmen | Startpunkt beider Ketten. |
+| Distributionshub | ⚙️ Alle Annahmen | „automatisch“ = günstigster im Ring, sonst fester Kandidat. |
+| Hauptlauf-Preis | Sidebar | Nur für den Banner: Preis des Funiculars pro EUP. |
+| Ganzes Modell nur mit dieser Auswahl rechnen | Tab „📍 Destinationen“ | Ganzes Modell nur mit der Auswahl. |
 | Fahrzeugtypen ab Hub, Solver-Zeitbudget | Tab „Touren“ | Erlaubte Fahrzeugtypen und Rechenzeit für OR-Tools. |
 | k übernehmen | Tab „Touren“, Kalibrierung | Setzt den Regler $k$ auf den aus OR-Tools geschätzten Wert. |
 | Karte, Alle/Keine, Liste | Tab „📍 Destinationen“ | Kunden an-/abwählen; leere Auswahl = alle Kunden. |

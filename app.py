@@ -16,6 +16,8 @@ from streamlit_folium import st_folium
 
 from cst import __version__
 from cst.baseline import compare, render_comparison_banner
+from cst.controls import (MAIN_HAUL, MAIN_HAUL_RANGE, QUICK_PARAM_KEYS, QUICK_SECTIONS, RING, VARIABLES_FILE,
+                          apply_variables, load_variables)
 from cst.cst_data import CSTDataMissing, load_cst_data
 from cst.demand import SHIPPER_LABELS, WINDOW_LABELS, build_shipments, merge_by_customer
 from cst.destinations import (filter_shipments, render_destination_picker, render_selected_routes,
@@ -104,6 +106,10 @@ except CSTDataMissing as e:
 
 PARAMS = build_params(CST) | DRIVER_PARAMS
 STATIC, ADJUSTABLE = split_params(PARAMS)
+# Start values of all adjustable assumptions come from config/variables.json.
+PRESETS, SELECTION = load_variables()
+ADJUSTABLE = apply_variables(ADJUSTABLE, PRESETS)
+PARAMS = PARAMS | ADJUSTABLE
 
 
 @st.cache_data(show_spinner=False)
@@ -120,59 +126,104 @@ STATIC_VALUES = cached_static_values(CST.source_file)
 st.sidebar.title("🚚 CST Letzte Meile")
 st.sidebar.caption(f"Prototyp v{__version__} · Kreis 4 Zürich · Lebensmittelhändler + Restaurants")
 
-if st.sidebar.button("↺ Alle Werte zurücksetzen", width="stretch"):
-    for k, prm in ADJUSTABLE.items():
-        st.session_state[f"p_{k}"] = prm.default
-    st.rerun()
-
-ch_key = st.sidebar.selectbox("Konsolidierungshub (fix, CST-Sachplan)", list(CONSOLIDATION_HUBS),
-                              format_func=lambda k: CONSOLIDATION_HUBS[k].name)
-dh_choice = st.sidebar.selectbox("Distributionshub", ["auto"] + list(DH_CANDIDATES),
-                                 format_func=lambda k: "🔎 automatisch (optimal im Ring)" if k == "auto"
-                                 else DH_CANDIDATES[k].name)
-
 SRC_BADGE = {"CST": "🟦 CST", "CST-Spanne": "🟦 CST-Spanne", "Regel": "⚖️ Regel", "Team": "🟩 Team",
              "Annahme": "🟨 Annahme"}
+UI_KEYS = ("p_ring", "main_haul", "ch_key", "dh_choice", "dest_only", "expert_mode")
+
+
+def reset_all():
+    for k, prm in ADJUSTABLE.items():
+        st.session_state[f"p_{k}"] = prm.default
+    st.session_state["p_ring"] = (ADJUSTABLE["ring_min"].default, ADJUSTABLE["ring_max"].default)
+    st.session_state["main_haul"] = SELECTION[MAIN_HAUL]
+    st.session_state["ch_key"], st.session_state["dh_choice"] = SELECTION["ch"], SELECTION["dh"]
+
+
+# Widgets in the hidden menu are not drawn on every run. Re-assigning their state keeps
+# the values when the menu is closed (Streamlit would otherwise drop them).
+for k in [k for k in st.session_state if str(k).startswith("p_") or k in UI_KEYS]:
+    st.session_state[k] = st.session_state[k]
+for k, prm in ADJUSTABLE.items():
+    st.session_state.setdefault(f"p_{k}", prm.default)
+st.session_state.setdefault("p_ring", (ADJUSTABLE["ring_min"].default, ADJUSTABLE["ring_max"].default))
+st.session_state.setdefault("main_haul", SELECTION[MAIN_HAUL])
+st.session_state.setdefault("ch_key", SELECTION["ch"])
+st.session_state.setdefault("dh_choice", SELECTION["dh"])
+
+
+def param_widget(prm, label: str, help_txt: str, fmt: str | None = None):
+    key = f"p_{prm.key}"
+    if prm.kind == "toggle":
+        return st.toggle(label, key=key, help=help_txt)
+    if prm.kind == "select":
+        return st.selectbox(label, list(prm.options), key=key, help=help_txt,
+                            format_func=lambda o, prm=prm: prm.options[o])
+    if prm.min == prm.max:
+        st.caption(f"{label}: **{prm.default}** ({SRC_BADGE.get(prm.source)})")
+        return prm.default
+    if prm.unit == "Uhr":
+        steps = round((prm.max - prm.min) / prm.step)
+        opts = [round(prm.min + i * prm.step, 4) for i in range(steps + 1)]
+        return st.select_slider(label, opts, key=key, help=help_txt, format_func=fmt_h)
+    is_int = all(float(v).is_integer() for v in (prm.min, prm.max, prm.step, prm.default))
+    cast = int if is_int else float
+    return st.slider(label, cast(prm.min), cast(prm.max), step=cast(prm.step), key=key, help=help_txt,
+                     **({"format": fmt} if fmt else {}))
+
+
+# --------------------------------------------------------------------------- sidebar
+st.sidebar.title("🚚 CST Letzte Meile")
+st.sidebar.caption(f"v{__version__} · Kreis 4 Zürich · Läden + Restaurants")
 
 p: dict = dict(STATIC_VALUES)
+for section, quicks in QUICK_SECTIONS:
+    st.sidebar.markdown(f"**{section}**")
+    for q in quicks:
+        with st.sidebar:
+            if q.key == RING:
+                lo, hi = ADJUSTABLE["ring_min"], ADJUSTABLE["ring_max"]
+                p["ring_min"], p["ring_max"] = st.slider(
+                    q.label, int(lo.min), int(hi.max), step=int(lo.step), key="p_ring", format=q.fmt,
+                    help=f"{q.help} Standard {lo.default}–{hi.default} km · {SRC_BADGE[lo.source]} · {lo.note}")
+            elif q.key == MAIN_HAUL:
+                main_haul = st.slider(q.label, *MAIN_HAUL_RANGE[:2], step=MAIN_HAUL_RANGE[2], key="main_haul",
+                                      format=q.fmt, help=f"{q.help} · 🟨 Annahme")
+            else:
+                prm = ADJUSTABLE[q.key]
+                unit = f" · Einheit {prm.unit}" if prm.unit else ""
+                p[q.key] = param_widget(prm, q.label, f"{q.help} Standard: {prm.default}{unit} · "
+                                                      f"{SRC_BADGE.get(prm.source, prm.source)}", q.fmt)
+
+# ---- hidden expert menu: every other assumption, preset from config/variables.json
+st.sidebar.divider()
+expert = st.sidebar.toggle("⚙️ Alle Annahmen", key="expert_mode",
+                           help=f"Weitere Annahmen, voreingestellt in {VARIABLES_FILE.relative_to(VARIABLES_FILE.parents[1])}.")
+if expert:
+    st.sidebar.button("↺ Alles auf Startwerte", width="stretch", on_click=reset_all)
+    st.sidebar.selectbox("Konsolidierungshub", list(CONSOLIDATION_HUBS), key="ch_key",
+                         format_func=lambda k: CONSOLIDATION_HUBS[k].name)
+    st.sidebar.selectbox("Distributionshub", ["auto"] + list(DH_CANDIDATES), key="dh_choice",
+                         format_func=lambda k: "🔎 automatisch (optimal im Ring)" if k == "auto"
+                         else DH_CANDIDATES[k].name)
 for group in GROUPS:
-    group_params = [x for x in ADJUSTABLE.values() if x.group == group]
+    group_params = [x for x in ADJUSTABLE.values() if x.group == group and x.key not in QUICK_PARAM_KEYS]
     if not group_params:
         continue
-    with st.sidebar.expander(group, expanded=group in ("Kostenbasis", "Szenario & Nachfrage")):
+    if not expert:
+        p.update({x.key: st.session_state[f"p_{x.key}"] for x in group_params})
+        continue
+    with st.sidebar.expander(group):
         for prm in group_params:
-            key = f"p_{prm.key}"
-            if key not in st.session_state:
-                st.session_state[key] = prm.default
-            help_txt = f"{SRC_BADGE.get(prm.source, prm.source)} · {prm.note}"
             label = f"{prm.label}" + (f" [{prm.unit}]" if prm.unit else "")
-            if prm.kind == "toggle":
-                p[prm.key] = st.toggle(label, key=key, help=help_txt)
-            elif prm.kind == "select":
-                opts = list(prm.options)
-                p[prm.key] = st.selectbox(label, opts, key=key, help=help_txt,
-                                          format_func=lambda o, prm=prm: prm.options[o])
-            else:
-                if prm.min == prm.max:
-                    st.caption(f"{label}: **{prm.default}** ({SRC_BADGE.get(prm.source)})")
-                    p[prm.key] = prm.default
-                    continue
-                is_int = all(float(v).is_integer() for v in (prm.min, prm.max, prm.step, prm.default))
-                cast = int if is_int else float
-                p[prm.key] = st.slider(label, cast(prm.min), cast(prm.max), step=cast(prm.step),
-                                       key=key, help=help_txt)
+            p[prm.key] = param_widget(prm, label, f"{SRC_BADGE.get(prm.source, prm.source)} · {prm.note}")
             if p[prm.key] != prm.default and prm.kind != "select":
-                st.caption(f"↳ Standard: {prm.default} ({SRC_BADGE.get(prm.source)})")
-
-with st.sidebar.expander("📌 Feste CST-Werte (Datenpaket)"):
-    st.caption("Direkt aus dem CST-Datenpaket gelesen, daher nicht einstellbar.")
-    render_static_table(PARAMS, CST)
-main_haul = st.sidebar.number_input(
-    "Hauptlauf-Preis für den Vergleich [CHF/EUP]", min_value=0.0, value=0.0, step=0.5, key="main_haul",
-    help="🟨 Annahme · Preis des Freight Funicular pro Palette. Die Hub-Kette ist sonst ohne Hauptlauf gerechnet.")
-only_selection = st.sidebar.toggle(
-    "Nur ausgewählte Destinationen rechnen", key="dest_only",
-    help="Auswahl im Tab 📍 Destinationen. Ohne Auswahl werden alle Kunden gerechnet.")
+                st.caption(f"↳ Startwert: {prm.default} ({SRC_BADGE.get(prm.source)})")
+if expert:
+    with st.sidebar.expander("📌 Feste CST-Werte (Datenpaket)"):
+        st.caption("Direkt aus dem CST-Datenpaket gelesen, daher nicht einstellbar.")
+        render_static_table(PARAMS, CST)
+ch_key, dh_choice = st.session_state["ch_key"], st.session_state["dh_choice"]
+only_selection = st.session_state.get("dest_only", False)
 
 ch = CONSOLIDATION_HUBS[ch_key]
 
@@ -706,8 +757,10 @@ with tabs[5]:
 # =========================================================================== TAB 7
 with tabs[6]:
     st.subheader("Destinationen auswählen und optimale Route berechnen")
-    st.caption("Kunden auf der Karte anklicken (nochmals klicken = abwählen) oder unten in der Liste wählen. "
-               "Mit dem Schalter in der Sidebar rechnet das ganze Modell nur mit dieser Auswahl.")
+    st.caption("Kunden auf der Karte anklicken (nochmals klicken = abwählen) oder unten in der Liste wählen.")
+    st.toggle("Ganzes Modell nur mit dieser Auswahl rechnen", key="dest_only",
+              help="Kosten, Hub-Wahl und X max gelten dann nur für die ausgewählten Kunden. "
+                   "Ohne Auswahl werden alle Kunden gerechnet.")
     selected = render_destination_picker(all_ships, key="dest")
     fleet_keys = st.session_state.get(f"p_{PARAMS['routing_hub_fleet'].key}") or [p["lm_vehicle"]]
     dest_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys))
