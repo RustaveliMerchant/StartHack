@@ -289,6 +289,20 @@ Annahme: Die Versender zahlen den Preis, den der LKW heute kostet, plus Aufpreis
 
 **Pitch-Satz:** «Wir verkaufen keine Zusatzdienste, sondern eine günstigere Lieferung. Services sind das Sahnehäubchen.»
 
+### Einkommensquellen pro Europalette
+
+![Einkommen pro EUP](img/17_einkommen_pie.png)
+
+| CHF pro EUP | Kreis 4 | Ganz Zürich |
+|---|---:|---:|
+| Lieferung (LKW-Preis + Service-Aufpreise) | 143,42 (97,4 %) | 170,97 (97,9 %) |
+| Retouren | 1,35 (0,9 %) | 1,93 (1,1 %) |
+| Leergut- und Ladungsträgermanagement | 1,41 (1,0 %) | 1,61 (0,9 %) |
+| Vermietung von Hubflächen | 1,12 (0,8 %) | 0,17 (0,1 %) |
+| **Total** | **147** | **175** |
+
+Die Lieferung bringt fast 98 % des Einkommens. Die Zusatzerträge machen 2–3 % aus.
+
 ## 12. Mehr Kunden: weniger pro Palette, mehr Umsatz
 
 ![Mehr Kunden](img/16_mehr_kunden_umsatz.png)
@@ -306,6 +320,19 @@ Annahme: Die Versender zahlen den Preis, den der LKW heute kostet, plus Aufpreis
 - **Mit den Grossverteilern** (Kapitel 9): Kleinkunden 9,9 Mio. + Grossverteiler 16,3 Mio. = **26 Mio. CHF pro Jahr**, bei durchschnittlich nur 32 CHF/EUP.
 
 **Pitch-Satz:** «Pro Palette verdienen wir weniger, je mehr wir liefern. Aber jede zusätzliche Palette bringt Geld für den Tunnel.»
+
+### Umsatz nach Kundengruppe
+
+![Umsatz nach Kundengruppe](img/18_umsatz_kundengruppe.png)
+
+| Ganz Zürich, pro Jahr | Kleinkunden | Grossverteiler | Zusammen |
+|---|---:|---:|---:|
+| EUP/Tag | 348 | 2'797 | 3'145 |
+| Umsatz zum LKW-Preis | 14,9 Mio. | 34,9 Mio. | 49,8 Mio. |
+| Margin (Budget Hauptlauf) | 9,9 Mio. | 16,3 Mio. | 26,2 Mio. |
+| Margin pro EUP | 110 CHF | 22 CHF | 32 CHF |
+
+Kleinkunden bringen die hohe Margin pro Palette, die Grossverteiler die Menge und den grösseren Umsatz.
 
 ## 13. Grenzen der Aussagen
 

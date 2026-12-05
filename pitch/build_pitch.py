@@ -71,7 +71,7 @@ def chart_kpis(k: dict) -> str:
         ax.text(0.05, 0.88, name.upper(), color="#9FB3D1", fontsize=12, weight="bold", transform=ax.transAxes)
         ax.text(0.05, 0.6, f"{chf(kp['x_max'], 0)}", color="white", fontsize=54, weight="bold",
                 transform=ax.transAxes)
-        ax.text(0.05, 0.5, "CHF/EUP Spielraum für den Hauptlauf (X max)", color="#C9D6EA", fontsize=11,
+        ax.text(0.05, 0.5, "CHF/EUP Margin für den Hauptlauf", color="#C9D6EA", fontsize=11,
                 transform=ax.transAxes)
         tiles = [
             (f"{chf(kp['x_total'], 0)}", "CHF/EUP inkl. Mehrerlös und Erträgen"),
@@ -98,14 +98,14 @@ def chart_waterfall(name: str, kp: dict) -> str:
         if v > 0.01:
             steps.append((labels.get(item, item.replace("DH: ", "").replace("Kommissionieren und letzte Meile beladen",
                                                                             "Kommissionieren")), -v, "rel"))
-    steps.append(("X max", kp["x_max"], "total"))
+    steps.append(("Margin", kp["x_max"], "total"))
     steps += [("+ Zahlungs-\nbereitschaft", kp["wtp"], "rel"), ("+ Zusatz-\nerträge", kp["extras"], "rel"),
               ("Total", kp["x_total"], "total")]
     fig, ax = plt.subplots(figsize=(13, 5.6))
     level = 0.0
     for i, (lab, v, kind) in enumerate(steps):
         if kind in ("abs", "total"):
-            bottom, height, color = 0, v, ROAD if kind == "abs" else (NAVY if lab == "X max" else CST)
+            bottom, height, color = 0, v, ROAD if kind == "abs" else (NAVY if lab == "Margin" else CST)
             level = v
         else:
             bottom, height = (level + v, -v) if v < 0 else (level, v)
@@ -116,9 +116,9 @@ def chart_waterfall(name: str, kp: dict) -> str:
         ax.text(i, bottom + height + 2, txt, ha="center", va="bottom", fontsize=10, weight="bold", color=INK)
     ax.set_xticks(range(len(steps)), [s[0] if "\n" in s[0] else textwrap.fill(s[0], 13) for s in steps], fontsize=9)
     ax.set_ylabel("CHF pro EUP")
-    ax.set_title(f"{name}: Woher der Spielraum X max kommt", loc="left")
+    ax.set_title(f"{name}: Woher die Margin kommt", loc="left")
     ax.grid(axis="x", visible=False)
-    subtitle(fig, "Strassenkosten heute minus jede Kostenposition der CST-Kette (ohne Hauptlauf) = X max. "
+    subtitle(fig, "Strassenkosten heute minus jede Kostenposition der CST-Kette (ohne Hauptlauf) = Margin. "
                   "Dazu Mehrerlös aus der Zahlungsbereitschaft und Zusatzerträge (Retouren, Leergut, Fläche).")
     return save(fig, f"02_wasserfall_{'kreis4' if name == 'Kreis 4' else 'zuerich'}.png")
 
@@ -139,7 +139,7 @@ def chart_pros_cons(findings: list[dict]) -> str:
         edge = max(f["d_k4"], f["d_zh"] or 0) if pos else min(f["d_k4"], f["d_zh"] or 0)
         ax.text(edge + (2.5 if pos else -2.5), i, f"{f['d_k4']:+.1f}", va="center",
                 ha="left" if pos else "right", fontsize=8.5, color=INK)
-    ax.set_xlabel("Änderung von X max in CHF/EUP (Balken: Kreis 4, Raute: ganz Zürich)")
+    ax.set_xlabel("Änderung von Margin in CHF/EUP (Balken: Kreis 4, Raute: ganz Zürich)")
     ax.set_title("Pro und Contra: was den Spielraum für CST vergrössert ▶ oder verkleinert ◀", loc="left")
     ax.legend(loc="lower right", frameon=False)
     ax.grid(axis="y", visible=False)
@@ -158,7 +158,7 @@ def chart_tornado(name: str, rows: list[dict]) -> str:
         ax.barh(i, hi, color=PRO if hi > 0 else CON, height=0.6, zorder=3)
     ax.set_yticks(range(len(rows)), [r["label"] for r in rows], fontsize=9.5)
     ax.axvline(0, color=INK, lw=1)
-    ax.set_xlabel(f"Änderung von X max in CHF/EUP (Basis {chf(base, 1)})")
+    ax.set_xlabel(f"Änderung von Margin in CHF/EUP (Basis {chf(base, 1)})")
     ax.set_title(f"{name}: Impact der Variablen (−20 % hell · +20 % kräftig)", loc="left")
     ax.grid(axis="y", visible=False)
     subtitle(fig, "Eine Variable nach der anderen, Rest auf Startwerten. Grün = mehr Spielraum für CST.")
@@ -167,8 +167,8 @@ def chart_tornado(name: str, rows: list[dict]) -> str:
 
 def chart_scale_compare(k: dict) -> str:
     fig, ax = plt.subplots(figsize=(11, 5))
-    groups = [("Strasse", "road", ROAD), ("CST-Kette\n(ohne Hauptlauf)", "hub", CST), ("X max", "x_max", NAVY),
-              ("X max inkl.\nErträgen", "x_total", PRO)]
+    groups = [("Strasse", "road", ROAD), ("CST-Kette\n(ohne Hauptlauf)", "hub", CST), ("Margin", "x_max", NAVY),
+              ("Margin inkl.\nErträgen", "x_total", PRO)]
     w = 0.36
     for j, (scale, kp) in enumerate(k.items()):
         for i, (_, key, _) in enumerate(groups):
@@ -200,7 +200,7 @@ def chart_districts(rows: list[dict], whole: dict) -> str:
     ax.text(len(rows) - 0.5, whole["x_max"] + 3, f"ganz Zürich {chf(whole['x_max'], 0)}", ha="right",
             color=SCALE_COLORS["Ganz Zürich"], weight="bold")
     ax.set_xticks(list(xs), [f"Kreis {r['district']}" for r in rows], rotation=0, fontsize=9)
-    ax.set_ylabel("X max CHF/EUP")
+    ax.set_ylabel("Margin CHF/EUP")
     ax.set_title("Jeder Kreis einzeln: wo CST den grössten Spielraum hat", loc="left")
     ax.grid(axis="x", visible=False)
     subtitle(fig, "Pro Kreis eigener optimaler Distributionshub im Ring. Grau = übrige Kreise, blau = Kreis 4.")
@@ -213,7 +213,7 @@ def chart_volume(curves: dict) -> str:
         ax.plot([r["share"] for r in rows], [r["x_max"] for r in rows], "o-", lw=2.6, color=SCALE_COLORS[scale],
                 label=scale, zorder=3)
     ax.set_xlabel("Teilnahme der Läden und Restaurants (%)")
-    ax.set_ylabel("X max CHF/EUP")
+    ax.set_ylabel("Margin CHF/EUP")
     ax.set_title("Mehr Kunden im selben Gebiet: wie sich der Spielraum verändert", loc="left")
     ax.legend(frameon=False)
     subtitle(fig, "Mehr Teilnahme = dichtere Touren für beide Ketten. Der Vorteil wächst vor allem mit der Fläche.")
@@ -230,7 +230,7 @@ def chart_shippers(curves: dict) -> str:
         ax.set_title(scale, loc="left")
         ax.set_xlabel("Versender auf denselben Adressen")
         ax.set_xticks(n)
-    axes[0].set_ylabel("X max CHF/EUP")
+    axes[0].set_ylabel("Margin CHF/EUP")
     axes[0].legend(frameon=False, loc="center right")
     fig.suptitle("Bündelung ist der grösste Hebel, aber nur, solange die Grosshändler heute getrennt fahren",
                  color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
@@ -252,7 +252,7 @@ def chart_policy(rows: dict) -> str:
                     va="center", ha="left" if (v or 0) >= 0 else "right", fontsize=8.5, color=INK)
     ax.set_yticks(range(len(order)), [k4[i]["label"] for i in order], fontsize=9.5)
     ax.axvline(0, color=INK, lw=1)
-    ax.set_xlabel("Änderung von X max in CHF/EUP")
+    ax.set_xlabel("Änderung von Margin in CHF/EUP")
     ax.set_title("Stadtpolitik als Hebel: Regulierungen und ihr Effekt auf den Spielraum", loc="left")
     ax.legend(frameon=False, loc="lower right")
     ax.grid(axis="y", visible=False)
@@ -272,7 +272,7 @@ def chart_package(rows: dict) -> str:
         ax.set_xticks(list(xs), [r["label"].replace(" ", "\n", 2) for r in data], fontsize=8.5)
         ax.set_title(scale, loc="left")
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("X max CHF/EUP")
+    axes[0].set_ylabel("Margin CHF/EUP")
     fig.suptitle("Hebel kombinieren: Massnahmenpaket der Stadt Schritt für Schritt",
                  color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
     subtitle(fig, "Kumuliert von links nach rechts. Das Lieferfenster bis 06:30 ist ein Schwelleneffekt.")
@@ -295,7 +295,7 @@ def chart_levers(el: dict) -> str:
     ax.barh([i - 0.2 for i in y], [r[2] for r in rows], 0.38, color=SCALE_COLORS["Ganz Zürich"], label="Ganz Zürich",
             zorder=3)
     ax.set_yticks(list(y), [f"{r[0]}  ({r[3]})" for r in rows], fontsize=9.5)
-    ax.set_xlabel("Gewinn an X max bei 20 % Bewegung in die günstige Richtung (CHF/EUP)")
+    ax.set_xlabel("Gewinn an Margin bei 20 % Bewegung in die günstige Richtung (CHF/EUP)")
     ax.set_title("Was maximieren? Die Hebel nach Wirkung", loc="left")
     ax.legend(frameon=False, loc="lower right")
     ax.grid(axis="y", visible=False)
@@ -322,7 +322,7 @@ def chart_retail_volume(rt: dict, small: dict) -> str:
     ax1.set_title(f"× {rt['eup_day'] / small['eup_day']:.0f} mehr Paletten", loc="left")
     ax1.legend(frameon=False, fontsize=8.5, loc="upper left")
     ax1.grid(axis="x", visible=False)
-    labels = ["X max\nCHF/EUP", "Budget Hauptlauf\nTsd. CHF/Tag"]
+    labels = ["Margin\nCHF/EUP", "Budget Hauptlauf\nTsd. CHF/Tag"]
     sv = [small["x_max"], small["x_max"] * small["eup_day"] / 1000]
     rv = [rt["x_max"], rt["budget_day"] / 1000]
     w = 0.36
@@ -380,7 +380,7 @@ def chart_retail_hubs(rt: dict) -> str:
                  ha="center", fontsize=10, weight="bold", color=INK)
     ax2.set_xticks(list(xs), ["Fläche\nunbegrenzt" if lim["limit"] == 0 else f"max.\n{chf(lim['limit'], 0)} m²"
                               for lim in lims])
-    ax2.set_ylabel("X max CHF/EUP")
+    ax2.set_ylabel("Margin CHF/EUP")
     ax2.set_ylim(0, max(lim["x_max"] or 0 for lim in lims) * 1.3)
     ax2.set_title("Mehr Hubs nur bei knapper Fläche", loc="left")
     ax2.grid(axis="x", visible=False)
@@ -406,7 +406,7 @@ def chart_start_time(curves: dict, base_t: float) -> str:
         ax.plot([r["t"] for r in ok], [r["hub"] for r in ok], "o-", color=CST, lw=2.6, ms=4,
                 label="CST-Kette ohne Hauptlauf", zorder=3)
         ax.fill_between([r["t"] for r in ok], [r["hub"] for r in ok], [r["road"] for r in ok], color=PRO,
-                        alpha=0.15, zorder=2, label="X max = Spielraum Hauptlauf")
+                        alpha=0.15, zorder=2, label="Margin = Spielraum Hauptlauf")
         last = ok[-1]
         bad = [r["t"] for r in rows if not r["feasible"]]
         if bad:
@@ -414,11 +414,11 @@ def chart_start_time(curves: dict, base_t: float) -> str:
             ax.text(min(bad) - 0.05, 12, "nicht\nlieferfähig", color=CON, weight="bold", fontsize=10)
         ax.axvline(base_t, color=MUTED, ls=":", lw=1.2)
         ax.text(base_t + 0.04, 5, "heute", color=MUTED, fontsize=9)
-        #ax.annotate(f"letzte Startzeit {hhmm(last['t'])}\nX max {chf(last['x_max'], 0)} CHF/EUP",
+        #ax.annotate(f"letzte Startzeit {hhmm(last['t'])}\nMargin {chf(last['x_max'], 0)} CHF/EUP",
         #            (last["t"], (last["hub"] + last["road"]) / 2), xytext=(4.2, last["road"] - 25), textcoords="data",
         #            fontsize=9.5, color=NAVY, weight="bold", arrowprops=dict(arrowstyle="->", color=NAVY))
         first = ok[0]
-        ax.text(first["t"] + 0.05, (first["hub"] + first["road"]) / 2, f"X max {chf(first['x_max'], 0)}",
+        ax.text(first["t"] + 0.05, (first["hub"] + first["road"]) / 2, f"Margin {chf(first['x_max'], 0)}",
                 color=PRO, weight="bold", fontsize=11)
         ax.set_xticks([t for t in ts if t == int(t)], [hhmm(t) for t in ts if t == int(t)])
         ax.set_xlim(min(ts) - 0.125, max(ts) + 0.125)
@@ -448,7 +448,7 @@ def chart_income(inc: dict) -> str:
     for y, scale in enumerate(names):
         d = inc[scale]
         left = 0.0
-        parts = [("Deckt die CST-Kette", d["chain"], "#CBD5E1"), ("Kostenvorsprung zum LKW (X max)", d["edge"], NAVY)]
+        parts = [("Deckt die CST-Kette", d["chain"], "#CBD5E1"), ("Kostenvorsprung zum LKW (Margin)", d["edge"], NAVY)]
         parts += [(k, v, INCOME_COLORS[k]) for k, v in d["services"].items()]
         parts += [(k, v, INCOME_COLORS[k]) for k, v in d["extras"].items()]
         for label, v, color in parts:
@@ -518,7 +518,7 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
         ax.set_ylim(0, max(r["revenue_year"] for r in rows) / 1e6 * 1.15)
         ax.grid(axis="x", visible=False)
         tw = ax.twinx()
-        tw.plot(list(xs), [r["x_max"] for r in rows], "o-", color=CON, lw=2.4, zorder=5, label="X max CHF/EUP")
+        tw.plot(list(xs), [r["x_max"] for r in rows], "o-", color=CON, lw=2.4, zorder=5, label="Margin CHF/EUP")
         for i in (0, len(rows) - 1):
             tw.annotate(f"{chf(rows[i]['x_max'], 0)}", (i, rows[i]["x_max"]), xytext=(0, 9),
                         textcoords="offset points", ha="center", color=CON, weight="bold", fontsize=10)
@@ -526,8 +526,8 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
         tw.grid(False)
         tw.spines["right"].set_visible(True)
         tw.tick_params(axis="y", colors=CON)
-        if ax is axes[ncols - 2]:
-            tw.set_ylabel("X max CHF/EUP", color=CON)
+        if ax is axes[len(vt) - 1]:
+            tw.set_ylabel("Margin CHF/EUP", color=CON)
         k = base[scale]
         ax.set_title(f"{scale}: heute {chf(k['eup_day'], 0)} EUP/Tag", loc="left")
         if ax is axes[0]:
@@ -554,12 +554,68 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
         ax.set_title("Neue Kundengruppe: ganz Zürich", loc="left")
         ax.set_ylabel("Budget Hauptlauf, Mio. CHF pro Jahr")
         ax.grid(axis="x", visible=False)
-    fig.suptitle("Mehr Kunden: X max pro EUP sinkt, Umsatz und Budget pro Jahr steigen", color=NAVY, fontsize=15,
+    fig.suptitle("Mehr Kunden: Margin pro EUP sinkt, Umsatz und Budget pro Jahr steigen", color=NAVY, fontsize=15,
                  weight="bold", x=0.01, ha="left")
     fig.subplots_adjust(bottom=0.17, wspace=0.42)
     subtitle(fig, "Umsatz = Strassenkosten je EUP × EUP/Tag × Betriebstage (Preis auf heutigem LKW-Niveau). "
-                  "Budget Hauptlauf = X max × EUP/Tag × Betriebstage. Grossverteiler: eigene Hubplanung (Grafik 12).")
+                  "Budget Hauptlauf = Margin × EUP/Tag × Betriebstage. Kundengruppen: Grafik 18.")
     return save(fig, "16_mehr_kunden_umsatz.png")
+
+
+def chart_income_pie(inc: dict) -> str:
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6.2))
+    for ax, (scale, d) in zip(axes, inc.items()):
+        services = sum(d["services"].values())
+        slices = [("Lieferung", d["road"] + services, NAVY)]
+        colors = {"Retouren": GOLD, "Leergut- und Ladungsträgermanagement": CON, "Vermietung von Hubflächen": PRO}
+        slices += [(k, v, colors.get(k, MUTED)) for k, v in d["extras"].items() if v > 0.005]
+        total = sum(v for _, v, _ in slices)
+        wedges, _ = ax.pie([v for _, v, _ in slices], colors=[c for _, _, c in slices], startangle=90,
+                           counterclock=False, wedgeprops=dict(width=0.36, edgecolor="white", linewidth=2))
+        ax.text(0, 0.08, f"{chf(total, 0)}", ha="center", va="center", fontsize=30, weight="bold", color=NAVY)
+        ax.text(0, -0.17, "CHF pro EUP", ha="center", va="center", fontsize=11, color=MUTED)
+        ax.set_title(scale, loc="center")
+        ax.legend(wedges, [f"{lab}: {chf(v, 2)} CHF ({v / total:.1%})" for lab, v, _ in slices],
+                  loc="upper center", bbox_to_anchor=(0.5, 0.02), frameon=False, fontsize=10)
+        extra = sum(d["extras"].values())
+        ax.annotate(f"Zusatzerträge\n{chf(extra, 2)} CHF ({extra / total:.1%})", xy=(0.12, 0.99), xytext=(0.75, 1.12),
+                    fontsize=10, weight="bold", color=CON, arrowprops=dict(arrowstyle="->", color=CON))
+    fig.suptitle("Einkommensquellen pro Europalette: Lieferung und Zusatzerträge", color=NAVY, fontsize=15,
+                 weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.2, top=0.86)
+    subtitle(fig, "Lieferung = Preis auf heutigem LKW-Niveau plus Aufpreise für Services (Zeitfenster, Frühlieferung). "
+                  "Zusatzerträge netto: Ertrag minus Zusatzkosten. Dienstleistungen für Gemeinden: Startwert 0.")
+    return save(fig, "17_einkommen_pie.png")
+
+
+def chart_revenue_groups(base: dict, rt: dict) -> str:
+    small = base["Ganz Zürich"]
+    days = rt["budget_year"] / rt["budget_day"]
+    groups = [("Kleinkunden\n(Läden, Restaurants)", small["road"], small["hub"], small["x_max"], small["eup_day"],
+               SCALE_COLORS["Ganz Zürich"]),
+              ("Grossverteiler\n(Filialen)", rt["road"], rt["hub"], rt["x_max"], rt["eup_day"], CST)]
+    rows = [(lab, road * e * days / 1e6, hub * e * days / 1e6, x * e * days / 1e6, x, e, c)
+            for lab, road, hub, x, e, c in groups]
+    tot = tuple(sum(r[i] for r in rows) for i in (1, 2, 3))
+    e_all = sum(r[5] for r in rows)
+    rows.append(("Zusammen", *tot, tot[2] * 1e6 / days / e_all, e_all, NAVY))
+    fig, ax = plt.subplots(figsize=(11, 6))
+    for i, (lab, umsatz, chain, margin, x, e, c) in enumerate(rows):
+        ax.bar(i, chain, 0.6, bottom=margin, color="#CBD5E1", zorder=3, label="Deckt die CST-Kette" if i == 0 else None)
+        ax.bar(i, margin, 0.6, color=c, zorder=3)
+        ax.text(i, umsatz + 0.6, f"{chf(umsatz, 1)} Mio.", ha="center", weight="bold", color=INK, fontsize=12)
+        ax.text(i, margin / 2, f"Margin\n{chf(margin, 1)} Mio.\n{chf(x, 0)} CHF/EUP", ha="center", va="center",
+                color="white", weight="bold", fontsize=10)
+    ax.set_xticks(range(len(rows)), [f"{r[0]}\n{chf(r[5], 0)} EUP/Tag" for r in rows])
+    fig.subplots_adjust(bottom=0.2)
+    ax.set_ylabel("Mio. CHF pro Jahr")
+    ax.set_ylim(0, tot[0] * 1.12)
+    ax.set_title("Umsatz nach Kundengruppe", loc="left")
+    ax.legend(frameon=False, loc="upper left")
+    ax.grid(axis="x", visible=False)
+    subtitle(fig, f"Ganz Zürich. Umsatz = Strassenkosten je EUP × EUP/Tag × {days:.0f} Tage (Preis auf heutigem LKW-Niveau). "
+                  "Margin = Strasse − CST-Kette ohne Hauptlauf =\nBudget für den Hauptlauf. Grossverteiler: eigene Hubplanung (Grafik 12).")
+    return save(fig, "18_umsatz_kundengruppe.png")
 
 
 # ---------------------------------------------------------------- page and numbers
@@ -675,6 +731,8 @@ def write_page(images: dict, k: dict) -> None:
             ("start", "Ab wann lohnt es sich nicht mehr?", "Kosten je EUP nach Ladebeginn am Distributionshub."),
             ("income", "Was generiert Einkommen?", "Kostenvorsprung zum LKW, Services und Zusatzerträge."),
             ("volume_total", "Mehr Kunden, mehr Umsatz", "X max pro EUP sinkt, das Jahresbudget steigt."),
+            ("income_pie", "Einkommensquellen pro Europalette", "Lieferung und Zusatzerträge."),
+            ("revenue_groups", "Umsatz nach Kundengruppe", "Kleinkunden und Grossverteiler, ganz Zürich."),
         ) if key in images)
     html = f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -752,7 +810,9 @@ def main() -> None:
         "retail_hubs": chart_retail_hubs(rt),
         "start": chart_start_time(st_, s.base["ops_start"]),
         "income": chart_income(inc),
-        "volume_total": chart_volume_total(vt, kp, rt),
+        "volume_total": chart_volume_total(vt, kp, None),
+        "income_pie": chart_income_pie(inc),
+        "revenue_groups": chart_revenue_groups(kp, rt),
     }
     write_numbers({"kpis": kp, "elasticities": el, "switches": sw, "policy": po, "package": pk, "shippers": sh,
                    "volume": vol, "districts": districts, "findings": found,
