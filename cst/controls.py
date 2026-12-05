@@ -41,10 +41,12 @@ QUICK_SECTIONS: list[tuple[str, list[Quick]]] = [
     ]),
     ("🚐 Letzte Meile", [
         Quick("lm_vehicle", "Fahrzeug", "Fahrzeug ab Distributionshub."),
-        Quick("ops_start", "Tourstart ab", "Frühester Ladebeginn am Hub und Beginn des Frühfensters. "
+        Quick("ops_start", "Tourstart ab", "Frühester Ladebeginn am Hub (nur CST-Kette). "
               "Greift nur, wenn die Ware schon am Hub ist: mit den Startwerten frühestens 05:00 "
-              "(Ware bereit am KH 02:30 + Hauptlauf + Umschlag)."),
-        Quick("stop_time_min", "Zeit pro Stopp", "Parkieren, Übergabe, Unterschrift.", "%d min"),
+              "(Ware bereit am KH 02:30 + Hauptlauf + Umschlag). Zugestellt wird ab Beginn des "
+              "Frühfensters; der LKW fährt zu seiner heutigen Abfahrtszeit."),
+        Quick("stop_time_min", "Zeit pro Stopp", "Parkieren, Übergabe, Unterschrift mit dem Fahrzeug ab Hub. "
+              "Der LKW hat einen eigenen Wert unter '⚙️ Alle Annahmen'.", "%d min"),
         Quick("handling_min_per_eup", "Umschlagzeit", "Personalzeit pro Palette und Umschlag am Hub.", "%.1f min"),
     ]),
     ("🚇 Hub & Hauptlauf", [

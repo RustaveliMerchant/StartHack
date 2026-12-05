@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from .chains import hub_view, road_view
 from .cst_data import CSTData
 from .demand import Shipment, _u
 from .model import Location, handling_rate, offhours_share, vehicle_spec, window_bounds
@@ -87,17 +88,21 @@ class TransferCosts:
 
 def estimate_transfer_costs(transfers: list[Transfer], p: dict, cst: CSTData) -> TransferCosts:
     """Charge one marginal direct leg in the hub plan and one depot loop per courier order."""
+    # The courier is today's road service: it uses road values, the hub uses CST values.
+    road_p, p = road_view(p), hub_view(p)
     hub = vehicle_spec(p["lm_vehicle"], p)
-    courier = vehicle_spec(COURIER_VEHICLE, p)
+    courier = vehicle_spec(COURIER_VEHICLE, road_p)
     rate = handling_rate(p, cst)
     hub_km = courier_km = hub_hours = courier_hours = hub_driving = courier_driving = handled_eup = 0.0
     for transfer in transfers:
         pickup = transfer.pickup
-        street_stop = (p["stop_time_min"] + pickup.kg / 1000 * p["unload_min_per_t"]) / 60
+        unload_h = pickup.kg / 1000 * p["unload_min_per_t"] / 60
+        hub_stop = p["stop_time_min"] / 60 + unload_h
+        courier_stop = road_p["stop_time_min"] / 60 + unload_h
         depot_stop = pickup.eup * p["handling_min_per_eup"] / 60
-        service = street_stop + (depot_stop if transfer.returns_to_depot else street_stop)
-        hub_time = service + transfer.direct_km / hub.v_city
-        courier_time = service + transfer.courier_km / courier.v_city
+        hub_time = hub_stop + (depot_stop if transfer.returns_to_depot else hub_stop) + transfer.direct_km / hub.v_city
+        courier_time = (courier_stop + (depot_stop if transfer.returns_to_depot else courier_stop)
+                        + transfer.courier_km / courier.v_city)
         pickup_time = window_bounds(pickup.window, p)[0]
         if transfer.returns_to_depot:
             handled_eup += pickup.eup

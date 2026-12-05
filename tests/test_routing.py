@@ -19,7 +19,7 @@ BIKE = VehicleSpec("cargo_bike", 0.1, 24, 0.5, 80, False, False, 12)
 def settings():
     return {
         "city_detour": 1.3, "stop_time_min": 2, "unload_min_per_t": 4,
-        "ops_start": 5, "early_end": 7, "morning_end": 10, "day_end": 16,
+        "ops_start": 5, "early_start": 5, "early_end": 7, "morning_end": 10, "day_end": 16,
         "night_ban_end": 5, "max_shift_h": 8, "offhours": 0,
     }
 

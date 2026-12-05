@@ -21,9 +21,11 @@ if TYPE_CHECKING:
 
 # Settings read by solve_vrptw, apart from its explicit keyword arguments.
 SOLVER_PARAMS = (
-    "city_detour", "stop_time_min", "unload_min_per_t", "ops_start", "early_end",
-    "morning_end", "day_end", "night_ban_end", "max_shift_h", "offhours", "congestion_factor",
+    "city_detour", "stop_time_min", "unload_min_per_t", "early_start", "early_end",
+    "morning_end", "day_end", "night_ban_end", "max_shift_h", "offhours",
 )
+# Read only for depot legs on the road (when depot_speed is given).
+ROAD_SOLVER_PARAMS = ("congestion_factor",)
 SECONDS_PER_HOUR = 3600
 DAY_SECONDS = 24 * SECONDS_PER_HOUR
 EUP_SCALE = 10_000

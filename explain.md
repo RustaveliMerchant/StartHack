@@ -92,6 +92,28 @@ Ein Regler wirkt nie isoliert. Drei typische Ketten:
 - **Ende Frühfenster früher (z. B. 06:30)** → der LKW darf erst ab 05:00 fahren (Nachtfahrverbot) und ist um 06:07 im Gebiet → noch weniger nutzbare Zeit $U$ → mehr Touren wegen Zeitfenster ($m_{win}$), jede mit voller Autobahnfahrt → **Strasse wird teurer**. Der E-Lieferwagen ab Hub darf früher los und ist kaum betroffen. $X_{max}$ steigt. Ist das Fenster gar nicht erreichbar, weicht der Versender auf Diesel-Lieferwagen aus (Hinweis in der App).
 - **Teilnahme Restaurants ↑** → mehr Stopps $n$ in derselben Fläche → Tourlänge wächst nur mit $\sqrt{n}$ (Daganzo), also sinkt die Strecke pro Stopp → Dichtevorteil. Zusätzlich wählt `location.py` eventuell einen anderen DH, weil sich der Kundenschwerpunkt verschiebt.
 
+### 2.4 Strasse unabhängig von der CST-Kette (feat/independent-road)
+
+Die Strasse ist die **heutige** Belieferung. Sie darf sich nicht bewegen, wenn man eine Annahme des CST-Designs ändert. Jede Variable trägt deshalb eine Kette (`chain` in `cst/params.py`):
+
+| Kette | Beispiele | Wirkt auf |
+|---|---|---|
+| Beide Ketten | Nachfrage, Kundenzeitfenster (inkl. Beginn Frühfenster), Nachtfahrverbot, Schichtdauer, Entladezeit pro Tonne, Fahrzeugkostensätze, Off-Hours, Kostenbasis, Treibstoffkorrektur | Strasse und Hub |
+| Nur Strasse (heute) | Abfahrt LKW am KH, Wartezeit, Beladen, LKW-Kapazität, Ausweich-Lieferwagen, Stadt-Tempo, Umwegfaktor Stadt, k und Zeit pro Stopp des LKW, Autobahn, Stau | nur Strasse |
+| Nur CST-Kette | Ware bereit am KH, Ladebeginn am DH, Umschlag (Zeit und Kosten), Hub, Hauptlauf, Fahrzeug und Werte der letzten Meile, Lager-Lohn, Bündelung | nur Hub |
+
+`cst/chains.py` gibt jeder Kette eine eigene Sicht auf die Parameter (`road_view`, `hub_view`). Liest eine Kette einen Wert der anderen, bricht die Rechnung mit `CouplingError` ab. `tests/test_chains.py` verstellt jeden CST-Wert einzeln und prüft, dass Kosten, Durchlaufzeit und CO₂e der Strasse gleich bleiben (und umgekehrt).
+
+Was sich gegenüber v1.2.1 ändert:
+
+- Der LKW fährt zur **heutigen Abfahrtszeit** (`road_departure_h`, 05:00), nicht mehr „Ware bereit am KH + Wartezeit + Beladen“. Wartezeit und Beladen zählen nur noch zur Durchlaufzeit.
+- Der **Beginn des Frühfensters** ist ein Kundenwert (`early_start`). „Tourstart ab“ (`ops_start`) ist nur noch der früheste Ladebeginn am Hub.
+- Zeit pro Stopp, Stadt-Tempo, Umwegfaktor Stadt, k und Lieferwagen-Kapazität gibt es für den LKW separat. Die Regler in der Sidebar betreffen nur die letzte Meile.
+- Die Umschlagzeit und alle Umschlagkosten wirken nur auf die CST-Kette.
+- Der Kurier bei der Warenweitergabe ist ein Strassendienst und rechnet mit den Strassenwerten. Ausnahme: Rückläufer gibt er am Distributionshub ab; dort zählen Umschlagzeit und -kosten des Hubs auch beim Kurier (nur wenn Warenweitergabe > 0 %).
+
+Mit den Startwerten ergibt sich dasselbe Ergebnis wie in v1.2.1 (X = 95,88 CHF/EUP).
+
 ---
 
 ## 3. Alle Annahmen
@@ -134,8 +156,10 @@ Legende der Quellen (Handbuch Regel 6: Daten und Annahmen trennen):
 |---|---|---|---|---|
 | Händler mit Frühfenster | 80 % | 0–100 % | 🟨 | Ware vor Ladenöffnung; Rest im Morgenfenster. |
 | Restaurants mit Morgenfenster | 70 % | 0–100 % | 🟨 | Vor der Mittags-Mise-en-place; Rest im Tagfenster. |
-| Start der Touren (frühestens) | 05:00 | 03:00–07:00 | 🟨 | Lärmschutz im Quartier. Gilt als Beginn des Frühfensters für beide Ketten. |
-| Frühfenster endet | 07:00 | 06:00–08:00 | 🟨 | Früh = [Tourstart, 07:00]. |
+| Ware bereit am KH (nur CST) | 02:30 | 00:00–08:00 | 🟨 | Start der CST-Kette. Wirkt nicht auf den LKW. |
+| Ladebeginn am DH (nur CST, „Tourstart ab“) | 05:00 | 03:00–07:00 | 🟨 | Frühester Beginn der Beladung am Hub. |
+| Frühfenster beginnt (Kunde) | 05:00 | 03:00–07:00 | 🟨 | Lärmschutz im Quartier. Gilt für beide Ketten. |
+| Frühfenster endet | 07:00 | 06:00–08:00 | 🟨 | Früh = [Frühfenster beginnt, 07:00]. |
 | Morgenfenster endet | 10:00 | 08:30–12:00 | 🟨 | Morgen = [07:00, 10:00]. |
 | Tagfenster endet | 16:00 | 12:00–19:00 | 🟨 | Tag = [10:00, 16:00]. |
 | Ende Nachtfahrverbot > 3,5 t | CST | fix | ⚖️ | Nachtfahrverbot 22–05 Uhr, Blatt 1_Road_Baseline!A31. |
@@ -153,9 +177,15 @@ Die Zuordnung Kunde → Fenster erfolgt ebenfalls per Hash (eigener „Salt“),
 | Umwegfaktor Strasse | 1,25 | 1,0–1,6 | 🟨 | Strecke/Luftlinie, typisch 1,2–1,3 auf Autobahnverbindungen. |
 | Ø Geschwindigkeit Hauptstrecke | 60 km/h | 30–80 | 🟨 | Inkl. Zufahrt. |
 | Stau-Faktor Zufahrt | 1,0 | 1,0–2,5 | 🟨 | Vollkosten: Stau verlängert die Fahrzeit (nicht als %-Zuschlag, sonst doppelt gezählt). |
-| Wartezeit bis Abfahrt | 2 h | 0–8 | 🟨 | Nur für die Durchlaufzeit: LKW fährt erst bei voller Ladung. |
+| Abfahrt LKW am KH (heute) | 05:00 | 03:00–09:00 | 🟨 | Heutige Abfahrt; schwere LKW frühestens 05:00 (Nachtfahrverbot). Unabhängig von der CST-Kette. |
+| Wartezeit bis Abfahrt | 2 h | 0–8 | 🟨 | Nur für die Durchlaufzeit: Bündelung vor der Abfahrt. |
 | Beladen LKW am KH | 0,5 h/Tour | 0–1,5 | 🟨 | Fahrzeug- und Fahrerzeit beim Beladen. |
-| Treibstoffkorrektur Diesel | an | Schalter | 🟦 | ASTAG-Treibstofftabelle; Zuschlag auf Dieselfahrzeuge. |
+| Kapazität Ausweich-Lieferwagen | 3 EUP | 1–5 | 🟨 | Diesel-Lieferwagen, falls der LKW das Fenster nicht schafft. |
+| Ø Geschwindigkeit LKW in der Stadt | 15 km/h | 6–30 | 🟨 | Zwischen den Kunden. |
+| Umwegfaktor Stadt (LKW) | 1,3 | 1,0–1,8 | 🟨 | Strassennetz vs. Luftlinie. |
+| Daganzo-Konstante k (LKW) | 0,75 | 0,5–1,1 | 🟨 | Literatur 0,7–0,9. |
+| Fixe Zeit pro Stopp (LKW) | 10 min | 2–30 | 🟨 | Parkieren, Übergabe, Unterschrift mit dem heutigen Fahrzeug. |
+| Treibstoffkorrektur Diesel | an | Schalter | 🟦 | ASTAG-Treibstofftabelle; Zuschlag auf Dieselfahrzeuge beider Ketten. |
 
 ### 3.4 Hauptlauf (Funicular) und Standorte
 
@@ -194,12 +224,12 @@ Die Zuordnung Kunde → Fenster erfolgt ebenfalls per Hash (eigener „Salt“),
 |---|---|---|---|---|
 | Fahrzeug letzte Meile | E-Lieferwagen 3,5 t | Auswahl | 🟩 | ≤ 3,5 t: kein Nachtfahrverbot. |
 | Kapazität Lieferwagen | 3 EUP | 1–5 | 🟨 | Laderaum ≈ 3 EUP bzw. 6 Rollcontainer; Gewicht durch CST-Nutzlast begrenzt. |
-| Kapazität E-LKW 18 t | 15 EUP | 8–18 | 🟨 | Wie Strassen-LKW. |
+| Kapazität E-LKW 18 t | 15 EUP | 8–18 | 🟨 | Ladefläche 18-t-Koffer. |
 | Kapazität / Nutzlast E-Cargo-Bike | 0,5 EUP / 200 kg | – | 🟨 | 1 Rollcontainer pro Fahrt; Schwerlastbike mit Anhänger. |
-| Ø Geschwindigkeit Stadt | 15 km/h | 6–30 | 🟨 | Inkl. Ampeln; gilt für Strasse und Hub im Gebiet. |
+| Ø Geschwindigkeit Stadt | 15 km/h | 6–30 | 🟨 | Inkl. Ampeln; nur Fahrzeug ab Hub (LKW: eigener Wert, 3.3). |
 | Ø Geschwindigkeit Cargo-Bike | 14 km/h | 8–25 | 🟨 | Velowege, keine Parkplatzsuche. |
 | Umwegfaktor Stadt | 1,3 | 1,0–1,8 | 🟨 | Strassennetz vs. Luftlinie. |
-| Fixe Zeit pro Stopp | 10 min | 2–30 | 🟨 | Parkieren, Übergabe, Unterschrift. |
+| Fixe Zeit pro Stopp | 10 min | 2–30 | 🟨 | Parkieren, Übergabe, Unterschrift; nur letzte Meile (LKW: eigener Wert, 3.3). |
 | Entladezeit pro Tonne | CST | fix | 🟦 | Swiss-Post-Cargo-Referenz, Blatt 4_Handling!A30. |
 | Beladen pro Tour am Hub | 0,25 h | 0–1 | 🟨 | Ware steht bereit (Cross-Dock). |
 | Daganzo-Konstante k | 0,75 | 0,5–1,1 | 🟨 | Literatur 0,7–0,9; mit OR-Tools kalibrierbar (siehe 4.9). |
@@ -327,9 +357,9 @@ $p_{m^2}$ = Miete aus der CST-Spanne der Lage (Innenstadt/Stadtrand), bei Kühlw
 
 ### 4.5 Durchlaufzeit pro Palette
 
-Ab „Ware bereit am KH“, gewichtet mit den EUP jeder Gruppe:
+Ab Bereitstellung der Ware, gewichtet mit den EUP jeder Gruppe. Für die Strasse: Bereitstellung = Abfahrt − Beladen − Wartezeit; für den Hub: „Ware bereit am KH“.
 
-$$T_{Strasse} = t_{Warten} + \frac{d}{v_{Linie}} + \bar t_{Gebiet}$$
+$$T_{Strasse} = t_{Warten} + t_{Beladen} + \frac{d}{v_{Linie}} + \bar t_{Gebiet}$$
 $$T_{Hub} = \frac{L_{Haupt}}{v_{Funicular}} + s \cdot t_{Umladen} + t_{Puffer} + \frac{d_{DH}}{v_{Stadt}} + \bar t_{Gebiet}$$
 
 mit $L_{Haupt} = d_{Luftlinie}(KH, DH) \cdot f_{Tunnel}$ und $\bar t_{Gebiet} = \tfrac{1}{2}\big(\tfrac{L/m}{v_{Stadt}} + \tfrac{S}{m}\big)$ (im Mittel wartet eine Palette eine halbe Tour).
@@ -445,8 +475,8 @@ Die Sidebar zeigt nur die wichtigsten Annahmen, mit kurzen Namen in drei Abschni
 | | Paletten je Restaurant | `eup_restaurant` | Paletten pro Tag und Restaurant |
 | | Gemeinsam beliefern | `bundling` | beide Grosshändler auf denselben Touren ab Hub |
 | 🚐 Letzte Meile | Fahrzeug | `lm_vehicle` | Fahrzeug ab Distributionshub |
-| | Tourstart ab | `ops_start` | frühester Ladebeginn am Hub; greift erst, wenn die Ware am Hub ist (Startwerte: ab 05:00) |
-| | Zeit pro Stopp | `stop_time_min` | Parkieren, Übergabe, Unterschrift |
+| | Tourstart ab | `ops_start` | frühester Ladebeginn am Hub (nur CST); greift erst, wenn die Ware am Hub ist (Startwerte: ab 05:00) |
+| | Zeit pro Stopp | `stop_time_min` | Parkieren, Übergabe, Unterschrift ab Hub (nur CST; LKW: `road_stop_time_min`) |
 | | Umschlagzeit | `handling_min_per_eup` | Personalzeit pro Palette und Umschlag |
 | 🚇 Hub & Hauptlauf | Hub-Abstand zum KH | `ring_min`, `ring_max` | ein Bereichsregler für den Ring, in dem der Hub gewählt wird |
 | | Hauptlauf-Preis | `main_haul` | Preis des Funiculars für den Vergleichsbanner |

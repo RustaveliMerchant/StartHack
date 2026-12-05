@@ -104,38 +104,40 @@ def test_audit_stau_and_impossible_window_have_no_price_ceiling():
     assert "Auch Diesel-Lieferwagen nicht lieferfähig" in note
     assert note.count(early.reason) == 1
 
-    # The van can leave before the night ban ends when consolidation wait is removed.
-    fallback = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
+    # The van can leave before the night ban ends when today's departure is earlier.
+    fallback = evaluate(dict(p, road_departure_h=3.0), CST, CH, DH)
     early, = (b for b in fallback.road.blocks if b.window == "early")
     assert early.feasible and "Lieferwagen" in early.label
     assert early.t_dep < p["night_ban_end"]
     assert fallback.x_max is not None
 
-    impossible = dict(base(), early_end=6, ops_start=6.25)
+    impossible = dict(base(), early_end=6, early_start=6.25)
     r = evaluate(impossible, CST, CH, DH)
     assert not r.road.feasible and not r.hub.feasible
     assert r.x_max is None
     assert breakeven_grid(impossible, CST, CH, DH, [0.4], [30]) == [[None]]
 
 
-def test_road_wait_and_loading_change_departure_and_cost():
+def test_road_departure_is_its_own_value_and_wait_only_adds_lead_time():
     p = base()
-    assert p["kh_ready_h"] == 2.5
+    assert p["road_departure_h"] == 5.0
     normal = evaluate(p, CST, CH, DH)
-    no_wait = evaluate(dict(p, road_dep_wait=0), CST, CH, DH)
+    late = evaluate(dict(p, road_departure_h=5.5), CST, CH, DH)
     long_wait = evaluate(dict(p, road_dep_wait=2.5), CST, CH, DH)
     no_load = evaluate(dict(p, load_time_road=0), CST, CH, DH)
-    assert all(r.road.feasible for r in (normal, no_wait, long_wait, no_load))
-    # 02:30 + wait + 30 min loading, but never before the 05:00 night-ban end.
-    for r, departure in ((normal, 5.0), (no_wait, 5.0), (long_wait, 5.5), (no_load, 5.0)):
+    late_cst = evaluate(dict(p, kh_ready_h=3.0), CST, CH, DH)
+    assert all(r.road.feasible for r in (normal, late, long_wait, no_load, late_cst))
+    for r, departure in ((normal, 5.0), (late, 5.5), (long_wait, 5.0), (no_load, 5.0), (late_cst, 5.0)):
         early, = (b for b in r.road.blocks if b.window == "early")
         assert early.t_dep == pytest.approx(departure)
-    assert long_wait.road.per_eup > normal.road.per_eup > no_load.road.per_eup
-    assert no_wait.road.per_eup == pytest.approx(normal.road.per_eup)
-    assert long_wait.x_max > normal.x_max
+    assert late.road.per_eup > normal.road.per_eup
+    # Waiting and loading happen before today's departure: lead time only.
+    assert long_wait.road.per_eup == pytest.approx(normal.road.per_eup)
+    assert long_wait.road.lead_time_h == pytest.approx(normal.road.lead_time_h + 0.5)
     assert normal.road.lead_time_parts["load"] == pytest.approx(0.5)
     assert no_load.road.lead_time_parts["load"] == 0
-    assert long_wait.road.lead_time_h > normal.road.lead_time_h
+    # CST readiness no longer moves the truck.
+    assert late_cst.road.per_eup == pytest.approx(normal.road.per_eup)
 
 
 def test_hub_departure_follows_arrival_handling_dwell_and_loading():
@@ -204,12 +206,17 @@ def test_tornado_evaluates_lower_congestion_instead_of_reusing_base():
     assert row["low"] < row["base"]
 
 
-def test_tornado_includes_kh_readiness():
+def test_tornado_includes_kh_readiness_and_road_departure():
     p = base()
-    row, = (r for r in tornado(p, CST, CH, DH, params_meta=P) if r["key"] == "kh_ready_h")
+    rows = {r["key"]: r for r in tornado(p, CST, CH, DH, params_meta=P)}
+    row = rows["kh_ready_h"]
     assert row["low"] == pytest.approx(evaluate(dict(p, kh_ready_h=2.0), CST, CH, DH).x_max)
     assert row["high"] == pytest.approx(evaluate(dict(p, kh_ready_h=3.0), CST, CH, DH).x_max)
-    assert row["high"] > row["base"]
+    row = rows["road_departure_h"]
+    assert row["low"] == pytest.approx(evaluate(dict(p, road_departure_h=4.0), CST, CH, DH).x_max)
+    # Heavy trucks cannot leave before the 05:00 night-ban end; at 06:00 the early window is missed.
+    assert row["low"] == pytest.approx(row["base"])
+    assert row["high"] is None
 
 
 def test_ring_and_best_candidate():

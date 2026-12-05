@@ -22,7 +22,8 @@ import numpy as np
 from .cst_data import CSTData
 from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
 from .geo import centroid, haversine_km, kreis4_area_km2
-from .params import KH_READY_H, MIN_DH_HANDLING_STEPS, container_unload_components
+from .chains import hub_view, road_view
+from .params import MIN_DH_HANDLING_STEPS, container_unload_components
 from .roadnet import air_distances, road_network
 
 if TYPE_CHECKING:
@@ -54,7 +55,7 @@ def vehicle_spec(key: str, p: dict) -> VehicleSpec:
 
 def window_bounds(w: str, p: dict) -> tuple[float, float]:
     if w == "early":
-        return p["ops_start"], p["early_end"]
+        return p["early_start"], p["early_end"]
     if w == "morning":
         return p["early_end"], p["morning_end"]
     return p["morning_end"], p["day_end"]
@@ -265,6 +266,7 @@ def _vehicle_co2(veh_key: str, km: float, p: dict) -> float:
 
 
 def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area: float) -> ChainResult:
+    """Today's direct delivery. ``p`` is the road view (see cst.chains.road_view)."""
     veh = vehicle_spec(p["road_vehicle"], p)
     E = sum(s.eup for s in ships)
     res = ChainResult("Strasse (direkter LKW)", E)
@@ -280,10 +282,11 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     measured = np.isfinite(legs)
     d = float(np.where(measured, legs, air).mean())
     v_line = p["v_motorway"] / p["congestion_factor"]
-    t_ready = p.get("kh_ready_h", KH_READY_H)
+    # Today's departure is a road value of its own: the truck does not wait for CST readiness.
+    # Wait and loading only explain the lead time before that departure.
     wait_h = p["road_dep_wait"]
     load_h = p["load_time_road"]
-    first_dep = t_ready + wait_h + load_h
+    first_dep = p["road_departure_h"]
     vehicle_cost = 0.0
     for (shipper, w), group in sorted(_group(ships, lambda s: (s.shipper, s.window)).items()):
         fill = p["road_fill"] / 100 if p["road_shared"] else None
@@ -325,7 +328,7 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
             res.items["Treibstoffzuschlag (Marktpreis)"] = vehicle_cost * cst.fuel_surcharge
     res.set_lead_time(first_dep, wait_h, load_h, d / v_line)
     res.transport_time_h = d / v_line
-    res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": t_ready + wait_h,
+    res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": first_dep - load_h,
                  "road_distance_share": float(measured.mean())}
     return res
 
@@ -357,6 +360,7 @@ def personnel_share(p: dict, cst: CSTData) -> float:
 
 def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: CSTData,
               area: float) -> ChainResult:
+    """CST chain without main-haul price. ``p`` is the hub view (see cst.chains.hub_view)."""
     veh = vehicle_spec(p["lm_vehicle"], p)
     E = sum(s.eup for s in ships)
     res = ChainResult("CST-Kette (ohne Hauptlauf)", E)
@@ -374,7 +378,7 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     t_main = L_main / p["funicular_speed"]
     steps = max(MIN_DH_HANDLING_STEPS, p["handling_steps"])
     move_h = p["unload_min"] / 60
-    kh_ready = p.get("kh_ready_h", KH_READY_H)
+    kh_ready = p["kh_ready_h"]
     funicular_wait = cst.cycle_time_s / (2 * 3600)
     funicular_dep = kh_ready + move_h + funicular_wait
     funicular_arr = funicular_dep + t_main
@@ -482,14 +486,15 @@ def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
     if ships is None:
         ships = build_shipments(p)
     area = kreis4_area_km2()
-    road = road_chain(ships, ch, p, cst, area)
-    hub = hub_chain(ships, ch, dh, p, cst, area)
+    # Each chain only sees its own and the shared values (cst.chains).
+    road = road_chain(ships, ch, road_view(p), cst, area)
+    hub = hub_chain(ships, ch, dh, hub_view(p), cst, area)
     result = ScenarioResult(road, hub, ch, dh, ships)
     if p.get("transfer_share", 0):
         from .transfers import (COURIER_VEHICLE, HUB_TRANSFER_ITEM, ROAD_TRANSFER_ITEM,
                                 build_transfers, estimate_transfer_costs)
 
-        result.transfers = build_transfers(ships, dh, p)
+        result.transfers = build_transfers(ships, dh, hub_view(p))
         if result.transfers:
             costs = result.transfer_costs = estimate_transfer_costs(result.transfers, p, cst)
             hub.items[HUB_TRANSFER_ITEM] = costs.hub_cost
@@ -513,14 +518,17 @@ SENSITIVITY_KEYS = [
     ("share_restaurants", "Teilnahme Restaurants (Volumen)"),
     ("wage_year", "Stundenlohn Lager"),
     ("handling_level", "Umschlagkosten (Position in Spanne)"),
-    ("v_city", "Geschwindigkeit Stadt"),
+    ("v_city", "Geschwindigkeit Stadt – letzte Meile"),
+    ("road_v_city", "Geschwindigkeit Stadt – LKW"),
     ("congestion_factor", "Stau-Faktor Zufahrt"),
-    ("stop_time_min", "Zeit pro Stopp"),
+    ("stop_time_min", "Zeit pro Stopp – letzte Meile"),
+    ("road_stop_time_min", "Zeit pro Stopp – LKW"),
     ("cap_eup_van", "Kapazität Lieferwagen"),
     ("rent_level", "Miete"),
     ("road_detour", "Umwegfaktor Strasse"),
     ("v_motorway", "Geschwindigkeit LKW Hauptstrecke"),
-    ("kh_ready_h", "Ware bereit am Konsolidierungshub"),
+    ("kh_ready_h", "Ware bereit am Konsolidierungshub (CST)"),
+    ("road_departure_h", "Abfahrt LKW am KH (heute)"),
 ]
 
 
