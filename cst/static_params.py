@@ -36,6 +36,12 @@ _CELLS = {
     "ef_van_diesel": (8, "B15"),         # 8_Staff_Emissions!B15
     "kwh_per_km_truck18": (1, "A3"),     # 1_Road_Baseline!A3 (field data for 18 t)
     "ef_electricity": (8, "B17"),        # 8_Staff_Emissions!B17
+    "wtp_tariff_0800": (1, "B19"),
+    "wtp_tariff_1000": (1, "B20"),
+    "wtp_tariff_1200": (1, "B21"),
+    "wtp_tariff_window": (1, "B23"),
+    "wtp_rent_low": (3, "B7"),
+    "wtp_rent_high": (3, "C7"),
 }
 STATIC_KEYS: frozenset[str] = frozenset(_CELLS)
 

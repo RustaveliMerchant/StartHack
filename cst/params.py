@@ -19,6 +19,7 @@ from typing import Any
 
 from .cst_data import CSTData
 from .demand import WINDOW_LABELS
+from .wtp import FEATURES, SEGMENTS, WTP_GROUP
 
 KH_READY_H = 2.5
 MIN_DH_HANDLING_STEPS = 2
@@ -95,6 +96,7 @@ GROUPS = [
     "Fahrzeugkostensätze",
     "Personal",
     "Emissionen",
+    WTP_GROUP,
 ]
 
 VEHICLE_LABELS = {
@@ -129,6 +131,44 @@ ROUTING_PARAMS = {
                                     "mit eigenen Sätzen, Kapazitäten und Geschwindigkeiten."),
     )
 }
+
+
+def wtp_assumption_params() -> list[Param]:
+    params = [
+        Param("wtp_early_hours", "Off-Hours-Zeit je Sendung", WTP_GROUP, 0.25, "h/Sendung",
+              0.0, 2.0, 0.05, note="Angenommene Dauer zum Umrechnen des Off-Hours-Zuschlags."),
+        Param("wtp_avoided_area", "Eingesparte Lagerfläche je EUP Tagesdurchsatz", WTP_GROUP, 1.0,
+              "m²", 0.0, 6.0, 0.1, note="Gemeinsame Annahme für die mietbasierte Obergrenze."),
+    ]
+    for segment in SEGMENTS:
+        for feature in FEATURES:
+            label = f"{segment.label} · {feature.label}"
+            value_label = "Aufpreis" if segment.pays else "Gegenwert"
+            if feature.anchored:
+                params.append(Param(feature.price_key(segment), f"{label} · {value_label} (% der Referenz)",
+                                    WTP_GROUP, 25.0, feature.price_unit, 0.0, feature.price_max, 1.0,
+                                    note="Angenommener Anteil der umgerechneten CST-Referenz."))
+            else:
+                params.append(Param(feature.price_key(segment), f"{label} · {value_label}", WTP_GROUP,
+                                    0.0, feature.price_unit, 0.0, feature.price_max, 0.1,
+                                    note="Ohne Preisanker startet die Hypothese bei 0 CHF/EUP."))
+            params.append(Param(feature.acceptance_key(segment), f"{label} · Akzeptanz", WTP_GROUP,
+                                25, "%", 0, 100, 1, note="Angenommener Volumenanteil im Segment."))
+    return params
+
+
+def _wtp_cst_params(cst: CSTData) -> list[Param]:
+    rent_low, rent_high = cst.rent["inner_city"]
+    sources = (
+        ("wtp_tariff_0800", "Zustellung bis 08:00", cst.surcharge_by_0800, "CHF/Sendung", "Blatt 1 B19"),
+        ("wtp_tariff_1000", "Zustellung bis 10:00", cst.surcharge_by_1000, "CHF/Sendung", "Blatt 1 B20"),
+        ("wtp_tariff_1200", "Zustellung bis 12:00", cst.surcharge_by_1200, "CHF/Sendung", "Blatt 1 B21"),
+        ("wtp_tariff_window", "Zwei-Stunden-Fenster", cst.surcharge_window_2h, "CHF/Sendung", "Blatt 1 B23"),
+        ("wtp_rent_low", "Innenstadtmiete (Untergrenze)", rent_low, "CHF/m²/Jahr", "Blatt 3 B7"),
+        ("wtp_rent_high", "Innenstadtmiete (Obergrenze)", rent_high, "CHF/m²/Jahr", "Blatt 3 C7"),
+    )
+    return [Param(key, label, WTP_GROUP, value, unit, value, value, source="CST", note=source)
+            for key, label, value, unit, source in sources]
 
 
 def build_params(cst: CSTData) -> dict[str, Param]:
@@ -357,6 +397,8 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("ef_electricity", "Strom-Mix ewz", "Emissionen", cst.ef_electricity_kwh, "kg CO2e/kWh",
               0.0, 0.5, 0.001, "CST", "ewz-Stromkennzeichnung 2022 (nur Betrieb)."),
     ]
+    P.extend(wtp_assumption_params())
+    P.extend(_wtp_cst_params(cst))
     params = {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
     return {k: replace(p, chain=chain_of(k)) for k, p in params.items()}
 

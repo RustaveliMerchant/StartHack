@@ -1,6 +1,6 @@
 # StartHack 2026 – CST Letzte Meile
 
-Prototyp **v1.2.1** für den Cargo-sous-terrain-Case: Kostenmodell (TCO pro Palette, Hub-Kette vs. direkter LKW, max. zulässige Hauptlaufkosten), Routenoptimierung mit OR-Tools und Optimierung der Distributionshub-Standorte für Kreis 4 Zürich. Die SimPy-Simulation untersucht einen Betriebstag am Hub und auf der letzten Meile mit verschiedenen Störfällen (Tab «🏭 Hub-Simulation»).
+Prototyp **v1.4.0** für den Cargo-sous-terrain-Case: Kostenmodell (TCO pro Palette, Hub-Kette vs. direkter LKW, max. zulässige Hauptlaufkosten), Routenoptimierung mit OR-Tools und Optimierung der Distributionshub-Standorte für Kreis 4 Zürich. Die SimPy-Simulation untersucht einen Betriebstag am Hub und auf der letzten Meile mit verschiedenen Störfällen (Tab «🏭 Hub-Simulation»).
 
 ```bash
 pip install -r requirements.txt
@@ -15,6 +15,8 @@ Hub-Simulation: [docs/v1.1-hub-simulation.md](docs/v1.1-hub-simulation.md)
 Tourenvergleich, Solver-Zeitbudget und Daganzo-Kalibrierung: [docs/v1.1-routing.md](docs/v1.1-routing.md)
 
 Strassendistanzen und -geometrien mit OSRM, Offline-Cache und Umwegfaktoren: [docs/v1.2-real-roads.md](docs/v1.2-real-roads.md)
+
+Matrix der Zahlungsbereitschaft je Kundensegment (Tab «💰 Zahlungsbereitschaft»): [docs/v1.3-zahlungsbereitschaft.md](docs/v1.3-zahlungsbereitschaft.md)
 
 CST-Daten werden zur Laufzeit aus der lokalen Excel-Datei gelesen (siehe `cst/cst_data.py`). Die CST-Dateien nur für den Hack verwenden und nach dem Event löschen.
 
