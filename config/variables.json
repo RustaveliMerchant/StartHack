@@ -115,7 +115,6 @@
       "driver_limit_period": "year"
     },
     "Emissionen": {
-      "ef_truck18_diesel": 0.95,
       "kwh_per_km_van": 0.25
     },
     "Zahlungsbereitschaft": {

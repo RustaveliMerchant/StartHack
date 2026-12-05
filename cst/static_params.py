@@ -34,6 +34,7 @@ _CELLS = {
     "paid_hours": (8, "B8"),             # 8_Staff_Emissions!B8
     "offhours": (1, "B28"),              # 1_Road_Baseline!B28
     "ef_van_diesel": (8, "B15"),         # 8_Staff_Emissions!B15
+    "ef_truck18_diesel": (8, "B16"),     # 8_Staff_Emissions!B16 (LKW 3,5–7,5 t, lower bound for 18 t)
     "kwh_per_km_truck18": (1, "A3"),     # 1_Road_Baseline!A3 (field data for 18 t)
     "ef_electricity": (8, "B17"),        # 8_Staff_Emissions!B17
     "wtp_tariff_0800": (1, "B19"),

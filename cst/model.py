@@ -344,6 +344,27 @@ def _group(ships: list[Shipment], key) -> dict:
     return out
 
 
+
+def cst_containers(ships: list[Shipment], cst: CSTData) -> int:
+    """Physical CST containers for a day's orders.
+
+    Pallet orders are rounded up to whole pallets; ``container_eup`` pallets share a container.
+    Restaurant orders travel as roll containers: ``rc_per_container`` of them share one
+    container, so each order is rounded up to whole roll containers and pooled across orders.
+    """
+    if not ships or cst.container_eup <= 0:
+        return 0
+    rc_per_eup = cst.rc_per_container / cst.container_eup if cst.rc_per_container > 0 else 0.0
+    pallets, rolls = 0, 0
+    for s in ships:
+        if s.segment == "restaurant" and rc_per_eup:
+            rolls += math.ceil(s.eup * rc_per_eup - 1e-9)
+        else:
+            pallets += math.ceil(s.eup - 1e-9)
+    containers = math.ceil(pallets / cst.container_eup - 1e-9) if pallets else 0
+    return containers + (math.ceil(rolls / cst.rc_per_container - 1e-9) if rolls else 0)
+
+
 def _vehicle_co2(veh_key: str, km: float, p: dict) -> float:
     if veh_key == "truck18_diesel":
         return km * p["ef_truck18_diesel"]
@@ -538,7 +559,7 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     unload_labour, unload_equipment = container_unload_components(cst)
     unload_default = round(unload_labour + unload_equipment, 2)
     unload_rate = p.get("cst_unload_per_container", unload_default)
-    containers = E / cst.container_eup
+    containers = cst_containers(ships, cst)
     res.items["DH: CST-Behälter entladen"] = containers * unload_rate * chilled_factor
     res.items["DH: Kommissionieren und letzte Meile beladen"] = E * rate_amb * chilled_factor
     if steps > MIN_DH_HANDLING_STEPS:
@@ -574,7 +595,8 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
         "staff_h": staff_h, "fte": staff_h / 8.0, "drivers": vehicles, "stops": sum(b.n_stops for b in res.blocks),
         "handling_rate_amb": rate_amb, "unload_rate": unload_rate, "steps": steps,
         "earliest_load_h": first_load, "t_funicular_dep": funicular_dep, "t_funicular_arr": funicular_arr,
-        "funicular_load_share": E / (cst.capacity_per_dir_h * 24),
+        "containers": containers,
+        "funicular_load_share": containers / (cst.capacity_per_dir_h * 24),
     }
     res.transport_time_h = t_main + d / v_line
     res.set_lead_time(dh_ready + load_h, funicular_wait, move_h + load_h, t_main, dh_handling_h, d / v_line,

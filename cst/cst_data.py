@@ -81,6 +81,7 @@ class CSTData:
     paid_hours_year: float = 0.0
     market_staff_rate: float = 0.0
     ef_van_diesel: float = 0.0
+    ef_truck_light_diesel: float = 0.0
     ef_truck_7t5_diesel: float = 0.0
     ef_electricity_kwh: float = 0.0
 
@@ -210,6 +211,7 @@ def load_cst_data(path: str | Path | None = None) -> CSTData:
     d.paid_hours_year = _num(s_staff, "B8")
     d.market_staff_rate = _num(s_staff, "B10")
     d.ef_van_diesel = _num(s_staff, "B15")
+    d.ef_truck_light_diesel = _num(s_staff, "B16")
     d.ef_truck_7t5_diesel = _num(s_staff, "B16")
     d.ef_electricity_kwh = _num(s_staff, "B17")
     return d

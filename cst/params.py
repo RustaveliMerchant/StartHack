@@ -440,8 +440,11 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "Annahme", "Für Personalplanung (FTE); Kosten stecken im Umschlagsatz."),
 
         # ---------------- Emissionen ----------------
-        Param("ef_truck18_diesel", "Emissionsfaktor LKW 18 t Diesel", "Emissionen", 0.95, "kg CO2e/km",
-              0.4, 2.0, 0.01, "Annahme", "Platzhalter – mobitool v3.1 Wert eintragen."),
+        Param("ef_truck18_diesel", "Emissionsfaktor LKW 18 t Diesel", "Emissionen", cst.ef_truck_light_diesel,
+              "kg CO2e/km", 0.4, 2.5, 0.01, "CST",
+              "mobitool v3.0, LKW 3,5–7,5 t Diesel (Datenpaket Blatt 8 B16). Für 18 t liefert das Paket keinen "
+              "Wert pro Fahrzeug-km; ein schwererer LKW stösst pro km mehr aus, der Wert ist daher eine "
+              "konservative Untergrenze."),
         Param("ef_van_diesel", "Emissionsfaktor Lieferwagen Diesel", "Emissionen", cst.ef_van_diesel,
               "kg CO2e/km", 0.1, 1.0, 0.01, "CST", "mobitool v3.0 (Datenpaket Blatt 8)."),
         Param("kwh_per_km_van", "Verbrauch E-Lieferwagen", "Emissionen", 0.25, "kWh/km", 0.1, 0.5, 0.01,

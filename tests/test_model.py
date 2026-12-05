@@ -12,7 +12,7 @@ except CSTDataMissing:  # CST data is local-only; CI without it skips these test
 
 from cst.demand import Shipment, build_shipments, merge_by_customer
 from cst.location import CONSOLIDATION_HUBS, DH_CANDIDATES, best_candidate, evaluate_candidates
-from cst.model import breakeven_grid, evaluate, handling_rate, tornado, tour_block, vehicle_spec
+from cst.model import breakeven_grid, cst_containers, evaluate, handling_rate, tornado, tour_block, vehicle_spec
 from cst.params import build_params, defaults
 from cst.routing import solve_vrptw
 
@@ -191,12 +191,15 @@ def test_two_mandatory_dh_moves_use_independent_units_and_rates():
     assert P["handling_steps"].min == 2
     assert P["cst_unload_per_container"].source == "Annahme"
     assert legacy.hub.items == normal.hub.items
-    assert normal.hub.items_per_eup()[unload] == pytest.approx(3)
-    assert expensive_unload.hub.items_per_eup()[unload] == pytest.approx(4)
+    # Unloading is charged per physical container (whole pallets, pooled roll containers).
+    containers = cst_containers(normal.ships, cst)
+    E = normal.hub.eup_day
+    assert normal.hub.items[unload] == pytest.approx(containers * 6)
+    assert expensive_unload.hub.items[unload] == pytest.approx(containers * 8)
     assert expensive_unload.hub.items[outbound] == normal.hub.items[outbound]
-    assert market.hub.items_per_eup()[unload] == pytest.approx(3)
+    assert market.hub.items[unload] == pytest.approx(containers * 6)
     assert market.hub.items_per_eup()[outbound] == pytest.approx(cst.handling_market_per_move)
-    assert normal.x_max - expensive_unload.x_max == pytest.approx(1)
+    assert normal.x_max - expensive_unload.x_max == pytest.approx(containers * 2 / E)
 
 
 def test_tornado_evaluates_lower_congestion_instead_of_reusing_base():
@@ -267,3 +270,13 @@ def test_long_truck_tour_gets_a_break_inside_the_window():
         assert b.shift_work_h <= 6 + 1e-9 or b.break_h > 0
     for b in with_breaks.hub.blocks:
         assert b.shift_work_h <= 5.5 + 1e-9 or b.break_h > 0
+
+
+def test_cst_containers_count_whole_pallets_and_pooled_roll_containers():
+    from cst.demand import Shipment
+    ship = lambda seg, eup: Shipment("x", "x", 47.37, 8.52, seg, "A", eup, eup * 300, "early")
+    # 1.0 EUP grocer = 1 container; 0.4 EUP restaurant = 0.8 -> 1 roll container; 2 per container
+    ships = [ship("grocer", 1.0), ship("grocer", 1.2), ship("restaurant", 0.4), ship("restaurant", 0.4),
+             ship("restaurant", 0.4)]
+    assert cst_containers(ships, CST) == 1 + 2 + 2  # 3 pallets + ceil(3 roll containers / 2)
+    assert cst_containers([], CST) == 0
