@@ -155,7 +155,7 @@ def chart_kpis(k: dict) -> str:
             ax.text(x, y, big, color=GOLD, fontsize=18, weight="bold", transform=ax.transAxes)
             ax.text(x, y - 0.055, small, color="#C9D6EA", fontsize=9, transform=ax.transAxes)
     fig.suptitle("How much may the main run cost for CST to beat the truck?",
-                 color=NAVY, fontsize=16, weight="bold", x=0.01, ha="left")
+                 color=NAVY, fontsize=16, weight="bold", x=0.5, ha="center")
     subtitle(fig, f"Härkingen → distribution hub, full costs, base case. EUP/day: District 7 "
                   f"{chf(k['Kreis 7']['eup_day'], 1)}, all of Zurich {chf(k['Ganz Zürich']['eup_day'], 1)}.")
     return save(fig, "01_kpis.png")
@@ -185,7 +185,7 @@ def chart_waterfall(name: str, kp: dict) -> str:
         ax.text(i, bottom + height + 2, txt, ha="center", va="bottom", fontsize=10, weight="bold", color=INK)
     ax.set_xticks(range(len(steps)), [s[0] if "\n" in s[0] else textwrap.fill(s[0], 13) for s in steps], fontsize=9)
     ax.set_ylabel("CHF per EUP")
-    ax.set_title(f"{en(name)}: where the margin comes from", loc="left")
+    ax.set_title(f"{en(name)}: where the margin comes from", loc="center")
     ax.grid(axis="x", visible=False)
     fig.subplots_adjust(bottom=0.2)
     subtitle(fig, "Road cost today minus every cost item of the CST chain (without main run) = margin. "
@@ -215,7 +215,7 @@ def chart_pros_cons(findings: list[dict]) -> str:
         ax.text(edge + (2.5 if pos else -2.5), i, f"{f['d_k4']:+.1f}", va="center",
                 ha="left" if pos else "right", fontsize=8.5, color=INK)
     ax.set_xlabel("Change in margin, CHF/EUP (bars: District 7, diamonds: all of Zurich)")
-    ax.set_title("Pros and cons: what widens ▶ or narrows ◀ the room for CST", loc="left")
+    ax.set_title("Pros and cons: what widens ▶ or narrows ◀ the room for CST", loc="center")
     ax.legend(loc="lower right", frameon=False)
     ax.grid(axis="y", visible=False)
     subtitle(fig, "Each row changes one assumption against the base case (numbers: +20 %, otherwise as described).")
@@ -234,7 +234,7 @@ def chart_tornado(name: str, rows: list[dict]) -> str:
     ax.set_yticks(range(len(rows)), [en(r["label"]) for r in rows], fontsize=9.5)
     ax.axvline(0, color=INK, lw=1)
     ax.set_xlabel(f"Change in margin, CHF/EUP (base {chf(base, 1)})")
-    ax.set_title(f"{en(name)}: impact of the variables (−20 % light · +20 % strong)", loc="left")
+    ax.set_title(f"{en(name)}: impact of the variables (−20 % light · +20 % strong)", loc="center")
     ax.grid(axis="y", visible=False)
     subtitle(fig, "One variable at a time, everything else at base case. Green = more room for CST.")
     return save(fig, f"04_impact_{'kreis7' if name == 'Kreis 7' else 'zuerich'}.png")
@@ -253,7 +253,7 @@ def chart_scale_compare(k: dict) -> str:
             ax.text(i + (j - 0.5) * w, v + 2, chf(v, 0), ha="center", fontsize=9.5, weight="bold", color=INK)
     ax.set_xticks(range(len(groups)), [g[0] for g in groups])
     ax.set_ylabel("CHF per EUP")
-    ax.set_title("Economies of scale: District 7 vs. all of Zurich", loc="left")
+    ax.set_title("Economies of scale: District 7 vs. all of Zurich", loc="center")
     ax.legend(frameon=False)
     ax.grid(axis="x", visible=False)
     a, b = k["Kreis 7"], k["Ganz Zürich"]
@@ -275,7 +275,7 @@ def chart_districts(rows: list[dict], whole: dict) -> str:
             color=SCALE_COLORS["Ganz Zürich"], weight="bold")
     ax.set_xticks(list(xs), [f"District {r['district']}" for r in rows], rotation=0, fontsize=9)
     ax.set_ylabel("Margin CHF/EUP")
-    ax.set_title("Margin for every district in Zurich", loc="left")
+    ax.set_title("Margin for every district in Zurich", loc="center")
     ax.grid(axis="x", visible=False)
     subtitle(fig, "Each district with its own optimal distribution hub on the ring.")
     return save(fig, "06_kreise.png")
@@ -288,7 +288,7 @@ def chart_volume(curves: dict) -> str:
                 label=en(scale), zorder=3)
     ax.set_xlabel("Participation of shops and restaurants (%)")
     ax.set_ylabel("Margin CHF/EUP")
-    ax.set_title("More customers in the same area: how the margin changes", loc="left")
+    ax.set_title("More customers in the same area: how the margin changes", loc="center")
     ax.legend(frameon=False)
     subtitle(fig, "More participation = denser tours for both chains. The advantage grows mainly with area.")
     return save(fig, "07_volumen.png")
@@ -301,13 +301,13 @@ def chart_shippers(curves: dict) -> str:
         ax.plot(n, [r["x_separate"] for r in rows], "o-", lw=2.8, color=PRO, label="Road runs separately (today)")
         ax.plot(n, [r["x_pooled"] for r in rows], "o--", lw=2.2, color=CON, label="Road bundles too")
         ax.fill_between(n, [r["x_pooled"] for r in rows], [r["x_separate"] for r in rows], color=PRO, alpha=0.08)
-        ax.set_title(en(scale), loc="left")
+        ax.set_title(en(scale), loc="center")
         ax.set_xlabel("Shippers on the same addresses")
         ax.set_xticks(n)
     axes[0].set_ylabel("Margin CHF/EUP")
     axes[0].legend(frameon=False, loc="center right")
     fig.suptitle("Bundling is the biggest lever, but only as long as wholesalers drive separately today",
-                 color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+                 color=NAVY, fontsize=15, weight="bold", x=0.5, ha="center")
     subtitle(fig, "Each additional shipper brings the same volume to the same addresses (cst/bundling.py).")
     return save(fig, "08_versender.png")
 
@@ -327,7 +327,7 @@ def chart_policy(rows: dict) -> str:
     ax.set_yticks(range(len(order)), [en(k4[i]["label"]) for i in order], fontsize=9.5)
     ax.axvline(0, color=INK, lw=1)
     ax.set_xlabel("Change in margin, CHF/EUP")
-    ax.set_title("City policy as a lever: regulations and their effect on the margin", loc="left")
+    ax.set_title("City policy as a lever: regulations and their effect on the margin", loc="center")
     ax.legend(frameon=False, loc="lower right")
     ax.grid(axis="y", visible=False)
     subtitle(fig, "Each measure on its own against the base case. Effects beyond ±50 are threshold effects "
@@ -347,11 +347,11 @@ def chart_package(rows: dict) -> str:
             else:
                 ax.text(i, v + 3, chf(v, 0), ha="center", weight="bold", color=INK)
         ax.set_xticks(list(xs), [textwrap.fill(en(r["label"]), 14) for r in data], fontsize=8.5)
-        ax.set_title(en(scale), loc="left")
+        ax.set_title(en(scale), loc="center")
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Margin CHF/EUP")
     fig.suptitle("Combining levers: the city's policy package step by step",
-                 color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+                 color=NAVY, fontsize=15, weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.24)
     subtitle(fig, "Cumulative from left to right. The delivery window until 06:30 is a threshold effect.")
     return save(fig, "10_massnahmenpaket.png")
@@ -374,7 +374,7 @@ def chart_levers(el: dict) -> str:
             zorder=3)
     ax.set_yticks(list(y), [f"{en(r[0])}  ({r[3]})" for r in rows], fontsize=9.5)
     ax.set_xlabel("Margin gain for a 20 % move in the favourable direction (CHF/EUP)")
-    ax.set_title("What to maximise? Levers ranked by effect", loc="left")
+    ax.set_title("What to maximise? Levers ranked by effect", loc="center")
     ax.legend(frameon=False, loc="lower right")
     ax.grid(axis="y", visible=False)
     subtitle(fig, "Favourable direction in brackets. Big levers on the road side are context (congestion, truck stop time), "
@@ -397,7 +397,7 @@ def chart_retail_volume(rt: dict, small: dict) -> str:
     ax1.set_xticks([0, 1], ["Small customers\n(shops, restaurants)", "Retail chains\n(stores)"])
     ax1.set_ylabel("EUP per delivery day")
     ax1.set_ylim(0, bottom * 1.15)
-    ax1.set_title(f"× {rt['eup_day'] / small['eup_day']:.0f} more pallets", loc="left")
+    ax1.set_title(f"× {rt['eup_day'] / small['eup_day']:.0f} more pallets", loc="center")
     ax1.legend(frameon=False, fontsize=8.5, loc="upper left")
     ax1.grid(axis="x", visible=False)
     labels = ["Margin\nCHF/EUP", "Main-run budget\nk CHF/day"]
@@ -411,11 +411,11 @@ def chart_retail_volume(rt: dict, small: dict) -> str:
         ax2.text(i - w / 2, sv[i] + 1.5, chf(sv[i], 0), ha="center", fontsize=10, weight="bold", color=INK)
         ax2.text(i + w / 2, rv[i] + 1.5, chf(rv[i], 0), ha="center", fontsize=10, weight="bold", color=INK)
     ax2.set_xticks([0, 1], labels)
-    ax2.set_title("Low margin per pallet, largest budget", loc="left")
+    ax2.set_title("Low margin per pallet, largest budget", loc="center")
     ax2.legend(frameon=False)
     ax2.grid(axis="x", visible=False)
     fig.suptitle("New customer group: retail chains (Coop, Migros, Denner, Aldi, Lidl …)", color=NAVY,
-                 fontsize=15, weight="bold", x=0.01, ha="left")
+                 fontsize=15, weight="bold", x=0.5, ha="center")
     r = rt["inputs"]
     fig.subplots_adjust(bottom=0.2)
     subtitle(fig, f"Demand = {chf(r['population'], 0)} residents × {1 + r['present_extra'] / 100:.2f} × "
@@ -448,7 +448,7 @@ def chart_retail_hubs(rt: dict) -> str:
         ax1.spines[side].set_visible(False)
     n_best = len(rt["hub_points"])
     ax1.set_title(f"{rt['stores']} stores, {'one central hub is enough' if n_best == 1 else f'{n_best} hubs'}",
-                  loc="left")
+                  loc="center")
     lims = rt["limits"]
     xs = range(len(lims))
     ax2.bar(xs, [lim["x_max"] or 0 for lim in lims], color=[CST, "#5B8FEF", "#9DBBF5"][:len(lims)], zorder=3)
@@ -460,11 +460,11 @@ def chart_retail_hubs(rt: dict) -> str:
                               for lim in lims])
     ax2.set_ylabel("Margin CHF/EUP")
     ax2.set_ylim(0, max(lim["x_max"] or 0 for lim in lims) * 1.3)
-    ax2.set_title("More hubs only when space is scarce", loc="left")
+    ax2.set_title("More hubs only when space is scarce", loc="center")
     ax2.grid(axis="x", visible=False)
     fig.subplots_adjust(bottom=0.14)
-    fig.suptitle("Retail chains: optimal distribution hubs", color=NAVY, fontsize=15, weight="bold", x=0.01,
-                 ha="left")
+    fig.suptitle("Retail chains: optimal distribution hubs", color=NAVY, fontsize=15, weight="bold", x=0.5,
+                 ha="center")
     subtitle(fig, f"All combinations of 1–4 candidates on the ring checked, store → nearest hub, fixed costs "
                   f"{chf(rt['inputs']['hub_fixed_chf_day'], 0)} CHF/day per extra site. Best plan: "
                   f"{chf(sum(rt['area_m2']), 0)} m², {sum(rt['vehicles'])} e-trucks. Circle size ∝ pallets/day.")
@@ -501,12 +501,12 @@ def chart_start_time(curves: dict, base_t: float) -> str:
         ax.set_xticks([t for t in ts if t == int(t)], [hhmm(t) for t in ts if t == int(t)])
         ax.set_xlim(min(ts) - 0.125, max(ts) + 0.125)
         ax.set_ylim(0, max(r["road"] for rs in curves.values() for r in rs) * 1.15)
-        ax.set_title(en(scale), loc="left")
+        ax.set_title(en(scale), loc="center")
         ax.set_xlabel("Earliest loading start at the distribution hub")
     axes[0].set_ylabel("CHF per EUP")
     axes[0].legend(frameon=False, loc="lower left", fontsize=9)
     fig.suptitle("When does CST stop paying off? Cost per EUP by start time at the hub", color=NAVY,
-                 fontsize=15, weight="bold", x=0.01, ha="left")
+                 fontsize=15, weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.17)
     subtitle(fig, "Starting later = fewer rounds in the early window = more vehicles. Once the early window (until "
                   "07:00) tips over, the CST chain can no longer serve all customers on time. Road unchanged.")
@@ -545,7 +545,7 @@ def chart_income(inc: dict) -> str:
     ax1.invert_yaxis()
     ax1.set_xlabel("CHF per EUP")
     ax1.set_xlim(0, max(i["road"] + sum(i["services"].values()) + sum(i["extras"].values()) for i in inc.values()) * 1.18)
-    ax1.set_title("What one pallet earns", loc="left")
+    ax1.set_title("What one pallet earns", loc="center")
     ax1.grid(axis="y", visible=False)
     ax1.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=3)
 
@@ -564,11 +564,11 @@ def chart_income(inc: dict) -> str:
                      weight="bold", color=INK)
     ax2.set_xticks(range(len(groups)), [g[0] for g in groups], fontsize=9)
     ax2.set_ylabel("M CHF per year")
-    ax2.set_title("Per year: the edge over the truck carries it", loc="left")
+    ax2.set_title("Per year: the edge over the truck carries it", loc="center")
     ax2.legend(frameon=False)
     ax2.grid(axis="x", visible=False)
     fig.suptitle("What generates income? Cost edge, services and extra revenue", color=NAVY, fontsize=15,
-                 weight="bold", x=0.01, ha="left")
+                 weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.28, wspace=0.18)
     z = inc[names[-1]]
     subtitle(fig, f"Price at road level: shippers pay what the truck costs today. Not charged: benefit "
@@ -607,7 +607,7 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
         if ax is axes[len(vt) - 1]:
             tw.set_ylabel("Margin CHF/EUP", color=CON)
         k = base[scale]
-        ax.set_title(f"{en(scale)}: today {chf(k['eup_day'], 0)} EUP/day", loc="left")
+        ax.set_title(f"{en(scale)}: today {chf(k['eup_day'], 0)} EUP/day", loc="center")
         if ax is axes[0]:
             ax.set_ylabel("M CHF per year")
             h1, l1 = ax.get_legend_handles_labels()
@@ -629,11 +629,11 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
                     weight="bold")
         ax.set_xticks(range(3), [b[0] for b in bars])
         ax.set_ylim(0, (sb + rb) * 1.15)
-        ax.set_title("New customer group: all of Zurich", loc="left")
+        ax.set_title("New customer group: all of Zurich", loc="center")
         ax.set_ylabel("Main-run budget, M CHF per year")
         ax.grid(axis="x", visible=False)
     fig.suptitle("More customers: margin per EUP falls, revenue and budget per year rise", color=NAVY, fontsize=15,
-                 weight="bold", x=0.01, ha="left")
+                 weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.17, wspace=0.42)
     subtitle(fig, "Revenue = road cost per EUP × EUP/day × operating days (price at today's truck level). "
                   "Main-run budget = margin × EUP/day × operating days. Customer groups: chart 18.")
@@ -664,7 +664,7 @@ def chart_revenue_groups(base: dict, rt: dict) -> str:
     fig.subplots_adjust(bottom=0.2)
     ax.set_ylabel("M CHF per year")
     ax.set_ylim(0, tot[0] * 1.12)
-    ax.set_title("Revenue by customer group", loc="left")
+    ax.set_title("Revenue by customer group", loc="center")
     ax.legend(frameon=False, loc="upper left")
     ax.grid(axis="x", visible=False)
     subtitle(fig, f"All of Zurich. Revenue = road cost per EUP × EUP/day × {days:.0f} days (price at today's truck level). "
@@ -707,7 +707,7 @@ def chart_income_pie(inc: dict, only: str | None = None) -> str:
         extra = sum(d["extras"].values())
         ax.annotate(f"Extra revenue\n{chf(extra, 2)} CHF ({extra / total:.1%})", xy=(0.12, 0.99), xytext=(0.75, 1.12),
                     fontsize=10, weight="bold", color=CON, arrowprops=dict(arrowstyle="->", color=CON))
-    fig.suptitle("Income sources per Euro pallet", color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+    fig.suptitle("Income sources per Euro pallet", color=NAVY, fontsize=15, weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.2, top=0.86)
     subtitle(fig, "Delivery = price at today's truck level plus surcharges for services (time windows, early delivery). "
                   "Extra revenue net: revenue minus extra costs. Services for municipalities: base value 0."
@@ -722,10 +722,10 @@ SWEEP_CFG = {
                           title="Effect of the stop time",
                           note="Slider range 2–30 min, computed here up to 60 min. The truck has its own stop time and stays the same."),
     "load_time_lm": dict(xlabel="Loading per tour at the hub (min)", file="20_beladen", unit="min",
-                         title="Loading at the hub: faster is better, too slow tips the early window",
+                         title="Effect of loading time",
                          note="Loading per tour lengthens every round; beyond the limit not all tours fit into the early window."),
     "__eup_factor": dict(xlabel="Pallets per customer and day (EUP)", file="21_paletten_je_kunde", unit="EUP",
-                         title="Pallets per customer: more volume lowers CST costs, but helps the truck most",
+                         title="Pallets per customer",
                          note="Shops and restaurants scaled together; truck costs change with the volume. "
                               "Y axis cut at 300."),
 }
@@ -792,7 +792,7 @@ def chart_sweep(curves: dict, base_x: dict, key: str, only: str | None = None) -
                 else:
                     ax.text(min(bad), 45, f" from {chf(min(bad), 0)} {cfg['unit']}\n cannot\n deliver",
                             color=CON, weight="bold", fontsize=9.5)
-        ax.set_title(en(scale), loc="left")
+        ax.set_title(en(scale), loc="center")
         ax.set_xlabel(cfg["xlabel"])
         ymax = max(ymax, road_today * 1.35)
         if key == "load_time_lm":
@@ -810,7 +810,7 @@ def chart_sweep(curves: dict, base_x: dict, key: str, only: str | None = None) -
             handles.setdefault(lab, h)
     fig.legend(list(handles.values()), list(handles), loc="lower center", ncol=3 if only else 4, frameon=False,
                fontsize=9, bbox_to_anchor=(0.5, 0.06))
-    fig.suptitle(cfg["title"], color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+    fig.suptitle(cfg["title"], color=NAVY, fontsize=15, weight="bold", x=0.5, ha="center")
     fig.subplots_adjust(bottom=0.3 if only else 0.27, top=0.86)
     note = cfg["note"] + " CST chain without main run; difference to the truck = margin for the main run."
     subtitle(fig, textwrap.fill(note, 110) if only else note)
