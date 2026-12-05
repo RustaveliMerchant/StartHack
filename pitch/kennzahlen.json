@@ -1451,5 +1451,170 @@
  "dh": {
   "Kreis 4": "Kreis 4 – Lagerstrasse / Gleisfeld",
   "Ganz Zürich": "Kreis 4 – Lagerstrasse / Gleisfeld"
+ },
+ "retail": {
+  "stores": 243,
+  "eup_day": 2796.672,
+  "inputs": {
+   "population": 448664,
+   "present_extra": 10,
+   "kg_person_day": 2.0,
+   "chain_share": 85,
+   "kg_per_eup": 350,
+   "delivery_days": 6,
+   "early_share": 50,
+   "day_share": 20,
+   "hub_fixed_chf_day": 1500,
+   "max_area_m2": 0
+  },
+  "chains": {
+   "Denner": {
+    "stores": 43,
+    "eup": 336.166
+   },
+   "Spar": {
+    "stores": 12,
+    "eup": 79.049
+   },
+   "Coop": {
+    "stores": 94,
+    "eup": 1227.341
+   },
+   "avec": {
+    "stores": 10,
+    "eup": 41.605
+   },
+   "Aldi": {
+    "stores": 13,
+    "eup": 216.345
+   },
+   "Migros": {
+    "stores": 60,
+    "eup": 696.464
+   },
+   "Lidl": {
+    "stores": 9,
+    "eup": 149.777
+   },
+   "Manor": {
+    "stores": 1,
+    "eup": 24.963
+   },
+   "Globus": {
+    "stores": 1,
+    "eup": 24.963
+   }
+  },
+  "road": 47.948,
+  "hub": 25.573,
+  "x_max": 22.375,
+  "budget_day": 62574.808,
+  "budget_year": 16269450.208,
+  "road_co2": 25968.905,
+  "hub_co2": 11.904,
+  "road_tours": 199,
+  "hub_tours": 188,
+  "area_m2": [
+   10663.345
+  ],
+  "vehicles": [
+   169
+  ],
+  "per_count": {
+   "1": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld"
+    ],
+    "hub": 25.573,
+    "x_max": 22.375,
+    "feasible": true
+   },
+   "2": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Urdorf (CST-Korridor)"
+    ],
+    "hub": 25.856,
+    "x_max": 22.092,
+    "feasible": true
+   },
+   "3": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 9 – Herdern",
+     "Kreis 9 – Altstetten Vulkanstrasse"
+    ],
+    "hub": 27.241,
+    "x_max": 20.708,
+    "feasible": true
+   },
+   "4": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm",
+     "Schlieren – Industrie"
+    ],
+    "hub": 28.001,
+    "x_max": 19.947,
+    "feasible": true
+   }
+  },
+  "limits": [
+   {
+    "limit": 0,
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld"
+    ],
+    "hub": 25.573,
+    "x_max": 22.375,
+    "areas": [
+     10663.345
+    ],
+    "eups": [
+     2796.672
+    ]
+   },
+   {
+    "limit": 6000,
+    "hubs": [
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm"
+    ],
+    "hub": 27.225,
+    "x_max": 20.723,
+    "areas": [
+     5230.966,
+     5522.378
+    ],
+    "eups": [
+     1355.483,
+     1441.189
+    ]
+   },
+   {
+    "limit": 4000,
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 5 – Hardbrücke / Pfingstweid",
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm"
+    ],
+    "hub": 28.382,
+    "x_max": 19.566,
+    "areas": [
+     3820.372,
+     2068.395,
+     2049.956,
+     2634.621
+    ],
+    "eups": [
+     995.186,
+     539.198,
+     574.978,
+     687.311
+    ]
+   }
+  ]
  }
 }

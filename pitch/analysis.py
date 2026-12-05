@@ -248,3 +248,50 @@ def volume_curve(s: Setup, districts, shares=(10, 20, 30, 45, 60, 80, 100)) -> l
     return rows
 
 
+
+
+# --------------------------------------------------------------------------- Grossverteiler
+AREA_LIMITS = (0, 6000, 4000)
+
+
+def retail(s: Setup) -> dict:
+    """New customer group: big-chain stores in all 12 Kreise (cst/retail.py)."""
+    from cst.geo import haversine_km
+    from cst.retail import RETAIL_DEFAULTS, best_per_count, load_stores, plan_hubs, store_demand, total_eup
+
+    p = scale_params(s, ZURICH_DISTRICTS)
+    cands = {k: v for k, v in DH_CANDIDATES.items()
+             if not p["enforce_ring"] or p["ring_min"] <= haversine_km(s.ch.lat, s.ch.lon, v.lat, v.lon) <= p["ring_max"]}
+    stores = load_stores()
+    r = dict(RETAIL_DEFAULTS)
+    demand = store_demand(stores, r)
+    chains: dict[str, dict] = {}
+    for st in stores:
+        c = chains.setdefault(st.chain, {"stores": 0, "eup": 0.0})
+        c["stores"] += 1
+        c["eup"] += demand[st.osm_id]
+    limits = []
+    best_plan = None
+    for limit in AREA_LIMITS:
+        plans = plan_hubs(p, s.cst, s.ch, cands, dict(r, max_area_m2=limit), max_hubs=4)
+        best = next((pl for pl in plans if pl.feasible), None)
+        if limit == 0:
+            best_plan = best
+            per_count = {n: {"hubs": [h.loc.name for h in pl.hubs], "hub": pl.hub_per_eup, "x_max": pl.x_max,
+                             "feasible": pl.feasible} for n, pl in best_per_count(plans).items()}
+        limits.append({"limit": limit, "hubs": [h.loc.name for h in best.hubs] if best else [],
+                       "hub": best.hub_per_eup if best else None, "x_max": best.x_max if best else None,
+                       "areas": [h.chain.extra.get("area_m2", 0) for h in best.hubs] if best else [],
+                       "eups": [h.eup for h in best.hubs] if best else []})
+    b = best_plan
+    return {
+        "stores": len(stores), "eup_day": total_eup(r), "inputs": r, "chains": chains,
+        "road": b.road_per_eup, "hub": b.hub_per_eup, "x_max": b.x_max,
+        "budget_day": b.x_max * b.eup, "budget_year": b.x_max * b.eup * p["operating_days"],
+        "road_co2": b.road.co2_kg_day, "hub_co2": sum(h.chain.co2_kg_day for h in b.hubs),
+        "road_tours": b.road.city_tours_day, "hub_tours": sum(h.chain.city_tours_day for h in b.hubs),
+        "area_m2": [h.chain.extra.get("area_m2", 0) for h in b.hubs], "vehicles": [h.chain.extra.get("drivers", 0) for h in b.hubs],
+        "per_count": per_count, "limits": limits,
+        "points": [(st.lon, st.lat, demand[st.osm_id], h.loc.name) for h in b.hubs for st in h.stores],
+        "hub_points": [(h.loc.lon, h.loc.lat, h.loc.name, h.eup) for h in b.hubs],
+    }

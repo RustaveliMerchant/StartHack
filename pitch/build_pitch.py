@@ -304,6 +304,95 @@ def chart_levers(el: dict) -> str:
     return save(fig, "11_hebel.png")
 
 
+def chart_retail_volume(rt: dict, small: dict) -> str:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [1.1, 1]})
+    chains = sorted(rt["chains"].items(), key=lambda kv: -kv[1]["eup"])
+    bottom = 0.0
+    palette = ["#1F6FEB", "#F2B705", "#E4572E", "#12A07A", "#8B5CF6", "#B5651D", "#6B7A90", "#0EA5E9", "#94A3B8"]
+    ax1.bar(0, small["eup_day"], 0.6, color=SCALE_COLORS["Ganz Zürich"], zorder=3)
+    ax1.text(0, small["eup_day"] + 40, f"{chf(small['eup_day'], 0)}", ha="center", weight="bold", color=INK)
+    for i, (name, c) in enumerate(chains):
+        ax1.bar(1, c["eup"], 0.6, bottom=bottom, color=palette[i % len(palette)], zorder=3,
+                label=f"{name} ({c['stores']} Filiale{'n' if c['stores'] > 1 else ''})")
+        bottom += c["eup"]
+    ax1.text(1, bottom + 40, f"{chf(bottom, 0)}", ha="center", weight="bold", color=INK)
+    ax1.set_xticks([0, 1], ["Kleinkunden\n(Läden, Restaurants)", "Grossverteiler\n(Filialen)"])
+    ax1.set_ylabel("EUP pro Liefertag")
+    ax1.set_ylim(0, bottom * 1.15)
+    ax1.set_title(f"× {rt['eup_day'] / small['eup_day']:.0f} mehr Paletten", loc="left")
+    ax1.legend(frameon=False, fontsize=8.5, loc="upper left")
+    ax1.grid(axis="x", visible=False)
+    labels = ["X max\nCHF/EUP", "Budget Hauptlauf\nTsd. CHF/Tag"]
+    sv = [small["x_max"], small["x_max"] * small["eup_day"] / 1000]
+    rv = [rt["x_max"], rt["budget_day"] / 1000]
+    w = 0.36
+    for i in range(2):
+        ax2.bar(i - w / 2, sv[i], w * 0.95, color=SCALE_COLORS["Ganz Zürich"], zorder=3,
+                label="Kleinkunden" if i == 0 else None)
+        ax2.bar(i + w / 2, rv[i], w * 0.95, color=CST, zorder=3, label="Grossverteiler" if i == 0 else None)
+        ax2.text(i - w / 2, sv[i] + 1.5, chf(sv[i], 0), ha="center", fontsize=10, weight="bold", color=INK)
+        ax2.text(i + w / 2, rv[i] + 1.5, chf(rv[i], 0), ha="center", fontsize=10, weight="bold", color=INK)
+    ax2.set_xticks([0, 1], labels)
+    ax2.set_title("Wenig Marge pro Palette, grösstes Budget", loc="left")
+    ax2.legend(frameon=False)
+    ax2.grid(axis="x", visible=False)
+    fig.suptitle("Neue Kundengruppe Grossverteiler (Coop, Migros, Denner, Aldi, Lidl …)", color=NAVY,
+                 fontsize=15, weight="bold", x=0.01, ha="left")
+    r = rt["inputs"]
+    fig.subplots_adjust(bottom=0.2)
+    subtitle(fig, f"Bedarf = {chf(r['population'], 0)} Einwohner × {1 + r['present_extra'] / 100:.2f} × "
+                  f"{r['kg_person_day']:.1f} kg/Tag × {r['chain_share']:.0f} % ÷ {r['kg_per_eup']:.0f} kg/EUP × "
+                  f"7/{r['delivery_days']:.0f}. Filialen: OpenStreetMap. Strassenbaseline 18-t-LKW, ganz Zürich, Startwerte.")
+    return save(fig, "12_grossverteiler_volumen.png")
+
+
+def chart_retail_hubs(rt: dict) -> str:
+    from cst.geo import ZURICH_DISTRICTS, district_boundary
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6), gridspec_kw={"width_ratios": [1.15, 1]})
+    for d in ZURICH_DISTRICTS:
+        b = district_boundary(d)
+        for ring in (b if isinstance(b[0][0], (list, tuple)) else [b]):
+            ax1.plot([q[1] for q in ring], [q[0] for q in ring], color="#B8C2D0", lw=0.8, zorder=1)
+    hub_names = [h[2] for h in rt["hub_points"]]
+    colors = dict(zip(hub_names, (CST, CON, PRO, "#8B5CF6")))
+    for lon, lat, e, hub in rt["points"]:
+        ax1.scatter(lon, lat, s=8 + 9 * e, color=colors[hub], alpha=0.55, edgecolor="white", lw=0.4, zorder=3)
+    for lon, lat, name, e in rt["hub_points"]:
+        ax1.scatter(lon, lat, s=260, marker="s", color=NAVY, zorder=4)
+        ax1.annotate(f"{name}\n{chf(e, 0)} EUP/Tag", (lon, lat), xytext=(8, -26), textcoords="offset points",
+                     fontsize=9, color=NAVY, weight="bold")
+    ax1.set_aspect(1 / 0.674)
+    ax1.set_xticks([])
+    ax1.set_yticks([])
+    ax1.grid(False)
+    for side in ("left", "bottom"):
+        ax1.spines[side].set_visible(False)
+    n_best = len(rt["hub_points"])
+    ax1.set_title(f"{rt['stores']} Filialen, {'ein zentraler Hub reicht' if n_best == 1 else f'{n_best} Hubs'}",
+                  loc="left")
+    lims = rt["limits"]
+    xs = range(len(lims))
+    ax2.bar(xs, [lim["x_max"] or 0 for lim in lims], color=[CST, "#5B8FEF", "#9DBBF5"][:len(lims)], zorder=3)
+    for i, lim in enumerate(lims):
+        n = len(lim["hubs"])
+        ax2.text(i, (lim["x_max"] or 0) + 0.4, f"{chf(lim['x_max'], 1)}\n{n} Hub{'s' if n > 1 else ''}",
+                 ha="center", fontsize=10, weight="bold", color=INK)
+    ax2.set_xticks(list(xs), ["Fläche\nunbegrenzt" if lim["limit"] == 0 else f"max.\n{chf(lim['limit'], 0)} m²"
+                              for lim in lims])
+    ax2.set_ylabel("X max CHF/EUP")
+    ax2.set_ylim(0, max(lim["x_max"] or 0 for lim in lims) * 1.3)
+    ax2.set_title("Mehr Hubs nur bei knapper Fläche", loc="left")
+    ax2.grid(axis="x", visible=False)
+    fig.subplots_adjust(bottom=0.14)
+    fig.suptitle("Grossverteiler: optimale Distributionshubs", color=NAVY, fontsize=15, weight="bold", x=0.01,
+                 ha="left")
+    subtitle(fig, f"Alle Kombinationen von 1–4 Kandidaten im Ring geprüft, Filiale → nächster Hub, Fixkosten "
+                  f"{chf(rt['inputs']['hub_fixed_chf_day'], 0)} CHF/Tag je weiterem Standort. Bester Plan: "
+                  f"{chf(sum(rt['area_m2']), 0)} m², {sum(rt['vehicles'])} E-LKW. Kreisgrösse ∝ Paletten/Tag.")
+    return save(fig, "13_grossverteiler_hubs.png")
+
+
 # ---------------------------------------------------------------- page and numbers
 def findings(sw: dict, po: dict, el: dict) -> list[dict]:
     out = []
@@ -359,6 +448,17 @@ def write_numbers(data: dict) -> None:
     for r in data["districts"]:
         lines.append(f"| {r['district']} | {r['customers']} | {chf(r['eup_day'], 1)} | {chf(r['road'])} | "
                      f"{chf(r['hub'])} | {chf(r['x_max'])} |")
+    rt = data.get("retail")
+    if rt:
+        lines += ["", "## Grossverteiler (ganz Zürich)", "", "| Kennzahl | Wert |", "|---|---:|",
+                  f"| Filialen | {rt['stores']} |", f"| EUP/Liefertag | {chf(rt['eup_day'], 0)} |",
+                  f"| Strasse CHF/EUP | {chf(rt['road'])} |", f"| CST-Kette ohne Hauptlauf CHF/EUP | {chf(rt['hub'])} |",
+                  f"| X max CHF/EUP | {chf(rt['x_max'])} |", f"| Budget Hauptlauf CHF/Liefertag | {chf(rt['budget_day'], 0)} |",
+                  f"| CO₂e Strasse kg/Tag | {chf(rt['road_co2'], 0)} |", f"| CO₂e CST letzte Meile kg/Tag | {chf(rt['hub_co2'], 0)} |",
+                  "", "| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | X max CHF/EUP |", "|---|---|---:|---:|"]
+        for lim in rt["limits"]:
+            lines.append(f"| {'unbegrenzt' if lim['limit'] == 0 else chf(lim['limit'], 0) + ' m²'} | "
+                         f"{' + '.join(lim['hubs'])} | {chf(lim['hub'])} | {chf(lim['x_max'])} |")
     (OUT / "KENNZAHLEN.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -380,7 +480,9 @@ def write_page(images: dict, k: dict) -> None:
             ("shippers", "Bündelung mehrerer Versender", "Der grösste Hebel und sein grösstes Risiko."),
             ("policy", "Stadtpolitik als Hebel", "Regulierungen und ihr Effekt."),
             ("package", "Massnahmenpaket", "Hebel kombiniert."),
-        ))
+            ("retail_volume", "Neue Kundengruppe Grossverteiler", "Paletten pro Tag und Budget für den Hauptlauf."),
+            ("retail_hubs", "Grossverteiler: optimale Hubs", "Standorte, Zuordnung der Filialen und Flächengrenze."),
+        ) if key in images)
     html = f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CST Pitch · Erkenntnisse</title>
@@ -431,6 +533,7 @@ def main() -> None:
         vol[scale] = A.volume_curve(s, districts)
     districts = A.per_district(s)
     found = findings(sw, po, el)
+    rt = A.retail(s)
 
     images = {
         "kpis": chart_kpis(kp),
@@ -446,10 +549,13 @@ def main() -> None:
         "policy": chart_policy(po),
         "package": chart_package(pk),
         "levers": chart_levers(el),
+        "retail_volume": chart_retail_volume(rt, kp["Ganz Zürich"]),
+        "retail_hubs": chart_retail_hubs(rt),
     }
     write_numbers({"kpis": kp, "elasticities": el, "switches": sw, "policy": po, "package": pk, "shippers": sh,
                    "volume": vol, "districts": districts, "findings": found,
-                   "dh": {k: v.name for k, v in dhs.items()}})
+                   "dh": {k: v.name for k, v in dhs.items()},
+                   "retail": {k: v for k, v in rt.items() if k not in ("points", "hub_points")}})
     write_page(images, kp)
     print("ok:", ", ".join(images.values()))
 

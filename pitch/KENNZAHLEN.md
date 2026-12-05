@@ -106,3 +106,22 @@
 | 10 | 23 | 17.0 | 188.85 | 67.38 | 121.47 |
 | 11 | 58 | 41.4 | 163.92 | 74.46 | 89.46 |
 | 12 | 13 | 10.2 | 200.11 | 111.08 | 89.03 |
+
+## Grossverteiler (ganz Zürich)
+
+| Kennzahl | Wert |
+|---|---:|
+| Filialen | 243 |
+| EUP/Liefertag | 2'797 |
+| Strasse CHF/EUP | 47.95 |
+| CST-Kette ohne Hauptlauf CHF/EUP | 25.57 |
+| X max CHF/EUP | 22.37 |
+| Budget Hauptlauf CHF/Liefertag | 62'575 |
+| CO₂e Strasse kg/Tag | 25'969 |
+| CO₂e CST letzte Meile kg/Tag | 12 |
+
+| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | X max CHF/EUP |
+|---|---|---:|---:|
+| unbegrenzt | Kreis 4 – Lagerstrasse / Gleisfeld | 25.57 | 22.37 |
+| 6'000 m² | Kreis 3 – Binz + Zürich-West – Hardturm | 27.22 | 20.72 |
+| 4'000 m² | Kreis 4 – Lagerstrasse / Gleisfeld + Kreis 5 – Hardbrücke / Pfingstweid + Kreis 3 – Binz + Zürich-West – Hardturm | 28.38 | 19.57 |

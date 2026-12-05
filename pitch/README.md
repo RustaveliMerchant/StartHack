@@ -12,7 +12,7 @@ python -m pitch.build_pitch        # erzeugt img/*.png, kennzahlen.json, KENNZAH
 - **[KENNZAHLEN.md](KENNZAHLEN.md):** alle Werte als Tabellen.
 - **[analysis.py](analysis.py):** welche Szenarien gerechnet werden.
 
-Grundlage ist Prototyp v1.5.1 mit Startwerten: Härkingen → Distributionshub (DH) → letzte Meile, Vollkosten. Die Zahlen unten sind auf ganze Franken gerundet. Ändert sich das Modell, das Skript neu laufen lassen; die Zahlen in diesem Text dann mit KENNZAHLEN.md abgleichen.
+Grundlage ist Prototyp v1.6.0 mit Startwerten: Härkingen → Distributionshub (DH) → letzte Meile, Vollkosten. Die Zahlen unten sind auf ganze Franken gerundet. Ändert sich das Modell, das Skript neu laufen lassen; die Zahlen in diesem Text dann mit KENNZAHLEN.md abgleichen.
 
 ---
 
@@ -222,11 +222,32 @@ Kurz: **Maximiert werden müssen die Fahrzeit, die der LKW einspart, und die Exk
 4. **Mobility Pricing und eine LSVA nach km und Emission unterstützen** (Bund, Pilotversuche).
 5. **Bundesebene:** Nachtfahrverbot für Diesel-LKW nicht lockern, emissionsfreie Logistik nicht dem LKW gleichstellen.
 
-## 9. Grenzen der Aussagen
+## 9. Neue Kundengruppe: Grossverteiler
+
+![Grossverteiler Volumen](img/12_grossverteiler_volumen.png)
+![Grossverteiler Hubs](img/13_grossverteiler_hubs.png)
+
+Die Kleinkunden in ganz Zürich bringen rund 350 EUP pro Tag; das Funicular kann deutlich mehr. Die nächste Kundengruppe sind die **243 Filialen der Grossverteiler** in den 12 Kreisen (Coop, Migros, Denner, Aldi, Lidl, Spar, avec, Manor, Globus; OpenStreetMap). Code: `cst/retail.py`, Tab «🏬 Grossverteiler», Details: docs/v1.6-grossverteiler.md.
+
+| | Kleinkunden (ganz Zürich) | Grossverteiler |
+|---|---:|---:|
+| Paletten pro Liefertag | 348 | **2'797** (× 8) |
+| Strasse (LKW direkt) | 165 CHF/EUP | 48 CHF/EUP |
+| CST-Kette ohne Hauptlauf | 55 CHF/EUP | 26 CHF/EUP |
+| **X max** | **110 CHF/EUP** | **22 CHF/EUP** |
+| Budget Hauptlauf pro Liefertag | ~38'000 CHF | **~63'000 CHF** |
+
+- **Bedarf top-down:** 448'664 Einwohner × 1.1 (Pendler, Touristen) × 2.0 kg/Tag × 85 % Marktanteil ÷ 350 kg/EUP × 7/6 Liefertage. Verteilt nach Ladenformat; ein Supermarkt erhält ~17 EUP/Tag.
+- **Wenig Marge, viel Menge.** Volle Ladungen sind per LKW schon effizient, deshalb nur ~22 CHF/EUP Spielraum. Durch die Menge ist das Budget für den Hauptlauf trotzdem grösser als bei den Kleinkunden.
+- **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, X max 20.7), max. 4'000 m² → 4 Hubs (X max 19.6).
+- **Pitch-Satz:** «Mit den Grossverteilern füllen wir das Funicular: achtmal mehr Paletten und das grösste Budget für den Hauptlauf, auch wenn die Marge pro Palette klein ist.»
+
+## 10. Grenzen der Aussagen
 
 - **Schwelleneffekte:** Zeitfenster, Stau und Stoppzeit verändern die Zahl nötiger Fahrzeuge in Sprüngen. Die grossen Werte (+60 bis +126) sind als Grössenordnung zu lesen.
 - **Ein DH für ganz Zürich** braucht 63 Fahrzeuge an einem Standort. Real sind wohl mehrere DH nötig; das senkt die Kosten der letzten Meile, erhöht aber die Fixkosten.
 - **Bündelung:** Ob die Grosshändler auf der Strasse kooperieren würden, ist offen. Das Modell zeigt beide Fälle.
 - **Zahlungsbereitschaft und Zusatzerträge** beruhen auf Annahmen zu Mengen und Akzeptanz (Evidenzstufe «Annahme»).
+- **Grossverteiler:** Volumen top-down geschätzt, Formatgewichte und Fixkosten je Hub sind Annahmen. Die Grossverteiler fahren heute oft 40-t-Sattelzüge; mit der 18-t-Baseline ist X max eher zu hoch.
 - **Nur Betriebs-CO₂ im Stadtverkehr**, ohne Hauptlauf und ohne Bau.
 - **CST-Daten** gelten nur für den Hack und sind nicht Teil dieses Ordners. Das Skript liest sie zur Laufzeit.
