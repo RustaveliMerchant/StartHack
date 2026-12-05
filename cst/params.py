@@ -19,6 +19,16 @@ from typing import Any
 
 from .cst_data import CSTData
 
+KH_READY_H = 2.5
+MIN_DH_HANDLING_STEPS = 2
+
+
+def container_unload_components(cst: CSTData) -> tuple[float, float]:
+    """Assumed labour and equipment CHF per full container, from workbook midpoints."""
+    labour = sum(cst.handling_cost_items["personnel"][:2]) / 2
+    equipment = sum(cst.handling_cost_items["equipment"][:2]) / 2
+    return labour * cst.container_eup, equipment * cst.container_eup
+
 
 @dataclass
 class Param:
@@ -114,9 +124,13 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "%", 0, 100, 5, "Annahme", "Händler wollen die Ware vor Ladenöffnung."),
         Param("morning_share_restaurants", "Restaurants mit Morgenfenster (sonst Tagfenster)",
               "Zeitfenster", 70, "%", 0, 100, 5, "Annahme", "Anlieferung vor der Mittags-Mise-en-place."),
-        Param("ops_start", "Start der Hub-Touren (frühestens)", "Zeitfenster", 5.0,
+        Param("kh_ready_h", "Ware bereit am Konsolidierungshub", "Zeitfenster", KH_READY_H,
+              "Uhr", 0.0, 8.0, 0.25, "Annahme",
+              "Gemeinsamer Startpunkt beider Ketten für den Liefertag. Konservative Annahme 02:30: "
+              "Mit 2 h Bündelung und 30 min Beladen fährt der LKW genau um 05:00 bei Ende des Nachtfahrverbots ab."),
+        Param("ops_start", "Frühester Ladebeginn am Distributionshub", "Zeitfenster", 5.0,
               "Uhr", 3.0, 7.0, 0.25, "Annahme",
-              "Fahrzeuge ≤ 3,5 t dürfen nachts fahren; Lärmschutz im Quartier: nicht vor 05:00."),
+              "Start des Frühfensters im Quartier und frühester Beginn der Fahrzeugbeladung am Hub."),
         Param("early_end", "Frühfenster endet", "Zeitfenster", 7.0, "Uhr", 6.0, 8.0, 0.25, "Annahme",
               "Früh-Fenster: [Tourstart, early_end]."),
         Param("morning_end", "Morgenfenster endet", "Zeitfenster", 10.0, "Uhr", 8.5, 12.0, 0.25,
@@ -147,7 +161,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "×", 1.0, 2.5, 0.05, "Annahme",
               "Vollkosten: Stau wirkt als zusätzliche Fahrzeit (Std. × Satz), nicht als %-Zuschlag."),
         Param("road_dep_wait", "Wartezeit bis Abfahrt (Ladungsbündelung)", "Strasse (direkter LKW)", 2.0,
-              "h", 0.0, 8.0, 0.25, "Annahme", "LKW fährt erst bei voller Ladung/fixer Abfahrt; Funicular sofort."),
+              "h", 0.0, 8.0, 0.25, "Annahme", "Zeit ab Bereitstellung am KH bis zum Ladebeginn der Strassenkette."),
         Param("load_time_road", "Beladen LKW am Konsolidierungshub", "Strasse (direkter LKW)", 0.5,
               "h/Tour", 0.0, 1.5, 0.05, "Annahme",
               "Fahrzeugzeit beim Beladen (Swiss Post Cargo: 5 min pro 1'000 kg)."),
@@ -171,18 +185,24 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("handling_level", "Umschlag-Vollkosten: Position in der CST-Spanne", "Distributionshub & Umschlag",
               50, "%", 0, 100, 5, "CST-Spanne",
               f"0 % = Untergrenze, 100 % = Obergrenze (exkl. Gebäude/Miete: {hl_low:.2f}–{hl_high:.2f} CHF/EUP)."),
-        Param("handling_steps", "Zusätzliche Umschläge am Distributionshub", "Distributionshub & Umschlag", 2,
-              "Schritte", 1, 4, 1, "Regel",
-              "Regel 5: Entladen CST-Behälter (1) + Bereitstellen/Laden letzte Meile (2)."),
+        Param("cst_unload_per_container", "Entladen eines CST-Behälters", "Distributionshub & Umschlag",
+              round(sum(container_unload_components(cst)), 2), "CHF/Behälter", 0.05, 20.0, 0.05, "Annahme",
+              "Blatt 4 B28: eigener Satz. Standard aus den Mittelpunkten für Personal und Geräte "
+              "pro EUP, umgerechnet auf einen vollen CST-Behälter."),
+        Param("handling_steps", "Umschläge am Distributionshub", "Distributionshub & Umschlag",
+              MIN_DH_HANDLING_STEPS, "Schritte", MIN_DH_HANDLING_STEPS, 4, 1, "Regel",
+              "Pflicht: CST-Behälter entladen und Ware bereitstellen/letzte Meile beladen. "
+              "Weitere Umschläge nutzen den Palettensatz."),
         Param("count_ch_loading", "Beladen CST-Behälter am Konsolidierungshub als Zusatz-Umschlag zählen",
               "Distributionshub & Umschlag", False, kind="toggle", source="Annahme",
-              note="Standard: hebt sich mit dem LKW-Beladen auf (Mentorenfrage)."),
+              note="Optionaler Palettensatz am KH. Der Ladeschritt zählt immer zur Durchlaufzeit."),
         Param("chilled_handling", "Aufschlag gekühlter Umschlag", "Distributionshub & Umschlag", 20, "%",
               0, 60, 5, "Annahme", "Referenz: Kühlfahrzeuge +20 % (Citytrans, Datenpaket Blatt 1)."),
-        Param("unload_min", "Umladezeit pro Umschlag", "Distributionshub & Umschlag", 1.0, "min/EUP",
-              0.5, 6.0, 0.25, "Team", "Team-Annahme 1 min/Umschlag; Swiss Post: 5 min pro 1'000 kg."),
-        Param("dwell_h", "Ø Pufferzeit im Hub bis Tourstart", "Distributionshub & Umschlag", 0.5, "h",
-              0.0, 4.0, 0.25, "Annahme", "Kommissionierung/Bereitstellung."),
+        Param("unload_min", "Umschlagzeit je Palette und Schritt", "Distributionshub & Umschlag", 1.0, "min/EUP",
+              0.5, 6.0, 0.25, "Team", "Modellzeit je Palette: CST-Behälter am KH beladen sowie "
+              "am DH entladen und bereitstellen."),
+        Param("dwell_h", "Ø Pufferzeit im Hub vor Beladung", "Distributionshub & Umschlag", 0.5, "h",
+              0.0, 4.0, 0.25, "Annahme", "Puffer nach Umschlag und Bereitstellung am Distributionshub."),
         Param("m2_per_eup", "Flächenbedarf pro Palette Tagesdurchsatz", "Distributionshub & Umschlag", 2.0,
               "m²", 0.5, 6.0, 0.25, "Annahme", "Bereitstellfläche inkl. Verkehrsfläche (Blatt 3: eigene Annahme)."),
         Param("fleet_m2", "Fläche pro Fahrzeug (Abstellen/Laden)", "Distributionshub & Umschlag", 30, "m²",

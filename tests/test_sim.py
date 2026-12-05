@@ -18,7 +18,7 @@ def standard_day():
         source_file="synthetic-test",
         vehicles={"van_diesel": van, "van_electric": van, "truck18_diesel": truck, "truck18_electric": truck},
         rent={"inner_city": (100, 150), "city_edge": (80, 110), "cold": (170, 170)},
-        handling_cost_items={"personnel": (2, 4, "synthetic-test")},
+        handling_cost_items={"personnel": (2, 4, "synthetic-test"), "equipment": (1, 2, "synthetic-test")},
         cycle_time_s=35, container_eup=1.2, rc_per_container=3,
         capacity_per_dir_h=100, speed_m_s=12, wage_year=72_000, paid_hours_year=1_800,
     )
@@ -72,9 +72,10 @@ def test_standard_day_is_fast_and_repeatable(standard_day):
 
 
 @pytest.mark.parametrize(("start_h", "minutes", "hits"), [
-    (2.0, 360, True),    # starts with the 02:00-05:00 intake window
+    (2.0, 360, True),    # still active at the first possible Funicular arrival
+    (2.0, 30, False),   # ends before freight can leave the consolidation hub
     (4.5, 60, True),     # inside the intake window
-    (0.0, 60, False),    # ends before intake starts at ops_start - sim_intake_min
+    (0.0, 60, False),   # ends before the first possible Funicular arrival
     (10.0, 240, False),  # midday, after the whole day's volume was delivered by ops_start
 ])
 def test_outage_outside_intake_is_flagged_and_has_no_effect(standard_day, start_h, minutes, hits):

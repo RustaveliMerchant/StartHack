@@ -75,13 +75,14 @@ def render_sim_tab(p: dict, cst: CSTData, result: ScenarioResult) -> None:
 
     day = simulate_day(p | settings, cst, result)
     m = day.metrics
+    excluded_eup = sum(block.eup for block in result.hub.blocks if not block.feasible)
+    if excluded_eup:
+        st.warning(f"{excluded_eup:.2f} EUP entfallen im Tagesplan auf analytisch nicht lieferfähige Tourblöcke.")
     if scenario == "funicular_outage" and not day.outage_delays_intake:
         st.info(
-            "Das gewählte Ausfallfenster trifft keinen geplanten Behälterzulauf. Die Simulation liefert "
-            "das ganze Tagesvolumen im Anlieferfenster vor dem geplanten Tourbeginn (`ops_start`) per "
-            "Funicular an. Ein Ausfall vor oder nach diesem Zulauf verschiebt deshalb keine Ankunft, "
-            "und das Ergebnis entspricht dem Normalbetrieb. Für eine Wirkung muss der Ausfall in das "
-            "Anlieferfenster fallen."
+            "Das gewählte Ausfallfenster trifft keinen geplanten Behälterzulauf. "
+            "Die Anlieferung beginnt frühestens mit der ersten Funicular-Ankunft aus dem Kostenmodell. "
+            "Das Ergebnis entspricht dem Normalbetrieb."
         )
     punctuality = "—" if m.on_time_share is None else f"{m.on_time_share:.1%}"
     staff = "—"
@@ -97,7 +98,7 @@ def render_sim_tab(p: dict, cst: CSTData, result: ScenarioResult) -> None:
              help="Kleinste geplante Besetzung im gewählten Szenario, inklusive allfälliger Ausfälle.")
     st.plotly_chart(_timeline(day.samples), width="stretch")
 
-    mean_util = {key: mean(getattr(s, key) for s in day.samples[:-1])
+    mean_util = {key: mean(getattr(s, key) for s in day.samples[:-1] or day.samples)
                  for key in ("staff_util", "dock_util", "fleet_util")}
     rows = [
         ("Tagesnachfrage", f"{m.demand_eup:.2f} EUP"),

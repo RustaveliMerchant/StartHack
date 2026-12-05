@@ -147,8 +147,10 @@ def _build_plan(p: dict, cst: CSTData, result: ScenarioResult) -> _Plan:
         fleet.append(block.vehicles)
 
     tours.sort(key=lambda t: (t.planned, t.window_end))
-    intake_end = p["ops_start"] * 60
-    intake_start = max(0.0, intake_end - p["sim_intake_min"])
+    planned_intake_end = p["ops_start"] * 60
+    first_arrival = result.hub.extra.get("t_funicular_arr", 0.0) * 60
+    intake_start = min(DAY_MIN, max(0.0, first_arrival, planned_intake_end - p["sim_intake_min"]))
+    intake_end = max(intake_start, planned_intake_end)
     n_loads = sum(len(t.loads) for t in tours)
     spacing = (intake_end - intake_start) / max(1, n_loads)
     outage_start = p["sim_outage_start_h"] * 60
