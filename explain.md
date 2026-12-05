@@ -74,7 +74,7 @@ flowchart TD
 |---|---|
 | `cst/cst_data.py` | Liest das CST-Datenpaket (Excel) zur Laufzeit in `CSTData`. Im Code steht keine CST-Zahl. |
 | `cst/params.py` | Register aller Variablen (`Param`): Standardwert, Bereich, Einheit, Quelle, Begründung. Daraus baut die App die Regler. |
-| `cst/static_params.py` | Legt fest, welche Werte direkt aus dem Excel kommen und **fix** sind (23 Werte), mit Blatt und Zelle. |
+| `cst/static_params.py` | Legt fest, welche Werte direkt aus dem Excel kommen und **fix** sind (29 Werte), mit Blatt und Zelle. |
 | `cst/demand.py` | Erzeugt Kunden und Lieferungen aus OpenStreetMap plus den Nachfrage-Annahmen. |
 | `cst/model.py` | Das Kostenmodell: Touren (analytisch), Strasse, Hub-Kette, $X_{max}$, Sensitivität. |
 | `cst/location.py` | Bewertet 10 DH-Kandidaten und wählt den günstigsten im Ring um den KH. |
@@ -82,7 +82,8 @@ flowchart TD
 | `cst/drivers.py` | Fahrerbedarf mit Fahrtenlimit. |
 | `cst/baseline.py` | Ständig sichtbarer Vergleich Strasse vs. Hub-Kette (ohne/mit Hauptlauf-Preis). |
 | `cst/destinations.py` | Kunden auf der Karte auswählen und nur für diese die Route berechnen. |
-| `app.py` | Streamlit-Oberfläche: Regler, Banner, 7 Tabs. |
+| `cst/wtp.py`, `cst/wtp_ui.py` | Matrix der Zahlungsbereitschaft (Tab „💰 Zahlungsbereitschaft“), siehe [docs/v1.3-zahlungsbereitschaft.md](docs/v1.3-zahlungsbereitschaft.md). |
+| `app.py` | Streamlit-Oberfläche: Regler, Banner, 9 Tabs. |
 
 ### 2.3 Wirkungsketten: was passiert, wenn man etwas ändert
 
@@ -437,7 +438,7 @@ Lesart: Bis zu **CHF 86.94 pro Palette** darf der Funicular kosten, dann ist die
 
 ### 6.0 Sidebar: wenige Regler live, alles andere voreingestellt
 
-Die Sidebar zeigt nur die wichtigsten Annahmen, mit kurzen Namen in drei Abschnitten:
+Die Sidebar zeigt nur die wichtigsten Annahmen, mit kurzen Namen in vier Abschnitten:
 
 | Abschnitt | Regler | Variable | Wirkung |
 |---|---|---|---|
@@ -450,6 +451,8 @@ Die Sidebar zeigt nur die wichtigsten Annahmen, mit kurzen Namen in drei Abschni
 | | Umschlagzeit | `handling_min_per_eup` | Personalzeit pro Palette und Umschlag |
 | 🚇 Hub & Hauptlauf | Hub-Abstand zum KH | `ring_min`, `ring_max` | ein Bereichsregler für den Ring, in dem der Hub gewählt wird |
 | | Hauptlauf-Preis | `main_haul` | Preis des Funiculars für den Vergleichsbanner |
+| 💰 Zahlungsbereitschaft | A · / B · Zeitfenster-Aufpreis | `wtp_A_window_price`, `wtp_B_window_price` | angenommener Anteil der Preisreferenz für ein 2-Stunden-Fenster |
+| | A · / B · Zeitfenster-Akzeptanz | `wtp_A_window_acceptance`, `wtp_B_window_acceptance` | Anteil des Versandvolumens, für den der Versender den Aufpreis akzeptiert |
 
 **Alle anderen Annahmen** haben ihren Startwert in [`config/variables.json`](config/variables.json) (nach Gruppen geordnet, mit Konsolidierungs- und Distributionshub unter `auswahl`). Beim Start prüft die App jeden Wert gegen `cst/params.py` (Bereich, Optionen); unbekannte Schlüssel und CST-Datenwerte werden abgelehnt, denn die kommen aus dem Excel. Änderbar sind sie live über den unauffälligen Schalter **„⚙️ Alle Annahmen“** ganz unten in der Sidebar. Dort liegen auch Hub-Auswahl, die festen CST-Werte und **„↺ Alles auf Startwerte“**. Werte, die dort geändert wurden, bleiben erhalten, wenn man das Menü wieder schliesst. Der Schalter „Ganzes Modell nur mit dieser Auswahl rechnen“ ist in den Tab 📍 Destinationen gewandert.
 
