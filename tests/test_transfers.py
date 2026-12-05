@@ -99,7 +99,15 @@ def test_app_serves_most_transfers_with_standard_windows():
     assert not app.exception
     metric = next(metric for metric in app.metric if metric.label == "Transfers bedient")
     served, total = map(int, metric.value.split(" / "))
-    assert total == 24
+    # The transfer scenario samples the current delivery addresses. Shared addresses
+    # are eligible once, so a fixed count from the former demand model is stale.
+    from cst.demand import build_shipments
+    from cst.location import DH_CANDIDATES
+    from cst.params import build_params, defaults
+
+    p = defaults(build_params(load_cst_data())) | {"transfer_share": 26}
+    assert total == len(build_transfers(build_shipments(p), DH_CANDIDATES["k4_gueterbahnhof"], p))
+    assert total > 0
     assert served / total >= 0.8
     status_table = next(frame.value for frame in app.dataframe if "Distanzmatrix" in frame.value.columns)
     assert status_table.loc[status_table["Kette"] == "Hub", "Distanzmatrix"].str.contains("OSRM").any()

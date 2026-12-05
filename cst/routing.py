@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
+from .cooling import Cooling
 from .demand import Shipment, merge_by_customer
 from .geo import kreis4_area_km2
 from .model import Location, VehicleSpec, offhours_share, window_bounds
@@ -72,19 +73,21 @@ class RoutingResult:
                 if pickup in missing or delivery in missing}
 
 
-def split_stops(stops: list[Shipment], veh: VehicleSpec | tuple[VehicleSpec, ...]) -> list[Shipment]:
+def split_stops(stops: list[Shipment], veh: VehicleSpec | tuple[VehicleSpec, ...],
+                cooling: Cooling = Cooling()) -> list[Shipment]:
     """Split only loads that cannot fit any one available vehicle."""
     fleet = (veh,) if isinstance(veh, VehicleSpec) else veh
     out = []
     for stop in stops:
-        load_ratio = min(max(stop.eup / v.cap_eup, stop.kg / v.cap_kg) for v in fleet)
+        load_ratio = min(cooling.load_ratio(stop.eup, stop.kg, stop.chilled_eup, stop.chilled_kg,
+                                            v.cap_eup, v.cap_kg) for v in fleet)
         parts = max(1, math.ceil(load_ratio - 1e-9))
         if parts == 1:
             out.append(stop)
         else:
             out.extend(
-                Shipment(stop.customer, stop.name, stop.lat, stop.lon, stop.segment, stop.shipper,
-                         stop.eup / parts, stop.kg / parts, stop.window)
+                replace(stop, eup=stop.eup / parts, kg=stop.kg / parts,
+                        chilled_eup=stop.chilled_eup / parts, chilled_kg=stop.chilled_kg / parts)
                 for _ in range(parts)
             )
     return out
@@ -126,7 +129,7 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
                 veh: VehicleSpec | tuple[VehicleSpec, ...], p: dict,
                 *, depot_detour: float, depot_speed: float | None, earliest_dep: float, load_h: float,
                 time_limit_s: float = 8, max_tours: int | None = None,
-                transfers: tuple[Transfer, ...] = ()) -> RoutingResult:
+                transfers: tuple[Transfer, ...] = (), cooling: Cooling = Cooling()) -> RoutingResult:
     """Plan tours with hard service-start windows and type-specific times and costs.
 
     Each solver vehicle represents one possible tour. Cargo bikes and legs
@@ -137,7 +140,12 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         return res
 
     fleet = (veh,) if isinstance(veh, VehicleSpec) else veh
-    stops = split_stops(stops, fleet) if fleet else list(stops)
+    stops = cooling.prepare(stops)
+    stops = split_stops(stops, fleet, cooling) if fleet else list(stops)
+    chilled_only = [False] * len(fleet)
+    if cooling.mode == "separate":
+        chilled_only += [True] * len(fleet)
+        fleet = fleet + fleet
     n_deliveries = len(stops)
     depot_returns = []
     for transfer in transfers:
@@ -178,12 +186,30 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     eup_caps = [math.floor(v.cap_eup * EUP_SCALE + 1e-9) for v in fleet]
     kg_caps = [math.floor(v.cap_kg * KG_SCALE + 1e-9) for v in fleet]
 
+    temperature_loads = []
+    if cooling.mode in ("separate", "chamber"):
+        fractions = [cooling.fractions(cold) for cold in chilled_only]
+        for kind, idx, scale, unit in (("ColdEUP", 0, EUP_SCALE, "eup"),
+                                       ("DryEUP", 1, EUP_SCALE, "eup"),
+                                       ("ColdKG", 0, KG_SCALE, "kg"),
+                                       ("DryKG", 1, KG_SCALE, "kg")):
+            cold = [getattr(stop, f"chilled_{unit}") for stop in stops]
+            loads = cold if idx == 0 else [getattr(s, unit) - c for s, c in zip(stops, cold)]
+            amounts = [0] + [math.ceil(max(0, load) * scale - 1e-9) for load in loads]
+            capacities = [math.floor(getattr(v, f"cap_{unit}") * f[idx] * scale + 1e-9)
+                          for v, f in zip(fleet, fractions)]
+            temperature_loads.append((kind, amounts, capacities))
+
     # One tour per eligible load is enough even if no two stops can share a tour.
     order_nodes = [*range(1, n_deliveries + 1), *range(n_deliveries + 1, n + 1, 2)]
     slot_types = []
     for t, (eup_cap, kg_cap) in enumerate(zip(eup_caps, kg_caps)):
         if departures[t] <= DAY_SECONDS:
-            eligible = sum(eup_dem[node] <= eup_cap and kg_dem[node] <= kg_cap for node in order_nodes)
+            eligible = sum(
+                eup_dem[node] <= eup_cap and kg_dem[node] <= kg_cap
+                and all(load[node] <= caps[t] for _, load, caps in temperature_loads)
+                for node in order_nodes
+            )
             slots = eligible if max_tours is None else min(eligible, max_tours)
             slot_types.extend([t] * slots)
     if not slot_types:
@@ -235,7 +261,8 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     tdim = routing.GetDimensionOrDie("Time")
     for slot, t in enumerate(slot_types):
         routing.SetArcCostEvaluatorOfVehicle(cost_callbacks[t], slot)
-        routing.SetFixedCostOfVehicle(load_seconds * hourly_cost[t], slot)
+        tour_surcharge = round(cooling.tour_cost(chilled_only[t]) * 1_000_000)
+        routing.SetFixedCostOfVehicle(load_seconds * hourly_cost[t] + tour_surcharge, slot)
         tdim.SetSpanCostCoefficientForVehicle(hourly_cost[t], slot)
         start = tdim.CumulVar(routing.Start(slot))
         end = tdim.CumulVar(routing.End(slot))
@@ -249,9 +276,13 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     _add_load_dimension(routing, mgr, "KG", kg_dem, [kg_caps[t] for t in slot_types],
                         n_deliveries, bool(transfers))
 
+    for name, amounts, capacities in temperature_loads:
+        _add_load_dimension(routing, mgr, name, amounts, [capacities[t] for t in slot_types],
+                            n_deliveries, bool(transfers))
+
     # Dropping one stop costs more than any complete plan within the horizon.
     max_arc_cost = max(v.var for v in fleet) * float(km.max())
-    max_time_cost = 24 * max(v.fix for v in fleet)
+    max_time_cost = 24 * max(v.fix for v in fleet) + max(map(cooling.tour_cost, chilled_only))
     drop_penalty = math.ceil(n * (2 * max_arc_cost + max_time_cost) * 1_000_000) + 1
     dropoff_nodes = {delivery + 1 for _, delivery in res.transfer_stops.values()}
     windows = []
@@ -321,9 +352,12 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         local_km = sum(float(km[a, b]) for a, b in arcs if a not in depot_nodes and b not in depot_nodes)
         tour_km = float(km[0, seq[0] + 1] + km[seq[-1] + 1, 0]) + inner_km
         outbound = [stops[k] for k in seq if k < n_deliveries]
+        cooling_cost = cooling.tour_cost(chilled_only[t]) + sum(
+            cooling.packaging_cost(stops[k]) for k in seq if k + 1 not in dropoff_nodes
+        )
         res.routes.append(Route(
             seq, tour_km, hours, start_h, end_h, sum(s.eup for s in outbound),
-            sum(s.kg for s in outbound), tour_km * v.var + hours * hours_rate, v.key, arrivals,
+            sum(s.kg for s in outbound), tour_km * v.var + hours * hours_rate + cooling_cost, v.key, arrivals,
         ))
         served.update(seq)
         res.local_km += local_km

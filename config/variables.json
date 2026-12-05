@@ -6,6 +6,22 @@
     "main_haul": 0.0
   },
   "variablen": {
+    "Bündelung": {
+      "road_pooling": false,
+      "harmonized_share": 0,
+      "road_cooling_mode": "legacy",
+      "road_chamber_share": 40,
+      "road_chamber_cost": 15.0,
+      "road_chilled_tour_cost": 10.0,
+      "road_box_cost": 4.0,
+      "road_box_eup": 0.5,
+      "cst_cooling_mode": "legacy",
+      "cst_chamber_share": 40,
+      "cst_chamber_cost": 15.0,
+      "cst_chilled_tour_cost": 10.0,
+      "cst_box_cost": 4.0,
+      "cst_box_eup": 0.5
+    },
     "Kostenbasis": {
       "cost_basis": "full"
     },
