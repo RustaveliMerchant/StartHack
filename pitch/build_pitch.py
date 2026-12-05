@@ -192,8 +192,7 @@ def chart_districts(rows: list[dict], whole: dict) -> str:
     rows = sorted(rows, key=lambda r: -(r["x_max"] or 0))
     fig, ax = plt.subplots(figsize=(12, 5))
     xs = range(len(rows))
-    colors = [SCALE_COLORS["Kreis 4"] if r["district"] == 4 else "#94A3B8" for r in rows]
-    ax.bar(xs, [r["x_max"] or 0 for r in rows], color=colors, zorder=3)
+    ax.bar(xs, [r["x_max"] or 0 for r in rows], color="#94A3B8", zorder=3)
     for i, r in enumerate(rows):
         ax.text(i, (r["x_max"] or 0) + 2, chf(r["x_max"], 0), ha="center", fontsize=9, color=INK)
     ax.axhline(whole["x_max"], color=SCALE_COLORS["Ganz Zürich"], lw=2.2, ls="--")
@@ -201,9 +200,8 @@ def chart_districts(rows: list[dict], whole: dict) -> str:
             color=SCALE_COLORS["Ganz Zürich"], weight="bold")
     ax.set_xticks(list(xs), [f"Kreis {r['district']}" for r in rows], rotation=0, fontsize=9)
     ax.set_ylabel("Margin CHF/EUP")
-    ax.set_title("Jeder Kreis einzeln: wo CST den grössten Spielraum hat", loc="left")
     ax.grid(axis="x", visible=False)
-    subtitle(fig, "Pro Kreis eigener optimaler Distributionshub im Ring. Grau = übrige Kreise, blau = Kreis 4.")
+    subtitle(fig, "Pro Kreis eigener optimaler Distributionshub im Ring.")
     return save(fig, "06_kreise.png")
 
 
