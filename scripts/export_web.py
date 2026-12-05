@@ -50,18 +50,22 @@ def thin(line, step=4):
     return [[round(a, 5), round(b, 5)] for a, b in pts]
 
 
-def tours(s, p, r, time_limit_s: float = 8.0, cst_step: int = 3):
+SOLUTION_LIMIT = 200  # fixed number of OR-Tools solutions: the same input always gives the same tours
+
+
+def tours(s, p, r, cst_step: int = 3):
     """Optimised tours (OR-Tools VRPTW, OSRM roads) for both chains: stop order, times, km, road geometry."""
     hub_groups = shipment_groups(r.ships, bundled=p["bundling"])
     road_groups = shipment_groups(r.ships, bundled=False)
-    budget = time_limit_s / (len(hub_groups) + len(road_groups))
+    budget = 300.0  # safety net only; SOLUTION_LIMIT ends the search
     hub_res = solve_hub_routes(p, r.dh, hub_groups, (vehicle_spec(p["lm_vehicle"], p),), budget,
-                               earliest_load_h=r.hub.extra["earliest_load_h"], transfers=r.transfers)
+                               earliest_load_h=r.hub.extra["earliest_load_h"], transfers=r.transfers,
+                               solution_limit=SOLUTION_LIMIT)
     rp = road_view(p)
     road_res = {label: solve_vrptw((s.ch.lat, s.ch.lon), stops, (vehicle_spec(p["road_vehicle"], rp),), rp,
                                    depot_detour=p["road_detour"], depot_speed=p["v_motorway"] / p["congestion_factor"],
                                    earliest_dep=r.road.extra["earliest_load_h"], load_h=p["load_time_road"],
-                                   time_limit_s=budget)
+                                   time_limit_s=budget, solution_limit=SOLUTION_LIMIT)
                 for label, stops in road_groups.items()}
     net = road_network()
     out = []
@@ -121,7 +125,7 @@ def scope(s, districts):
         "start_time": [{"t": fmt_h(row["t"]), "x_max": r2(row["x_max"])} for row in start_curve(s, p, dh)],
         "depots": {"cst": {"name": dh.name, "lat": dh.lat, "lon": dh.lon},
                    "road": {"name": s.ch.name, "lat": s.ch.lat, "lon": s.ch.lon}},
-        "tours": tours(s, p, r, *((60.0, 10) if len(districts) > 1 else (8.0, 3))),
+        "tours": tours(s, p, r, cst_step=10 if len(districts) > 1 else 3),
     }
     return out
 

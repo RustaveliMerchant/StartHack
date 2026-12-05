@@ -42,7 +42,7 @@ def _rings(district: int) -> list:
 
 
 def _map(plan, demand) -> folium.Map:
-    m = folium.Map(location=[47.38, 8.53], zoom_start=12, tiles="CartoDB positron")
+    m = folium.Map(location=[47.38, 8.53], zoom_start=12, tiles="OpenStreetMap")
     for d in ZURICH_DISTRICTS:
         for ring in _rings(d):
             folium.Polygon(ring, color="#777", weight=1, fill=False, tooltip=f"Kreis {d}").add_to(m)

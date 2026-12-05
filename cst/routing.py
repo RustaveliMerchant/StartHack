@@ -129,7 +129,8 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
                 veh: VehicleSpec | tuple[VehicleSpec, ...], p: dict,
                 *, depot_detour: float, depot_speed: float | None, earliest_dep: float, load_h: float,
                 time_limit_s: float = 8, max_tours: int | None = None,
-                transfers: tuple[Transfer, ...] = (), cooling: Cooling = Cooling()) -> RoutingResult:
+                transfers: tuple[Transfer, ...] = (), cooling: Cooling = Cooling(),
+                solution_limit: int | None = None) -> RoutingResult:
     """Plan tours with hard service-start windows and type-specific times and costs.
 
     Each solver vehicle represents one possible tour. Cargo bikes and legs
@@ -325,6 +326,8 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PARALLEL_CHEAPEST_INSERTION
     params.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
     params.time_limit.FromMilliseconds(max(1, round(time_limit_s * 1000)))
+    if solution_limit:  # reproducible: stop after a fixed number of solutions (time limit only as a safety net)
+        params.solution_limit = solution_limit
     solution = routing.SolveWithParameters(params)
     res.solver_status = _solver_status(routing.status())
     if solution is None:
@@ -385,6 +388,7 @@ def solve_hub_routes(p: dict, dh: Location, groups: dict[str, list[Shipment]],
                      fleet: tuple[VehicleSpec, ...], time_limit_s: float, *,
                      earliest_load_h: float | None = None, solve=solve_vrptw,
                      transfers: list[Transfer] | tuple[Transfer, ...] = (),
+                     solution_limit: int | None = None,
                      ) -> dict[str, RoutingResult]:
     if earliest_load_h is None:
         earliest_load_h = p["ops_start"]
@@ -392,6 +396,8 @@ def solve_hub_routes(p: dict, dh: Location, groups: dict[str, list[Shipment]],
     for label, stops in groups.items():
         orders = tuple(t for t in transfers if p["bundling"] or t.pickup.shipper == label)
         kwargs = {"transfers": orders} if orders else {}
+        if solution_limit:
+            kwargs["solution_limit"] = solution_limit
         results[label] = solve((dh.lat, dh.lon), stops, fleet, p, depot_detour=p["city_detour"], depot_speed=None,
                                earliest_dep=earliest_load_h, load_h=p["load_time_lm"], time_limit_s=time_limit_s,
                                **kwargs)
