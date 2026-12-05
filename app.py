@@ -16,6 +16,7 @@ from streamlit_folium import st_folium
 
 from cst import __version__
 from cst.baseline import compare, render_comparison_banner
+from cst.bundling_ui import render_bundling_section
 from cst.controls import (MAIN_HAUL, MAIN_HAUL_RANGE, QUICK_PARAM_KEYS, QUICK_SECTIONS, RING, VARIABLES_FILE,
                           apply_variables, load_variables)
 from cst.cst_data import CSTDataMissing, load_cst_data
@@ -182,7 +183,7 @@ def param_widget(prm, label: str, help_txt: str, fmt: str | None = None):
 st.sidebar.title("🚚 CST Letzte Meile")
 st.sidebar.caption(f"v{__version__} · Zürich · Läden + Restaurants")
 
-p: dict = dict(STATIC_VALUES)
+p: dict = {key: prm.default for key, prm in ADJUSTABLE.items()} | STATIC_VALUES
 scope = st.sidebar.radio("Liefergebiet", ["Kreise auswählen", "Ganz Zürich"], key="delivery_scope")
 if scope == "Ganz Zürich":
     districts = ZURICH_DISTRICTS
@@ -720,31 +721,7 @@ with tabs[3]:
         st.plotly_chart(hm, width="stretch")
         if any(v is None for row in grid for v in row):
             st.caption("Graue Felder sind nicht lieferfähig.")
-    st.subheader("Bündelungseffekt")
-    rows = []
-    for ov in (0, 30, 60, 100):
-        for bund in (False, True):
-            q = dict(p, overlap=ov, bundling=bund)
-            rr = evaluate(q, CST, ch, dh)
-            x_max = rr.x_max
-            rows.append({"Überlappung Versender": f"{ov}%", "Bündelung": "ja" if bund else "nein",
-                         "Hub-Kette CHF/EUP": round(rr.hub.per_eup, 2) if rr.hub.feasible else None,
-                         "Strasse CHF/EUP": round(rr.road.per_eup, 2) if rr.road.feasible else None,
-                         "X max": round(x_max, 2) if x_max is not None else None,
-                         "Lieferstatus": "lieferfähig" if x_max is not None else NOT_DELIVERABLE,
-                         "Stopps Hub": rr.hub.extra["stops"],
-                         "Touren Hub": rr.hub.city_tours_day})
-    bdf = pd.DataFrame(rows)
-    fig = go.Figure()
-    for bund, col in (("nein", "#9dc3e6"), ("ja", "#1f4e79")):
-        d_ = bdf[bdf["Bündelung"] == bund]
-        fig.add_scatter(x=d_["Überlappung Versender"], y=d_["X max"], mode="lines+markers",
-                        name=f"Bündelung {bund}", line_color=col)
-    fig.update_layout(height=320, yaxis_title="X max [CHF/EUP]", xaxis_title="Anteil Restaurants mit beiden Versendern",
-                      margin=dict(t=10))
-    c1, c2 = st.columns([2, 3])
-    c1.plotly_chart(fig, width="stretch")
-    c2.dataframe(bdf, hide_index=True, width="stretch")
+    render_bundling_section(p, CST, ch, dh)
 
 # =========================================================================== TAB 5
 with tabs[4]:

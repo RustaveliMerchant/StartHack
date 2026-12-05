@@ -12,15 +12,15 @@ Selection is deterministic (stable hash of the OSM id), so raising a participati
 only *adds* customers and the jury sees stable, reproducible results.
 
 Shippers:
-    A = Lebensmittel-Grosshändler  → all grocers + the "overlap" share of restaurants
-    B = Gastro-Grosshändler        → all restaurants
+    A = Lebensmittel-Grosshändler  → grocery orders
+    B = Gastro-Grosshändler        → restaurant orders, optionally to shared addresses
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from .geo import ASSETS, DEFAULT_DISTRICTS, in_kreis4
@@ -52,10 +52,12 @@ class Shipment:
     lat: float
     lon: float
     segment: str
-    shipper: str       # A | B
+    shipper: str
     eup: float
     kg: float
     window: str        # early | morning | day
+    chilled_eup: float = 0.0
+    chilled_kg: float = 0.0
 
 
 def _u(key: str, salt: str) -> float:
@@ -126,36 +128,55 @@ def customer_window(poi: POI, p: dict) -> str:
 
 
 def build_shipments(p: dict) -> list[Shipment]:
-    ships: list[Shipment] = []
+    cohorts: dict[str, list[Shipment]] = {"A": [], "B": []}
     for poi in select_customers(p):
-        w = customer_window(poi, p)
-        if poi.segment == "grocer":
-            e = p["eup_grocer"]
-            ships.append(Shipment(poi.osm_id, poi.name, poi.lat, poi.lon, "grocer", "A",
-                                  e, e * p["kg_per_eup_grocer"], w))
-        else:
-            e = p["eup_restaurant"]
-            kg = p["kg_per_eup_restaurant"]
-            if _u(poi.osm_id, "overlap") < p["overlap"] / 100.0:
-                # half of the volume (fresh produce) comes from the grocery wholesaler
-                ships.append(Shipment(poi.osm_id, poi.name, poi.lat, poi.lon, "restaurant", "A",
-                                      e / 2, e / 2 * kg, w))
-                ships.append(Shipment(poi.osm_id, poi.name, poi.lat, poi.lon, "restaurant", "B",
-                                      e / 2, e / 2 * kg, w))
-            else:
-                ships.append(Shipment(poi.osm_id, poi.name, poi.lat, poi.lon, "restaurant", "B",
-                                      e, e * kg, w))
-    return ships
+        grocer = poi.segment == "grocer"
+        shipper = "A" if grocer else "B"
+        suffix = "grocer" if grocer else "restaurant"
+        eup = p[f"eup_{suffix}"]
+        cohorts[shipper].append(Shipment(
+            poi.osm_id, poi.name, poi.lat, poi.lon, poi.segment, shipper,
+            eup, eup * p[f"kg_per_eup_{suffix}"], customer_window(poi, p),
+        ))
+
+    # Pair whole orders one-to-one. The smaller cohort limits the number of shared
+    # addresses. Prefer nearby addresses and matching windows, without moving a window.
+    a, b = cohorts["A"], cohorts["B"]
+    available = a.copy()
+    count = round(min(len(a), len(b)) * p.get("overlap", 0) / 100)
+    ranked = sorted(range(len(b)), key=lambda i: _u(b[i].customer, "shared-address"))
+    for i in ranked[:count]:
+        order = b[i]
+        address = min(available, key=lambda stop: (
+            stop.window != order.window,
+            (stop.lat - order.lat) ** 2 + (stop.lon - order.lon) ** 2,
+        ))
+        available.remove(address)
+        b[i] = replace(order, customer=address.customer, name=address.name,
+                       lat=address.lat, lon=address.lon)
+    return a + b
+
+
+def harmonize_windows(ships: list[Shipment], share: float) -> list[Shipment]:
+    """Accepting addresses move all their orders into the morning window."""
+    addresses = sorted({s.customer for s in ships}, key=lambda key: _u(key, "harmonize"))
+    accepting = set(addresses[:round(len(addresses) * share / 100)])
+    return [replace(s, window="morning") if s.customer in accepting else s for s in ships]
 
 
 def merge_by_customer(ships: list[Shipment]) -> list[Shipment]:
-    """Bundling: one stop per customer address, shippers combined."""
-    by: dict[str, Shipment] = {}
+    """Combine orders at one address and within the same delivery window."""
+    by: dict[tuple[str, str], Shipment] = {}
     for s in ships:
-        if s.customer in by:
-            o = by[s.customer]
-            by[s.customer] = Shipment(o.customer, o.name, o.lat, o.lon, o.segment, "A+B",
-                                      o.eup + s.eup, o.kg + s.kg, o.window)
+        key = s.customer, s.window
+        if key in by:
+            other = by[key]
+            by[key] = replace(
+                other, shipper=other.shipper if other.shipper == s.shipper else "gepoolt",
+                eup=other.eup + s.eup, kg=other.kg + s.kg,
+                chilled_eup=other.chilled_eup + s.chilled_eup,
+                chilled_kg=other.chilled_kg + s.chilled_kg,
+            )
         else:
-            by[s.customer] = s
+            by[key] = s
     return list(by.values())

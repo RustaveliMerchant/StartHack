@@ -38,10 +38,18 @@ SHARED_CHAIN, ROAD_CHAIN, CST_CHAIN = "gemeinsam", "strasse", "cst"
 CHAIN_LABELS = {SHARED_CHAIN: "Beide Ketten", ROAD_CHAIN: "Nur Strasse (heute)", CST_CHAIN: "Nur CST-Kette"}
 # Explicit lists, so the chain views work without building the registry.
 # tests/test_chains.py checks them against the sidebar groups.
+COOLING_SETTINGS = {
+    "chamber_share": (40, "%", 5, 95, 5, "Verstellbare Trennwand, fester Anteil je Szenario an Platz und Nutzlast."),
+    "chamber_cost": (15.0, "CHF/Tour", 0.0, 100.0, 1.0, "Pauschale für Trennwand, Kälteanlage und Betrieb."),
+    "chilled_tour_cost": (10.0, "CHF/Tour", 0.0, 100.0, 1.0, "Pauschale für Kühlbetrieb auf reinen Kühltouren."),
+    "box_cost": (4.0, "CHF/Einheit", 0.0, 50.0, 0.5, "Umlage für Behälter, Reinigung und Kühlmittel je Einsatz."),
+    "box_eup": (0.5, "EUP/Einheit", 0.1, 2.0, 0.1, "Ein Kühlrollcontainer fasst modellhaft eine halbe EUP."),
+}
 ROAD_KEYS = frozenset({
     "road_vehicle", "road_cap_eup", "road_cap_eup_van", "road_departure_h", "road_shared", "road_fill",
     "road_detour", "v_motorway", "congestion_factor", "road_dep_wait", "load_time_road",
     "road_v_city", "road_city_detour", "road_k_tsp", "road_stop_time_min",
+    "road_pooling", "road_cooling_mode", *(f"road_{key}" for key in COOLING_SETTINGS),
 })
 CST_KEYS = frozenset({
     # scenario, time and staff values of the CST design
@@ -56,6 +64,7 @@ CST_KEYS = frozenset({
     # last mile from the hub
     "lm_vehicle", "cap_eup_van", "cap_eup_truck18", "cap_eup_bike", "cap_kg_bike", "v_city", "v_bike",
     "city_detour", "stop_time_min", "load_time_lm", "k_tsp",
+    "cst_cooling_mode", *(f"cst_{key}" for key in COOLING_SETTINGS),
 })
 
 
@@ -203,10 +212,10 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "%", 0, 100, 5, "Annahme", "Anteil gekühlter Paletten (Lebensmittel + Gastro)."),
         Param("bundling", "Bündelung im Hub (beide Versender auf denselben Touren)",
               "Szenario & Nachfrage", True, kind="toggle", source="Team",
-              note="Aus: jeder Versender fährt auch ab Hub eigene Touren. Die Strasse fährt immer getrennt."),
-        Param("overlap", "Überlappung: Restaurants, die auch vom Lebensmittel-Grosshändler beziehen",
+              note="Aus: jeder Versender fährt auch ab Hub eigene Touren. Der Bündelungsvergleich kann auch die Strasse poolen."),
+        Param("overlap", "Überlappung: gemeinsame Lieferadressen",
               "Szenario & Nachfrage", 30, "%", 0, 100, 5, "Annahme",
-              "Diese Restaurants erhalten Ware von beiden Versendern (gleiche Adresse)."),
+              "Anteil möglicher Adresspaare zwischen A und B. Ganze Aufträge werden derselben Adresse zugeordnet."),
         Param("operating_days", "Betriebstage pro Jahr", "Szenario & Nachfrage", 260,
               "Tage", 200, 365, 5, "CST", "CST rechnet mit 260 Tagen (Fahrzeugkostenmodell)."),
 
@@ -400,7 +409,31 @@ def build_params(cst: CSTData) -> dict[str, Param]:
     P.extend(wtp_assumption_params())
     P.extend(_wtp_cst_params(cst))
     params = {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
-    return {k: replace(p, chain=chain_of(k)) for k, p in params.items()}
+    return {k: replace(p, chain=chain_of(k)) for k, p in params.items()} | bundling_params()
+
+
+def bundling_params() -> dict[str, Param]:
+    """Assumptions edited only inside the bundling comparison."""
+    group = "Bündelung"
+    params = [
+        Param("road_pooling", "Strasse ebenfalls gepoolt", group, False, kind="toggle",
+              note="Die Versender teilen auf der Strasse Fahrzeuge und Stopps im selben Fenster."),
+        Param("harmonized_share", "Anteil Empfänger, die ein gemeinsames Fenster akzeptieren",
+              group, 0, "%", 0, 100, 5, note="Zustimmende Adressen wechseln ins Morgenfenster."),
+    ]
+    labels = {"chamber_share": "Kühlkammeranteil", "chamber_cost": "Mehrkammerfahrzeug",
+              "chilled_tour_cost": "Reine Kühltour", "box_cost": "Isolierbox / Kühlrollcontainer",
+              "box_eup": "Fassungsvermögen je Behälter"}
+    modes = {"legacy": "Bisherige Kalkulation", "separate": "Getrennt",
+             "chamber": "Mehrkammerfahrzeug", "boxes": "Isolierboxen"}
+    for prefix in ("road", "cst"):
+        params.append(Param(f"{prefix}_cooling_mode", "Kühloption", group, "legacy",
+                            kind="select", options=modes,
+                            note="Fahrzeug- und Behälterkonzept für die Kühlware."))
+        for key, (value, unit, lo, hi, step, note) in COOLING_SETTINGS.items():
+            params.append(Param(f"{prefix}_{key}", labels[key], group, value,
+                                unit, lo, hi, step, note=note))
+    return {p.key: replace(p, chain=chain_of(p.key)) for p in params}
 
 
 def simulation_params() -> dict[str, Param]:
