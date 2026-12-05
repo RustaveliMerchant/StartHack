@@ -1,0 +1,1455 @@
+{
+ "kpis": {
+  "Kreis 4": {
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 2.881,
+   "customers": 78,
+   "eup_day": 52.8,
+   "road": 137.334,
+   "hub": 51.27,
+   "x_max": 86.064,
+   "road_day": 7251.232,
+   "hub_day": 2707.074,
+   "wtp": 6.087,
+   "extras": 3.876,
+   "x_total": 96.027,
+   "hub_tours": 21,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 38.57,
+   "road_km": 30.134,
+   "hub_co2": 0.164,
+   "road_co2": 1250.935,
+   "hub_lead": 5.535,
+   "road_lead": 5.701,
+   "hub_vehicles": 10,
+   "stops": 82,
+   "funicular_share": 0.001,
+   "road_items": {
+    "Fahrzeug: Fahrt & Stunden": 127.161,
+    "Treibstoffkorrektur Diesel": 10.173
+   },
+   "hub_items": {
+    "Letzte Meile: Fahrt & Stunden": 35.967,
+    "DH: CST-Behälter entladen": 2.754,
+    "DH: Kommissionieren und letzte Meile beladen": 5.697,
+    "Off-Hours-Zuschlag DH-Personal": 0.795,
+    "Hubfläche": 6.057
+   },
+   "x_per_year": 1181480.895
+  },
+  "Ganz Zürich": {
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 91.206,
+   "customers": 499,
+   "eup_day": 348.0,
+   "road": 165.012,
+   "hub": 55.422,
+   "x_max": 109.589,
+   "road_day": 57424.08,
+   "hub_day": 19286.94,
+   "wtp": 5.956,
+   "extras": 3.709,
+   "x_total": 119.254,
+   "hub_tours": 131,
+   "road_tours": 76,
+   "heavy_road_tours": 76,
+   "hub_km": 531.241,
+   "road_km": 424.51,
+   "hub_co2": 2.258,
+   "road_co2": 10328.32,
+   "hub_lead": 5.34,
+   "road_lead": 5.599,
+   "hub_vehicles": 63,
+   "stops": 519,
+   "funicular_share": 0.008,
+   "road_items": {
+    "Fahrzeug: Fahrt & Stunden": 152.789,
+    "Treibstoffkorrektur Diesel": 12.223
+   },
+   "hub_items": {
+    "Letzte Meile: Fahrt & Stunden": 40.204,
+    "DH: CST-Behälter entladen": 2.754,
+    "DH: Kommissionieren und letzte Meile beladen": 5.697,
+    "Off-Hours-Zuschlag DH-Personal": 0.908,
+    "Hubfläche": 5.859
+   },
+   "x_per_year": 9915656.44
+  }
+ },
+ "elasticities": {
+  "Kreis 4": [
+   {
+    "key": "eup_restaurant",
+    "label": "Paletten je Restaurant",
+    "low": 95.927,
+    "high": 79.139,
+    "base": 86.064
+   },
+   {
+    "key": "eup_grocer",
+    "label": "Paletten je Laden",
+    "low": 98.177,
+    "high": 76.579,
+    "base": 86.064
+   },
+   {
+    "key": "share_restaurants",
+    "label": "Teilnahme Restaurants",
+    "low": 88.912,
+    "high": 84.451,
+    "base": 86.064
+   },
+   {
+    "key": "share_grocers",
+    "label": "Teilnahme Läden",
+    "low": 80.637,
+    "high": 87.906,
+    "base": 86.064
+   },
+   {
+    "key": "overlap",
+    "label": "Doppelkunden (beide Grosshändler)",
+    "low": 85.838,
+    "high": 86.535,
+    "base": 86.064
+   },
+   {
+    "key": "road_fill",
+    "label": "Auslastung LKW (geteilte Anfahrt)",
+    "low": 89.871,
+    "high": 85.464,
+    "base": 86.064
+   },
+   {
+    "key": "v_motorway",
+    "label": "Tempo LKW Autobahn",
+    "low": 133.475,
+    "high": 67.837,
+    "base": 86.064
+   },
+   {
+    "key": "road_detour",
+    "label": "Umwegfaktor Strasse",
+    "low": 86.064,
+    "high": 86.064,
+    "base": 86.064
+   },
+   {
+    "key": "congestion_factor",
+    "label": "Stau Zufahrt",
+    "low": 86.064,
+    "high": 120.663,
+    "base": 86.064
+   },
+   {
+    "key": "road_stop_time_min",
+    "label": "Stoppzeit LKW",
+    "low": 66.565,
+    "high": 106.609,
+    "base": 86.064
+   },
+   {
+    "key": "stop_time_min",
+    "label": "Stoppzeit letzte Meile",
+    "low": 91.046,
+    "high": 81.912,
+    "base": 86.064
+   },
+   {
+    "key": "road_v_city",
+    "label": "Stadttempo LKW",
+    "low": 89.346,
+    "high": 83.969,
+    "base": 86.064
+   },
+   {
+    "key": "v_city",
+    "label": "Stadttempo letzte Meile",
+    "low": 85.067,
+    "high": 86.728,
+    "base": 86.064
+   },
+   {
+    "key": "cap_eup_van",
+    "label": "Kapazität E-Lieferwagen",
+    "low": 85.292,
+    "high": 86.776,
+    "base": 86.064
+   },
+   {
+    "key": "handling_level",
+    "label": "Umschlagkosten (Spanne)",
+    "low": 86.521,
+    "high": 85.606,
+    "base": 86.064
+   },
+   {
+    "key": "rent_level",
+    "label": "Hubmiete (Spanne)",
+    "low": 86.318,
+    "high": 85.739,
+    "base": 86.064
+   },
+   {
+    "key": "m2_per_eup",
+    "label": "Fläche je Palette",
+    "low": 86.379,
+    "high": 85.748,
+    "base": 86.064
+   },
+   {
+    "key": "wage_year",
+    "label": "Lohn Hubpersonal",
+    "low": 86.575,
+    "high": 85.552,
+    "base": 86.064
+   },
+   {
+    "key": "dwell_h",
+    "label": "Pufferzeit im Hub",
+    "low": 86.064,
+    "high": 86.064,
+    "base": 86.064
+   },
+   {
+    "key": "load_time_lm",
+    "label": "Beladen am Hub",
+    "low": 87.861,
+    "high": 84.266,
+    "base": 86.064
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "key": "eup_restaurant",
+    "label": "Paletten je Restaurant",
+    "low": 121.07,
+    "high": 100.259,
+    "base": 109.589
+   },
+   {
+    "key": "eup_grocer",
+    "label": "Paletten je Laden",
+    "low": 123.945,
+    "high": 96.884,
+    "base": 109.589
+   },
+   {
+    "key": "share_restaurants",
+    "label": "Teilnahme Restaurants",
+    "low": 112.966,
+    "high": 106.575,
+    "base": 109.589
+   },
+   {
+    "key": "share_grocers",
+    "label": "Teilnahme Läden",
+    "low": 108.234,
+    "high": 108.655,
+    "base": 109.589
+   },
+   {
+    "key": "overlap",
+    "label": "Doppelkunden (beide Grosshändler)",
+    "low": 109.376,
+    "high": 109.768,
+    "base": 109.589
+   },
+   {
+    "key": "road_fill",
+    "label": "Auslastung LKW (geteilte Anfahrt)",
+    "low": 110.664,
+    "high": 109.589,
+    "base": 109.589
+   },
+   {
+    "key": "v_motorway",
+    "label": "Tempo LKW Autobahn",
+    "low": 177.082,
+    "high": 85.741,
+    "base": 109.589
+   },
+   {
+    "key": "road_detour",
+    "label": "Umwegfaktor Strasse",
+    "low": 109.589,
+    "high": 109.589,
+    "base": 109.589
+   },
+   {
+    "key": "congestion_factor",
+    "label": "Stau Zufahrt",
+    "low": 109.589,
+    "high": 159.45,
+    "base": 109.589
+   },
+   {
+    "key": "road_stop_time_min",
+    "label": "Stoppzeit LKW",
+    "low": 86.679,
+    "high": 132.528,
+    "base": 109.589
+   },
+   {
+    "key": "stop_time_min",
+    "label": "Stoppzeit letzte Meile",
+    "low": 113.791,
+    "high": 105.7,
+    "base": 109.589
+   },
+   {
+    "key": "road_v_city",
+    "label": "Stadttempo LKW",
+    "low": 118.061,
+    "high": 103.967,
+    "base": 109.589
+   },
+   {
+    "key": "v_city",
+    "label": "Stadttempo letzte Meile",
+    "low": 107.516,
+    "high": 111.001,
+    "base": 109.589
+   },
+   {
+    "key": "cap_eup_van",
+    "label": "Kapazität E-Lieferwagen",
+    "low": 108.16,
+    "high": 109.907,
+    "base": 109.589
+   },
+   {
+    "key": "handling_level",
+    "label": "Umschlagkosten (Spanne)",
+    "low": 110.05,
+    "high": 109.129,
+    "base": 109.589
+   },
+   {
+    "key": "rent_level",
+    "label": "Hubmiete (Spanne)",
+    "low": 109.835,
+    "high": 109.275,
+    "base": 109.589
+   },
+   {
+    "key": "m2_per_eup",
+    "label": "Fläche je Palette",
+    "low": 109.905,
+    "high": 109.274,
+    "base": 109.589
+   },
+   {
+    "key": "wage_year",
+    "label": "Lohn Hubpersonal",
+    "low": 110.112,
+    "high": 109.067,
+    "base": 109.589
+   },
+   {
+    "key": "dwell_h",
+    "label": "Pufferzeit im Hub",
+    "low": 109.589,
+    "high": 109.589,
+    "base": 109.589
+   },
+   {
+    "key": "load_time_lm",
+    "label": "Beladen am Hub",
+    "low": 111.34,
+    "high": 107.883,
+    "base": 109.589
+   }
+  ]
+ },
+ "switches": {
+  "Kreis 4": [
+   {
+    "label": "Bündelung aus",
+    "x": 84.144,
+    "base": 86.064
+   },
+   {
+    "label": "Keine Doppelkunden (Überlappung 0 %)",
+    "x": 84.869,
+    "base": 86.064
+   },
+   {
+    "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+    "x": 104.29,
+    "base": 86.064
+   },
+   {
+    "label": "Marktpreise statt Vollkosten",
+    "x": 91.635,
+    "base": 86.064
+   },
+   {
+    "label": "E-LKW 18 t statt E-Lieferwagen",
+    "x": 82.128,
+    "base": 86.064
+   },
+   {
+    "label": "E-Cargo-Bike statt E-Lieferwagen",
+    "x": 71.459,
+    "base": 86.064
+   },
+   {
+    "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+    "x": 84.02,
+    "base": 86.064
+   },
+   {
+    "label": "3. Umschlag am Hub",
+    "x": 79.969,
+    "base": 86.064
+   },
+   {
+    "label": "Neubau statt Miete",
+    "x": 87.501,
+    "base": 86.064
+   },
+   {
+    "label": "Gesetzliche Pausen aus",
+    "x": 85.677,
+    "base": 86.064
+   },
+   {
+    "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+    "x": 78.917,
+    "base": 86.064
+   },
+   {
+    "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+    "x": 56.263,
+    "base": 86.064
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Bündelung aus",
+    "x": 105.359,
+    "base": 109.589
+   },
+   {
+    "label": "Keine Doppelkunden (Überlappung 0 %)",
+    "x": 107.888,
+    "base": 109.589
+   },
+   {
+    "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+    "x": 113.141,
+    "base": 109.589
+   },
+   {
+    "label": "Marktpreise statt Vollkosten",
+    "x": 116.831,
+    "base": 109.589
+   },
+   {
+    "label": "E-LKW 18 t statt E-Lieferwagen",
+    "x": 104.148,
+    "base": 109.589
+   },
+   {
+    "label": "E-Cargo-Bike statt E-Lieferwagen",
+    "x": 90.724,
+    "base": 109.589
+   },
+   {
+    "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+    "x": 107.289,
+    "base": 109.589
+   },
+   {
+    "label": "3. Umschlag am Hub",
+    "x": 103.438,
+    "base": 109.589
+   },
+   {
+    "label": "Neubau statt Miete",
+    "x": 110.98,
+    "base": 109.589
+   },
+   {
+    "label": "Gesetzliche Pausen aus",
+    "x": 109.246,
+    "base": 109.589
+   },
+   {
+    "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+    "x": 100.017,
+    "base": 109.589
+   },
+   {
+    "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+    "x": 58.172,
+    "base": 109.589
+   }
+  ]
+ },
+ "policy": {
+  "Kreis 4": [
+   {
+    "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+    "why": "Stadt verlangt Anlieferung vor dem Morgenverkehr",
+    "x": 176.456,
+    "base": 86.064,
+    "road": 229.874,
+    "hub": 53.418
+   },
+   {
+    "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+    "why": "Verkehrsberuhigte Quartiere, Begegnungszonen",
+    "x": 116.547,
+    "base": 86.064,
+    "road": 167.817,
+    "hub": 51.27
+   },
+   {
+    "label": "Mehr Stau auf der Zufahrt (+30 %)",
+    "why": "Kapazitätsabbau / Temporeduktion auf Hauptachsen",
+    "x": 149.027,
+    "base": 86.064,
+    "road": 200.297,
+    "hub": 51.27
+   },
+   {
+    "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+    "why": "Fahrleistungsabhängige Abgabe für schwere Diesel-LKW",
+    "x": 93.39,
+    "base": 86.064,
+    "road": 144.66,
+    "hub": 51.27
+   },
+   {
+    "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+    "why": "Stadt reserviert Ladezonen für emissionsfreie Fahrzeuge",
+    "x": 93.061,
+    "base": 86.064,
+    "road": 137.334,
+    "hub": 44.273
+   },
+   {
+    "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+    "why": "Abbau von Parkplätzen und Ladezonen für schwere Fahrzeuge",
+    "x": 116.036,
+    "base": 86.064,
+    "road": 167.306,
+    "hub": 51.27
+   },
+   {
+    "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+    "why": "Areal der Stadt oder der SBB, z. B. ehemaliger Güterbahnhof",
+    "x": 87.098,
+    "base": 86.064,
+    "road": 137.334,
+    "hub": 50.236
+   },
+   {
+    "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+    "why": "Nachtzustellung für emissionsfreie Fahrzeuge erlauben",
+    "x": 86.064,
+    "base": 86.064,
+    "road": 137.334,
+    "hub": 51.27
+   },
+   {
+    "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+    "why": "Lockerung für schwere LKW senkt den CST-Vorteil",
+    "x": 54.359,
+    "base": 86.064,
+    "road": 105.629,
+    "hub": 51.27
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+    "why": "Stadt verlangt Anlieferung vor dem Morgenverkehr",
+    "x": 235.1,
+    "base": 109.589,
+    "road": 294.005,
+    "hub": 58.905
+   },
+   {
+    "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+    "why": "Verkehrsberuhigte Quartiere, Begegnungszonen",
+    "x": 109.407,
+    "base": 109.589,
+    "road": 164.829,
+    "hub": 55.422
+   },
+   {
+    "label": "Mehr Stau auf der Zufahrt (+30 %)",
+    "why": "Kapazitätsabbau / Temporeduktion auf Hauptachsen",
+    "x": 198.972,
+    "base": 109.589,
+    "road": 254.394,
+    "hub": 55.422
+   },
+   {
+    "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+    "why": "Fahrleistungsabhängige Abgabe für schwere Diesel-LKW",
+    "x": 118.767,
+    "base": 109.589,
+    "road": 174.189,
+    "hub": 55.422
+   },
+   {
+    "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+    "why": "Stadt reserviert Ladezonen für emissionsfreie Fahrzeuge",
+    "x": 115.768,
+    "base": 109.589,
+    "road": 165.012,
+    "hub": 49.244
+   },
+   {
+    "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+    "why": "Abbau von Parkplätzen und Ladezonen für schwere Fahrzeuge",
+    "x": 143.884,
+    "base": 109.589,
+    "road": 199.306,
+    "hub": 55.422
+   },
+   {
+    "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+    "why": "Areal der Stadt oder der SBB, z. B. ehemaliger Güterbahnhof",
+    "x": 110.59,
+    "base": 109.589,
+    "road": 165.012,
+    "hub": 54.422
+   },
+   {
+    "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+    "why": "Nachtzustellung für emissionsfreie Fahrzeuge erlauben",
+    "x": 109.589,
+    "base": 109.589,
+    "road": 165.012,
+    "hub": 55.422
+   },
+   {
+    "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+    "why": "Lockerung für schwere LKW senkt den CST-Vorteil",
+    "x": 67.003,
+    "base": 109.589,
+    "road": 122.426,
+    "hub": 55.422
+   }
+  ]
+ },
+ "package": {
+  "Kreis 4": [
+   {
+    "label": "Heute (Startwerte)",
+    "x": 86.064
+   },
+   {
+    "label": "Ladezonen für E-Lieferwagen",
+    "x": 93.061
+   },
+   {
+    "label": "+ Mobility Pricing Diesel-LKW",
+    "x": 100.387
+   },
+   {
+    "label": "+ weniger Parkraum für LKW",
+    "x": 131.99
+   },
+   {
+    "label": "+ Lieferfenster bis 06:30",
+    "x": 249.783
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Heute (Startwerte)",
+    "x": 109.589
+   },
+   {
+    "label": "Ladezonen für E-Lieferwagen",
+    "x": 115.768
+   },
+   {
+    "label": "+ Mobility Pricing Diesel-LKW",
+    "x": 124.945
+   },
+   {
+    "label": "+ weniger Parkraum für LKW",
+    "x": 161.089
+   },
+   {
+    "label": "+ Lieferfenster bis 06:30",
+    "x": 324.033
+   }
+  ]
+ },
+ "shippers": {
+  "Kreis 4": [
+   {
+    "n": 1,
+    "eup_day": 52.8,
+    "x_separate": 78.917,
+    "x_pooled": 78.917,
+    "hub": 51.27,
+    "road_separate": 130.187,
+    "road_pooled": 130.187
+   },
+   {
+    "n": 2,
+    "eup_day": 105.6,
+    "x_separate": 93.061,
+    "x_pooled": 43.174,
+    "hub": 37.126,
+    "road_separate": 130.187,
+    "road_pooled": 80.3
+   },
+   {
+    "n": 3,
+    "eup_day": 158.4,
+    "x_separate": 97.501,
+    "x_pooled": 30.118,
+    "hub": 32.686,
+    "road_separate": 130.187,
+    "road_pooled": 62.804
+   },
+   {
+    "n": 4,
+    "eup_day": 211.2,
+    "x_separate": 99.854,
+    "x_pooled": 27.147,
+    "hub": 30.334,
+    "road_separate": 130.187,
+    "road_pooled": 57.48
+   },
+   {
+    "n": 5,
+    "eup_day": 264.0,
+    "x_separate": 101.259,
+    "x_pooled": 23.605,
+    "hub": 28.929,
+    "road_separate": 130.187,
+    "road_pooled": 52.534
+   },
+   {
+    "n": 6,
+    "eup_day": 316.8,
+    "x_separate": 102.078,
+    "x_pooled": 22.266,
+    "hub": 28.109,
+    "road_separate": 130.187,
+    "road_pooled": 50.375
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "n": 1,
+    "eup_day": 348.0,
+    "x_separate": 100.017,
+    "x_pooled": 100.017,
+    "hub": 55.422,
+    "road_separate": 155.439,
+    "road_pooled": 155.439
+   },
+   {
+    "n": 2,
+    "eup_day": 696.0,
+    "x_separate": 114.939,
+    "x_pooled": 45.954,
+    "hub": 40.499,
+    "road_separate": 155.439,
+    "road_pooled": 86.453
+   },
+   {
+    "n": 3,
+    "eup_day": 1044.0,
+    "x_separate": 119.642,
+    "x_pooled": 32.583,
+    "hub": 35.796,
+    "road_separate": 155.439,
+    "road_pooled": 68.38
+   },
+   {
+    "n": 4,
+    "eup_day": 1392.0,
+    "x_separate": 121.847,
+    "x_pooled": 25.963,
+    "hub": 33.592,
+    "road_separate": 155.439,
+    "road_pooled": 59.555
+   },
+   {
+    "n": 5,
+    "eup_day": 1740.0,
+    "x_separate": 123.446,
+    "x_pooled": 22.251,
+    "hub": 31.993,
+    "road_separate": 155.439,
+    "road_pooled": 54.244
+   },
+   {
+    "n": 6,
+    "eup_day": 2088.0,
+    "x_separate": 124.791,
+    "x_pooled": 19.967,
+    "hub": 30.648,
+    "road_separate": 155.439,
+    "road_pooled": 50.615
+   }
+  ]
+ },
+ "volume": {
+  "Kreis 4": [
+   {
+    "share": 10,
+    "eup_day": 10.4,
+    "x_max": 82.922,
+    "road": 141.633,
+    "hub": 58.711
+   },
+   {
+    "share": 20,
+    "eup_day": 23.6,
+    "x_max": 88.809,
+    "road": 144.799,
+    "hub": 55.99
+   },
+   {
+    "share": 30,
+    "eup_day": 35.8,
+    "x_max": 82.836,
+    "road": 138.045,
+    "hub": 55.209
+   },
+   {
+    "share": 45,
+    "eup_day": 51.4,
+    "x_max": 76.256,
+    "road": 128.216,
+    "hub": 51.96
+   },
+   {
+    "share": 60,
+    "eup_day": 75.6,
+    "x_max": 79.797,
+    "road": 131.334,
+    "hub": 51.537
+   },
+   {
+    "share": 80,
+    "eup_day": 97.0,
+    "x_max": 78.784,
+    "road": 130.728,
+    "hub": 51.945
+   },
+   {
+    "share": 100,
+    "eup_day": 117.0,
+    "x_max": 78.942,
+    "road": 129.989,
+    "hub": 51.047
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "share": 10,
+    "eup_day": 79.0,
+    "x_max": 129.65,
+    "road": 198.836,
+    "hub": 69.186
+   },
+   {
+    "share": 20,
+    "eup_day": 157.0,
+    "x_max": 113.843,
+    "road": 177.324,
+    "hub": 63.481
+   },
+   {
+    "share": 30,
+    "eup_day": 238.0,
+    "x_max": 106.093,
+    "road": 167.508,
+    "hub": 61.415
+   },
+   {
+    "share": 45,
+    "eup_day": 369.4,
+    "x_max": 100.301,
+    "road": 156.992,
+    "hub": 56.691
+   },
+   {
+    "share": 60,
+    "eup_day": 482.8,
+    "x_max": 98.608,
+    "road": 154.37,
+    "hub": 55.762
+   },
+   {
+    "share": 80,
+    "eup_day": 634.6,
+    "x_max": 95.319,
+    "road": 150.328,
+    "hub": 55.009
+   },
+   {
+    "share": 100,
+    "eup_day": 803.2,
+    "x_max": 92.774,
+    "road": 147.214,
+    "hub": 54.44
+   }
+  ]
+ },
+ "districts": [
+  {
+   "district": 1,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 1.787,
+   "customers": 83,
+   "eup_day": 48.2,
+   "road": 145.955,
+   "hub": 61.486,
+   "x_max": 84.469,
+   "road_day": 7035.037,
+   "hub_day": 2963.624,
+   "wtp": 6.815,
+   "extras": 3.369,
+   "x_total": 94.653,
+   "hub_tours": 19,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 92.591,
+   "road_km": 22.324,
+   "hub_co2": 0.394,
+   "road_co2": 1220.701,
+   "hub_lead": 5.398,
+   "road_lead": 5.468,
+   "hub_vehicles": 10,
+   "stops": 86,
+   "funicular_share": 0.001,
+   "x_per_year": 1058567.354
+  },
+  {
+   "district": 2,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 10.986,
+   "customers": 34,
+   "eup_day": 25.2,
+   "road": 191.469,
+   "hub": 66.314,
+   "x_max": 125.155,
+   "road_day": 4825.022,
+   "hub_day": 1671.112,
+   "wtp": 5.72,
+   "extras": 5.619,
+   "x_total": 136.494,
+   "hub_tours": 10,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 71.448,
+   "road_km": 38.594,
+   "hub_co2": 0.304,
+   "road_co2": 895.383,
+   "hub_lead": 4.763,
+   "road_lead": 4.965,
+   "hub_vehicles": 8,
+   "stops": 35,
+   "funicular_share": 0.001,
+   "x_per_year": 820016.567
+  },
+  {
+   "district": 3,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 8.587,
+   "customers": 50,
+   "eup_day": 33.8,
+   "road": 165.757,
+   "hub": 62.085,
+   "x_max": 103.672,
+   "road_day": 5602.595,
+   "hub_day": 2098.466,
+   "wtp": 6.12,
+   "extras": 3.943,
+   "x_total": 113.736,
+   "hub_tours": 14,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 67.073,
+   "road_km": 40.676,
+   "hub_co2": 0.285,
+   "road_co2": 1001.111,
+   "hub_lead": 5.202,
+   "road_lead": 5.387,
+   "hub_vehicles": 8,
+   "stops": 55,
+   "funicular_share": 0.001,
+   "x_per_year": 911073.573
+  },
+  {
+   "district": 4,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 2.881,
+   "customers": 78,
+   "eup_day": 52.8,
+   "road": 137.334,
+   "hub": 51.27,
+   "x_max": 86.064,
+   "road_day": 7251.232,
+   "hub_day": 2707.074,
+   "wtp": 6.087,
+   "extras": 3.876,
+   "x_total": 96.027,
+   "hub_tours": 21,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 38.57,
+   "road_km": 30.134,
+   "hub_co2": 0.164,
+   "road_co2": 1250.935,
+   "hub_lead": 5.535,
+   "road_lead": 5.701,
+   "hub_vehicles": 10,
+   "stops": 82,
+   "funicular_share": 0.001,
+   "x_per_year": 1181480.895
+  },
+  {
+   "district": 5,
+   "dh": "Kreis 5 – Hardbrücke / Pfingstweid",
+   "area_km2": 1.982,
+   "customers": 50,
+   "eup_day": 34.4,
+   "road": 137.54,
+   "hub": 54.776,
+   "x_max": 82.763,
+   "road_day": 4731.36,
+   "hub_day": 1884.301,
+   "wtp": 6.014,
+   "extras": 3.098,
+   "x_total": 91.875,
+   "hub_tours": 14,
+   "road_tours": 8,
+   "heavy_road_tours": 8,
+   "hub_km": 42.821,
+   "road_km": 19.914,
+   "hub_co2": 0.182,
+   "road_co2": 818.873,
+   "hub_lead": 5.164,
+   "road_lead": 5.31,
+   "hub_vehicles": 7,
+   "stops": 53,
+   "funicular_share": 0.001,
+   "x_per_year": 740235.546
+  },
+  {
+   "district": 6,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 5.064,
+   "customers": 30,
+   "eup_day": 22.0,
+   "road": 159.789,
+   "hub": 66.981,
+   "x_max": 92.808,
+   "road_day": 3515.349,
+   "hub_day": 1473.575,
+   "wtp": 5.712,
+   "extras": 3.88,
+   "x_total": 102.4,
+   "hub_tours": 10,
+   "road_tours": 6,
+   "heavy_road_tours": 6,
+   "hub_km": 63.366,
+   "road_km": 24.91,
+   "hub_co2": 0.269,
+   "road_co2": 632.719,
+   "hub_lead": 4.945,
+   "road_lead": 5.193,
+   "hub_vehicles": 6,
+   "stops": 31,
+   "funicular_share": 0.001,
+   "x_per_year": 530861.261
+  },
+  {
+   "district": 7,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 14.908,
+   "customers": 18,
+   "eup_day": 15.6,
+   "road": 232.224,
+   "hub": 95.594,
+   "x_max": 136.63,
+   "road_day": 3622.691,
+   "hub_day": 1491.269,
+   "wtp": 4.982,
+   "extras": 6.545,
+   "x_total": 148.156,
+   "hub_tours": 8,
+   "road_tours": 7,
+   "heavy_road_tours": 7,
+   "hub_km": 95.888,
+   "road_km": 31.534,
+   "hub_co2": 0.408,
+   "road_co2": 698.1,
+   "hub_lead": 4.182,
+   "road_lead": 4.575,
+   "hub_vehicles": 7,
+   "stops": 20,
+   "funicular_share": 0.0,
+   "x_per_year": 554169.849
+  },
+  {
+   "district": 8,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 4.771,
+   "customers": 34,
+   "eup_day": 27.4,
+   "road": 176.925,
+   "hub": 76.34,
+   "x_max": 100.585,
+   "road_day": 4847.755,
+   "hub_day": 2091.724,
+   "wtp": 5.399,
+   "extras": 5.009,
+   "x_total": 110.992,
+   "hub_tours": 12,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 104.831,
+   "road_km": 25.488,
+   "hub_co2": 0.446,
+   "road_co2": 899.896,
+   "hub_lead": 4.468,
+   "road_lead": 4.763,
+   "hub_vehicles": 10,
+   "stops": 37,
+   "funicular_share": 0.001,
+   "x_per_year": 716567.896
+  },
+  {
+   "district": 9,
+   "dh": "Kreis 9 – Herdern",
+   "area_km2": 11.969,
+   "customers": 28,
+   "eup_day": 20.0,
+   "road": 162.145,
+   "hub": 60.641,
+   "x_max": 101.503,
+   "road_day": 3242.894,
+   "hub_day": 1212.824,
+   "wtp": 5.912,
+   "extras": 4.8,
+   "x_total": 112.216,
+   "hub_tours": 8,
+   "road_tours": 7,
+   "heavy_road_tours": 7,
+   "hub_km": 48.524,
+   "road_km": 37.553,
+   "hub_co2": 0.206,
+   "road_co2": 558.813,
+   "hub_lead": 5.162,
+   "road_lead": 5.242,
+   "hub_vehicles": 6,
+   "stops": 30,
+   "funicular_share": 0.0,
+   "x_per_year": 527818.045
+  },
+  {
+   "district": 10,
+   "dh": "Zürich-West – Hardturm",
+   "area_km2": 9.02,
+   "customers": 23,
+   "eup_day": 17.0,
+   "road": 188.85,
+   "hub": 67.378,
+   "x_max": 121.472,
+   "road_day": 3210.455,
+   "hub_day": 1145.428,
+   "wtp": 5.653,
+   "extras": 4.679,
+   "x_total": 131.804,
+   "hub_tours": 8,
+   "road_tours": 6,
+   "heavy_road_tours": 6,
+   "hub_km": 43.818,
+   "road_km": 25.52,
+   "hub_co2": 0.186,
+   "road_co2": 585.21,
+   "hub_lead": 4.603,
+   "road_lead": 4.883,
+   "hub_vehicles": 5,
+   "stops": 26,
+   "funicular_share": 0.0,
+   "x_per_year": 536906.864
+  },
+  {
+   "district": 11,
+   "dh": "Zürich-West – Hardturm",
+   "area_km2": 13.33,
+   "customers": 58,
+   "eup_day": 41.4,
+   "road": 163.925,
+   "hub": 74.462,
+   "x_max": 89.463,
+   "road_day": 6786.493,
+   "hub_day": 3082.716,
+   "wtp": 5.891,
+   "extras": 3.704,
+   "x_total": 99.058,
+   "hub_tours": 16,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 189.259,
+   "road_km": 56.247,
+   "hub_co2": 0.804,
+   "road_co2": 1212.16,
+   "hub_lead": 5.204,
+   "road_lead": 5.341,
+   "hub_vehicles": 12,
+   "stops": 60,
+   "funicular_share": 0.001,
+   "x_per_year": 962982.035
+  },
+  {
+   "district": 12,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 5.922,
+   "customers": 13,
+   "eup_day": 10.2,
+   "road": 200.106,
+   "hub": 111.08,
+   "x_max": 89.026,
+   "road_day": 2041.083,
+   "hub_day": 1133.018,
+   "wtp": 5.438,
+   "extras": 5.522,
+   "x_total": 99.986,
+   "hub_tours": 6,
+   "road_tours": 5,
+   "heavy_road_tours": 5,
+   "hub_km": 88.73,
+   "road_km": 18.076,
+   "hub_co2": 0.377,
+   "road_co2": 382.579,
+   "hub_lead": 4.815,
+   "road_lead": 4.881,
+   "hub_vehicles": 5,
+   "stops": 13,
+   "funicular_share": 0.0,
+   "x_per_year": 236097.077
+  }
+ ],
+ "findings": [
+  {
+   "label": "Bündelung aus",
+   "d_k4": -1.919,
+   "d_zh": -4.231
+  },
+  {
+   "label": "Keine Doppelkunden (Überlappung 0 %)",
+   "d_k4": -1.195,
+   "d_zh": -1.702
+  },
+  {
+   "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+   "d_k4": 18.227,
+   "d_zh": 3.552
+  },
+  {
+   "label": "Marktpreise statt Vollkosten",
+   "d_k4": 5.571,
+   "d_zh": 7.241
+  },
+  {
+   "label": "E-LKW 18 t statt E-Lieferwagen",
+   "d_k4": -3.936,
+   "d_zh": -5.441
+  },
+  {
+   "label": "E-Cargo-Bike statt E-Lieferwagen",
+   "d_k4": -14.604,
+   "d_zh": -18.865
+  },
+  {
+   "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+   "d_k4": -2.044,
+   "d_zh": -2.3
+  },
+  {
+   "label": "3. Umschlag am Hub",
+   "d_k4": -6.095,
+   "d_zh": -6.151
+  },
+  {
+   "label": "Neubau statt Miete",
+   "d_k4": 1.437,
+   "d_zh": 1.39
+  },
+  {
+   "label": "Gesetzliche Pausen aus",
+   "d_k4": -0.386,
+   "d_zh": -0.343
+  },
+  {
+   "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+   "d_k4": -7.147,
+   "d_zh": -9.573
+  },
+  {
+   "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+   "d_k4": -29.801,
+   "d_zh": -51.418
+  },
+  {
+   "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+   "d_k4": 90.392,
+   "d_zh": 125.511
+  },
+  {
+   "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+   "d_k4": 30.483,
+   "d_zh": -0.182
+  },
+  {
+   "label": "Mehr Stau auf der Zufahrt (+30 %)",
+   "d_k4": 62.963,
+   "d_zh": 89.382
+  },
+  {
+   "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+   "d_k4": 7.326,
+   "d_zh": 9.177
+  },
+  {
+   "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+   "d_k4": 6.997,
+   "d_zh": 6.178
+  },
+  {
+   "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+   "d_k4": 29.972,
+   "d_zh": 34.295
+  },
+  {
+   "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+   "d_k4": 1.034,
+   "d_zh": 1.0
+  },
+  {
+   "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+   "d_k4": -31.705,
+   "d_zh": -42.586
+  },
+  {
+   "label": "Paletten je Restaurant +20 %",
+   "d_k4": -6.924,
+   "d_zh": -9.331
+  },
+  {
+   "label": "Paletten je Laden +20 %",
+   "d_k4": -9.484,
+   "d_zh": -12.706
+  },
+  {
+   "label": "Teilnahme Restaurants +20 %",
+   "d_k4": -1.612,
+   "d_zh": -3.015
+  },
+  {
+   "label": "Teilnahme Läden +20 %",
+   "d_k4": 1.842,
+   "d_zh": -0.935
+  },
+  {
+   "label": "Doppelkunden (beide Grosshändler) +20 %",
+   "d_k4": 0.472,
+   "d_zh": 0.178
+  },
+  {
+   "label": "Auslastung LKW (geteilte Anfahrt) +20 %",
+   "d_k4": -0.6,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Tempo LKW Autobahn +20 %",
+   "d_k4": -18.227,
+   "d_zh": -23.848
+  },
+  {
+   "label": "Umwegfaktor Strasse +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Stau Zufahrt +20 %",
+   "d_k4": 34.6,
+   "d_zh": 49.86
+  },
+  {
+   "label": "Stoppzeit LKW +20 %",
+   "d_k4": 20.545,
+   "d_zh": 22.938
+  },
+  {
+   "label": "Stoppzeit letzte Meile +20 %",
+   "d_k4": -4.152,
+   "d_zh": -3.889
+  },
+  {
+   "label": "Stadttempo LKW +20 %",
+   "d_k4": -2.094,
+   "d_zh": -5.622
+  },
+  {
+   "label": "Stadttempo letzte Meile +20 %",
+   "d_k4": 0.664,
+   "d_zh": 1.412
+  },
+  {
+   "label": "Kapazität E-Lieferwagen +20 %",
+   "d_k4": 0.712,
+   "d_zh": 0.317
+  },
+  {
+   "label": "Umschlagkosten (Spanne) +20 %",
+   "d_k4": -0.457,
+   "d_zh": -0.46
+  },
+  {
+   "label": "Hubmiete (Spanne) +20 %",
+   "d_k4": -0.325,
+   "d_zh": -0.314
+  },
+  {
+   "label": "Fläche je Palette +20 %",
+   "d_k4": -0.315,
+   "d_zh": -0.315
+  },
+  {
+   "label": "Lohn Hubpersonal +20 %",
+   "d_k4": -0.512,
+   "d_zh": -0.523
+  },
+  {
+   "label": "Pufferzeit im Hub +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Beladen am Hub +20 %",
+   "d_k4": -1.797,
+   "d_zh": -1.706
+  }
+ ],
+ "dh": {
+  "Kreis 4": "Kreis 4 – Lagerstrasse / Gleisfeld",
+  "Ganz Zürich": "Kreis 4 – Lagerstrasse / Gleisfeld"
+ }
+}

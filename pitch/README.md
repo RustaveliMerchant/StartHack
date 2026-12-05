@@ -1,0 +1,232 @@
+# Pitch: was der Hauptlauf kosten darf
+
+Dieser Ordner enthält alle Erkenntnisse aus dem Modell für den Pitch: Grafiken, Zahlen und Begründungen. Alle Zahlen sind gerechnet, keine ist von Hand eingetippt.
+
+```
+pip install -r pitch/requirements.txt
+python -m pitch.build_pitch        # erzeugt img/*.png, kennzahlen.json, KENNZAHLEN.md, index.html
+```
+
+- **[index.html](index.html):** Übersichtsseite mit allen Grafiken. Im Browser öffnen.
+- **[img/](img/):** Grafiken einzeln als PNG für die Folien.
+- **[KENNZAHLEN.md](KENNZAHLEN.md):** alle Werte als Tabellen.
+- **[analysis.py](analysis.py):** welche Szenarien gerechnet werden.
+
+Grundlage ist Prototyp v1.5.1 mit Startwerten: Härkingen → Distributionshub (DH) → letzte Meile, Vollkosten. Die Zahlen unten sind auf ganze Franken gerundet. Ändert sich das Modell, das Skript neu laufen lassen; die Zahlen in diesem Text dann mit KENNZAHLEN.md abgleichen.
+
+---
+
+## 1. Die Kernaussage
+
+**X max = Kosten Strasse − Kosten CST-Kette ohne Hauptlauf.** X max ist der Betrag pro EUP, den Hauptlauf und Funicular kosten dürfen, damit CST für den Versender nicht teurer ist als der LKW.
+
+![KPIs](img/01_kpis.png)
+
+| | Kreis 4 | Ganz Zürich |
+|---|---:|---:|
+| Strasse (heute, LKW direkt) | 137 CHF/EUP | 165 CHF/EUP |
+| CST-Kette ohne Hauptlauf | 51 CHF/EUP | 55 CHF/EUP |
+| **X max** | **86 CHF/EUP** | **110 CHF/EUP** |
+| + Zahlungsbereitschaft (Zeitfenster, emissionsfrei …) | +6 | +6 |
+| + Zusatzerträge (Retouren, Leergut, Fläche) | +4 | +4 |
+| **X max inkl. Erträgen** | **96 CHF/EUP** | **119 CHF/EUP** |
+| Budget für den Hauptlauf pro Jahr | 1,2 Mio. CHF | 9,9 Mio. CHF |
+| Weniger schwere LKW-Fahrten im Gebiet | 11 pro Tag | 76 pro Tag |
+| CO₂e im Betrieb (Stadtverkehr) | −1,3 t pro Tag | −10,3 t pro Tag |
+
+**Pitch-Satz:** «Für ganz Zürich darf der Tunnel bis 110 CHF pro Palette kosten und ist trotzdem günstiger als der LKW. Das sind rund 10 Mio. CHF pro Jahr, und gleichzeitig verschwinden 76 schwere LKW-Fahrten pro Tag aus der Stadt.»
+
+## 2. Woher der Spielraum kommt
+
+![Wasserfall Kreis 4](img/02_wasserfall_kreis4.png)
+![Wasserfall Zürich](img/02_wasserfall_zuerich.png)
+
+- **Der LKW ist teuer, weil er Fahrzeit bezahlt.** Fahrzeug- und Fahrerkosten machen 127 von 137 CHF/EUP aus (Kreis 4), Treibstoff 10. Er fährt ab Härkingen, steht im Stau, sucht Parkplätze und muss vor Ende des Nachtfahrverbots-Fensters fertig sein.
+- **Bei CST bleibt fast nur die letzte Meile.** Die E-Lieferwagen kosten 36 CHF/EUP (Zürich: 40), Hubfläche, Kommissionieren und Behälter umladen zusammen etwa 15 CHF/EUP.
+- **Zahlungsbereitschaft und Zusatzerträge sind ein Bonus, nicht die Basis.** Zusammen +10 CHF/EUP; die Mengen dahinter sind Annahmen (siehe docs/v1.5-zusatzertraege.md).
+
+## 3. Pro und Contra: alle Erkenntnisse
+
+![Pro und Contra](img/03_pro_contra.png)
+
+Jede Zeile ändert genau eine Sache gegenüber den Startwerten. Balken = Kreis 4, Raute = ganz Zürich.
+
+### Was für CST spricht (X max steigt)
+
+| Erkenntnis | ΔX Kreis 4 | ΔX Zürich | Warum |
+|---|---:|---:|---|
+| Strenge Lieferfenster (bis 06:30) | +90 | +126 | Der LKW schafft das Fenster nur mit mehr Fahrzeugen. CST liefert vom DH aus in Minuten. |
+| Mehr Stau auf der Zufahrt | +63 (+30 %) | +89 | Nur der LKW fährt die 50 km über Autobahn und Stadtachsen. CST ist davon nicht betroffen. |
+| Längere Stoppzeit LKW (Parkplatz, Ladezone) | +21 (+20 %) / +30 (+3 min) | +23 / +34 | Grosse Fahrzeuge brauchen länger zum Halten und Entladen. |
+| Zufahrtsverbot > 3,5 t im Quartier | +30 | ±0 | In Kreis 4 muss der LKW auf Lieferwagen umsteigen. In ganz Zürich fährt das Modell schon mit gemischter Flotte. |
+| LKW fährt nur fürs Gebiet (keine geteilte Anfahrt) | +18 | +4 | Ohne geteilte Tour muss der LKW die ganze Anfahrt allein tragen. |
+| Mobility Pricing / LSVA +20 % | +7 | +9 | Wirkt nur auf Diesel-LKW-km. |
+| Reservierte Ladezonen für E-Lieferwagen | +7 | +6 | Spart CST-Stoppzeit. |
+| Marktpreise statt Vollkosten | +6 | +7 | Marktpreise für Umschlag und Fläche liegen unter den Vollkosten. |
+| Günstige Hubfläche / Neubau | +1 | +1 | Fläche ist ein kleiner Posten. |
+
+### Was gegen CST spricht (X max sinkt)
+
+| Erkenntnis | ΔX Kreis 4 | ΔX Zürich | Warum |
+|---|---:|---:|---|
+| Nachtfahrverbot gelockert (LKW ab 04:00) | −32 | −43 | **Grösstes politisches Risiko.** Dann hat der LKW mehr Zeit und braucht weniger Fahrzeuge. |
+| Alle Empfänger akzeptieren ein gemeinsames Fenster | −30 | −51 | Die Strasse kann dann auch bündeln: Der Vorteil «CST bündelt, LKW nicht» schrumpft. |
+| Schnellerer LKW auf der Autobahn (+20 %) | −18 | −24 | Kürzere Fahrzeit = günstiger LKW. Umgekehrt (−20 %): +47 bzw. +68. |
+| E-Cargo-Bike statt E-Lieferwagen | −15 | −19 | Kleine Kapazität = viele Fahrten. Für Paletten ungeeignet. |
+| Mehr Paletten je Laden / Restaurant (+20 %) | −10 / −7 | −13 / −9 | Grössere Mengen füllen den LKW besser. |
+| Strasse bündelt ebenfalls (Kooperation der Grosshändler) | −7 | −10 | Wie oben: gleicher Bündelungseffekt für den LKW. |
+| 3. Umschlag am Hub | −6 | −6 | Jeder Umschlag kostet. |
+| Längere Stoppzeit letzte Meile (+20 %) | −4 | −5 | |
+| E-LKW 18 t / Diesel-Lieferwagen statt E-Lieferwagen | −4 / −2 | −5 / −2 | Der E-Lieferwagen ist schon die günstigste Wahl. |
+| Bündelung aus | −2 | −4 | Die Bündelung bringt allein wenig, weil die Touren kapazitätsgebunden sind. |
+| Gesetzliche Pausen aus | −0,4 | −0,3 | Pausen treffen den LKW stärker als CST. Ohne Pausen verliert CST etwas. |
+
+## 4. Impact der Variablen
+
+![Impact Kreis 4](img/04_impact_kreis4.png)
+![Impact Zürich](img/04_impact_zuerich.png)
+
+Jede Zahl ±20 %, Rest bei den Startwerten. Das Ergebnis lässt sich in drei Gruppen teilen:
+
+1. **Umfeld der Strasse (sehr stark, nicht steuerbar):** Tempo auf der Autobahn, Stau, Stoppzeit LKW. Diese drei bestimmen X max mehr als alles andere. Daraus folgt: **CST lebt vom Stau und von engen Zeitfenstern.** Wird der LKW schneller, schrumpft der Vorteil.
+2. **Mengen pro Kunde (mittel):** Paletten pro Laden oder Restaurant. Grosse Mengen pro Stopp helfen dem LKW.
+3. **CST-Betrieb (klein bis mittel, steuerbar):** Stoppzeit letzte Meile, Beladen am Hub, Fahrzeugkapazität. Umschlagkosten, Miete und Löhne sind jeweils unter 1 CHF/EUP. **Die Hubkosten sind nicht das Problem.**
+
+## 5. Was maximiert werden muss
+
+![Hebel](img/11_hebel.png)
+
+| Priorität | Ziel | Hebel | Wirkung |
+|---|---|---|---|
+| 1 | **Fahrzeit des LKW einsparen** | Gebiete mit langer Anfahrt und viel Stau wählen; Zufahrt über Stadtachsen meiden | bis +60 CHF/EUP |
+| 2 | **Zeitfenster als Produkt verkaufen** | Anlieferung vor dem Morgenverkehr garantieren | +90 bis +126, wenn die Stadt das Fenster durchsetzt |
+| 3 | **Stoppzeit der letzten Meile senken** | Ladezonen, Rollcontainer statt Paletten, eingespielte Fahrer | +5 bis +7 je 3 min |
+| 4 | **Exklusive Bündelung über mehrere Versender** | Mehr Grosshändler auf dieselben Adressen | +23 (Kreis 4, 6 Versender), solange die Strasse nicht ebenfalls bündelt |
+| 5 | **Nicht-Fahrkosten klein halten** | Keine zusätzlichen Umschläge, kein Neubau nötig | je bis −6 vermeiden |
+| 6 | **Erträge dazunehmen** | Retouren, Leergut, Fläche, Zahlungsbereitschaft | +10 CHF/EUP |
+
+Kurz: **Maximiert werden müssen die Fahrzeit, die der LKW einspart, und die Exklusivität der Bündelung.** Die Hubkosten zu senken bringt fast nichts.
+
+## 6. Skalierungseffekt
+
+### Kreis 4 → ganz Zürich
+
+![Kreis 4 vs Zürich](img/05_kreis4_vs_zuerich.png)
+
+| | Kreis 4 | Ganz Zürich | Faktor |
+|---|---:|---:|---:|
+| Fläche | 2,9 km² | 91 km² | ×32 |
+| Kunden | 78 | 499 | ×6,4 |
+| EUP/Tag | 53 | 348 | ×6,6 |
+| Strasse CHF/EUP | 137 | 165 | +20 % |
+| CST-Kette CHF/EUP | 51 | 55 | +8 % |
+| **X max** | **86** | **110** | **+27 %** |
+| Budget Hauptlauf pro Jahr | 1,2 Mio. | 9,9 Mio. | ×8,4 |
+| Touren LKW / CST pro Tag | 11 / 21 | 76 / 131 | |
+
+**Warum ganz Zürich besser ist:** Der LKW muss in der grösseren Fläche länger durch die Stadt fahren, und seine Kosten pro EUP steigen um 20 %. Die CST-Kette fährt vom zentralen DH aus und steigt nur um 8 %. Das Jahresbudget wächst sogar stärker als die Menge (×8,4 gegenüber ×6,6), weil X pro EUP mitsteigt.
+
+### Alle Kreise einzeln
+
+![Kreise](img/06_kreise.png)
+
+| Kreis | Kunden | EUP/Tag | Strasse | CST | X max |
+|---:|---:|---:|---:|---:|---:|
+| 7 | 18 | 16 | 232 | 96 | **137** |
+| 2 | 34 | 25 | 191 | 66 | 125 |
+| 10 | 23 | 17 | 189 | 67 | 121 |
+| 3 | 50 | 34 | 166 | 62 | 104 |
+| 9 | 28 | 20 | 162 | 61 | 102 |
+| 8 | 34 | 27 | 177 | 76 | 101 |
+| 6 | 30 | 22 | 160 | 67 | 93 |
+| 11 | 58 | 41 | 164 | 74 | 89 |
+| 12 | 13 | 10 | 200 | 111 | 89 |
+| 4 | 78 | 53 | 137 | 51 | 86 |
+| 1 | 83 | 48 | 146 | 61 | 84 |
+| 5 | 50 | 34 | 138 | 55 | 83 |
+
+**Ehrliche Erkenntnis:** Kreis 4 ist für CST **nicht** das beste Pilotgebiet, gemessen an X pro EUP. Kreis 4 ist dicht, nahe am DH und hat viele Kunden. Dort ist auch der LKW effizient. Den grössten Spielraum pro EUP haben grosse, dünn belieferte Kreise (7, 2, 10), weil der LKW dort lange Wege mit wenig Ladung fährt. Für den Pilot spricht in Kreis 4 trotzdem die Menge (53 EUP/Tag) und der kurze Weg vom DH.
+
+### Mehr Kunden im selben Gebiet
+
+![Volumen](img/07_volumen.png)
+
+| Teilnahme Läden und Restaurants | 10 % | 30 % | 60 % | 100 % |
+|---|---:|---:|---:|---:|
+| Kreis 4: EUP/Tag | 10 | 36 | 76 | 117 |
+| Kreis 4: X max | 83 | 83 | 80 | 79 |
+| Ganz Zürich: EUP/Tag | 79 | 238 | 483 | 803 |
+| Ganz Zürich: X max | 130 | 106 | 99 | 93 |
+
+**Ehrliche Erkenntnis:** Mehr Kunden helfen beiden Ketten, **dem LKW aber stärker.** Er fährt dann dichtere Touren. X pro EUP sinkt also mit der Teilnahme, das Jahresbudget (X × Menge) wächst aber stark: Für ganz Zürich bei 100 % Teilnahme etwa 93 × 803 × Betriebstage. Pro EUP ist CST in dünnen Märkten am stärksten, in Franken pro Jahr in dichten.
+
+### Genereller Vergleich
+
+| Frage | Kreis 4 | Ganz Zürich | Allgemein |
+|---|---|---|---|
+| Wann lohnt CST pro EUP am meisten? | dicht, nahe: knapp | grosse Fläche: deutlich | lange Wege, wenig Ladung pro Stopp, viel Stau |
+| Wann lohnt CST absolut am meisten? | 1,2 Mio./Jahr | 9,9 Mio./Jahr | grosse Menge im ganzen Stadtgebiet |
+| Wer gewinnt durch Dichte? | beide, der LKW mehr | beide, der LKW mehr | Dichte allein ist kein CST-Argument |
+| Was skaliert schlecht? | – | DH-Kapazität: 63 Fahrzeuge an einem Hub | ab einer Stadtgrösse mehrere DH nötig |
+
+**Pitch-Satz:** «CST gewinnt nicht durch Dichte, sondern dort, wo der LKW Zeit verliert. In Zürich ist das die ganze Stadt.»
+
+## 7. Bündelung: der grösste Hebel und sein grösstes Risiko
+
+![Versender](img/08_versender.png)
+
+| Versender auf denselben Adressen | 1 | 2 | 4 | 6 |
+|---|---:|---:|---:|---:|
+| Kreis 4, LKW fährt getrennt (heute) | 79 | 93 | 100 | 102 |
+| Kreis 4, LKW bündelt ebenfalls | 79 | 43 | 27 | 22 |
+| Zürich, LKW fährt getrennt | 100 | 115 | 122 | 125 |
+| Zürich, LKW bündelt ebenfalls | 100 | 46 | 26 | 20 |
+
+- **Pro:** Jeder weitere Versender bringt mehr X, solange jeder Grosshändler heute seinen eigenen LKW schickt.
+- **Contra:** Bündeln die Grosshändler auf der Strasse ebenfalls, fällt X auf ein Viertel. **Der Vorteil von CST ist zum grossen Teil die Bündelung, nicht der Tunnel.**
+- **Konsequenz für den Pitch:** Nicht behaupten, CST sei per se günstiger. Sagen: «CST macht Bündelung möglich, die auf der Strasse aus Wettbewerbsgründen nicht stattfindet: neutrale Infrastruktur statt Kooperation unter Konkurrenten.»
+
+## 8. Hebel maximieren: Stadtpolitik und Regulierung
+
+![Politik](img/09_politik.png)
+
+| Massnahme | Instrument | ΔX Kreis 4 | ΔX Zürich | Einordnung |
+|---|---|---:|---:|---|
+| **Lieferfenster Innenstadt bis 06:30** | Verkehrsanordnung der Stadt (Zeitfenster für Anlieferung) | +90 | +126 | Stärkster Hebel. Schwelleneffekt: Der LKW braucht plötzlich viel mehr Fahrzeuge. Als Grössenordnung lesen. |
+| **Mehr Stau / Kapazitätsabbau** | Tempo 30, Busspuren, Velovorzugsrouten | +63 | +89 | Kein Ziel an sich, aber städtische Verkehrspolitik wirkt in diese Richtung. |
+| **Parkraum für LKW reduzieren** | Ladezonen umwidmen, Begegnungszonen | +30 | +34 | Je Stopp +3 min. |
+| **Zufahrtsverbot > 3,5 t** | Gewichtsbeschränkung im Quartier | +30 | ±0 | Wirkt dort, wo heute schwere LKW fahren. |
+| **Mobility Pricing / höhere LSVA** | Bund (LSVA), Pilotprojekte Mobility Pricing | +7 | +9 | Wirkt, aber schwächer als erwartet: km-Kosten sind ein kleiner Teil. |
+| **Reservierte Ladezonen für E-Fahrzeuge** | Signalisation, Parkierungsverordnung | +7 | +6 | Direkt in der Hand der Stadt, schnell umsetzbar. |
+| **Hubfläche günstig bereitstellen** | Baurecht auf städtischem oder SBB-Areal | +1 | +1 | Hilft beim Standort, kaum bei den Kosten. |
+| **Frühfenster ab 04:00 für E-Fahrzeuge** | Ausnahme vom Nachtfahrverbot | ±0 | ±0 | Bringt nichts, weil CST ohnehin rechtzeitig fertig ist. Nicht fordern. |
+| **Risiko: Nachtfahrverbot lockern** | Bundesrecht (Nachtfahrverbot SVG Art. 2, VRV Art. 91) | −32 | −43 | Bekäme der LKW ab 04:00 Zugang, schrumpft der Vorteil um ein Drittel. **Gegen Lockerungen lobbyieren.** |
+
+### Massnahmenpaket
+
+![Paket](img/10_massnahmenpaket.png)
+
+| Schritt (kumuliert) | Kreis 4 | Zürich |
+|---|---:|---:|
+| Heute | 86 | 110 |
+| + Ladezonen für E-Lieferwagen | 93 | 116 |
+| + Mobility Pricing Diesel-LKW | 100 | 125 |
+| + weniger Parkraum für LKW | 132 | 161 |
+| + Lieferfenster bis 06:30 | 250 | 324 |
+
+**Forderungen an die Stadt (Reihenfolge nach Umsetzbarkeit):**
+
+1. **Ladezonen für emissionsfreie Lieferfahrzeuge reservieren.** Schnell, günstig, +7 CHF/EUP.
+2. **Ladezonen und Parkraum für schwere LKW in der Innenstadt reduzieren.** Passt zur Verkehrsberuhigung, +30.
+3. **Anlieferzeitfenster vor dem Morgenverkehr festlegen** (Innenstadt, Fussgängerzonen). Grösster Hebel; politisch heikel, weil es auch das lokale Gewerbe trifft. CST bietet dafür die Alternative.
+4. **Mobility Pricing und eine LSVA nach km und Emission unterstützen** (Bund, Pilotversuche).
+5. **Bundesebene:** Nachtfahrverbot für Diesel-LKW nicht lockern, emissionsfreie Logistik nicht dem LKW gleichstellen.
+
+## 9. Grenzen der Aussagen
+
+- **Schwelleneffekte:** Zeitfenster, Stau und Stoppzeit verändern die Zahl nötiger Fahrzeuge in Sprüngen. Die grossen Werte (+60 bis +126) sind als Grössenordnung zu lesen.
+- **Ein DH für ganz Zürich** braucht 63 Fahrzeuge an einem Standort. Real sind wohl mehrere DH nötig; das senkt die Kosten der letzten Meile, erhöht aber die Fixkosten.
+- **Bündelung:** Ob die Grosshändler auf der Strasse kooperieren würden, ist offen. Das Modell zeigt beide Fälle.
+- **Zahlungsbereitschaft und Zusatzerträge** beruhen auf Annahmen zu Mengen und Akzeptanz (Evidenzstufe «Annahme»).
+- **Nur Betriebs-CO₂ im Stadtverkehr**, ohne Hauptlauf und ohne Bau.
+- **CST-Daten** gelten nur für den Hack und sind nicht Teil dieses Ordners. Das Skript liest sie zur Laufzeit.
