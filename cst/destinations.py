@@ -15,6 +15,7 @@ from collections import Counter
 from .demand import WINDOW_LABELS, Shipment, merge_by_customer
 from .geo import haversine_km, kreis4_boundary
 from .model import Location, VehicleSpec, fmt_h
+from .roadnet import GEOMETRY_LEGEND, road_network
 from .routing import RoutingResult, shipment_groups, solve_hub_routes, solve_vrptw
 
 CLICK_TOLERANCE_M = 40.0
@@ -178,7 +179,10 @@ def render_selected_routes(depot: Location, results: dict[str, RoutingResult]) -
             points = [(depot.lat, depot.lon)] + [(rr.stops[k].lat, rr.stops[k].lon) for k in route.stops] \
                 + [(depot.lat, depot.lon)]
             tip = f"Tour {n} · {fmt_h(route.start_h)}–{fmt_h(route.end_h)} · {route.km:.1f} km"
-            folium.PolyLine(points, color=color, weight=4, opacity=0.85, tooltip=tip).add_to(m)
+            for line, measured in road_network().geometry(points):
+                source = "OSRM" if measured else "Näherung"
+                folium.PolyLine(line, color=color, weight=4, opacity=0.85,
+                                dash_array=None if measured else "7 5", tooltip=f"{tip} · {source}").add_to(m)
             for i, k in enumerate(route.stops, start=1):
                 s = rr.stops[k]
                 folium.Marker(
@@ -192,6 +196,7 @@ def render_selected_routes(depot: Location, results: dict[str, RoutingResult]) -
         unserved = [rr.stops[k].name for k in rr.unserved]
         if unserved:
             st.warning(f"{label}: nicht bedient – {', '.join(unserved)}")
+    st.caption(GEOMETRY_LEGEND)
     st_folium(m, height=520, use_container_width=True, returned_objects=[], key="dest_routes_map")
     df = pd.DataFrame(route_rows(results))
     st.dataframe(df, hide_index=True, width="stretch")

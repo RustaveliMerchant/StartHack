@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from .cst_data import CSTData
 from .demand import Shipment, _u
 from .model import Location, handling_rate, offhours_share, vehicle_spec, window_bounds
-from .routing import _distance_matrix
+from .roadnet import road_matrix
 
 HUB_TRANSFER_ITEM = "Warenweitergabe: Fahrt, Zeit & Rücklaufumschlag"
 ROAD_TRANSFER_ITEM = "Warenweitergabe: separater Strassenkurier"
@@ -40,7 +40,8 @@ def build_transfers(ships: list[Shipment], dh: Location, p: dict) -> list[Transf
     if not origins:
         return []
 
-    km = _distance_matrix((dh.lat, dh.lon), customers, p["city_detour"], p["city_detour"])
+    km, _ = road_matrix((dh.lat, dh.lon), [(s.lat, s.lon) for s in customers],
+                        p["city_detour"], p["city_detour"])
     forward_share = p["transfer_forward_share"] / 100
     eup = p["transfer_eup"]
     transfers = []

@@ -8,6 +8,7 @@ from folium.plugins import PolyLineTextPath
 
 from .demand import WINDOW_LABELS
 from .model import ScenarioResult, fmt_h, window_bounds
+from .roadnet import road_network
 from .routing import RoutingResult
 from .transfers import Transfer
 
@@ -99,9 +100,13 @@ def render_transfer_plan(transfers: list[Transfer], p: dict,
             color = "#7b3294" if transfer.returns_to_depot else "#008571"
             tooltip = escape(f"{pickup.name} → {delivery.name} · {status}")
             if appointment:
-                path = folium.PolyLine(points, color=color, weight=5, opacity=0.8, tooltip=tooltip).add_to(layer)
-                PolyLineTextPath(path, " ➜ ", repeat=True, offset=5,
-                                 attributes={"fill": color, "font-size": "15"}).add_to(layer)
+                for line, measured in road_network().geometry(points):
+                    source = "OSRM" if measured else "Näherung"
+                    path = folium.PolyLine(line, color=color, weight=5, opacity=0.8,
+                                           dash_array=None if measured else "7 5",
+                                           tooltip=f"{tooltip} · {source}").add_to(layer)
+                    PolyLineTextPath(path, " ➜ ", repeat=True, offset=5,
+                                     attributes={"fill": color, "font-size": "15"}).add_to(layer)
             else:
                 color = "#666666"
             for label, stop, filled in (("Abholung", pickup, True), ("Zustellung", delivery, False)):

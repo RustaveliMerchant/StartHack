@@ -100,6 +100,16 @@ def test_app_serves_most_transfers_with_standard_windows():
     served, total = map(int, metric.value.split(" / "))
     assert total == 24
     assert served / total >= 0.8
+    status_table = next(frame.value for frame in app.dataframe if "Distanzmatrix" in frame.value.columns)
+    assert status_table.loc[status_table["Kette"] == "Hub", "Distanzmatrix"].str.contains("OSRM").any()
+
+    app.selectbox(key="p_transfer_pickup_window").set_value("day")
+    app.selectbox(key="p_transfer_delivery_window").set_value("early")
+    app.run()
+    assert not app.exception
+    transfer_table = next(frame.value for frame in app.dataframe if "Transfer" in frame.value.columns)
+    assert len(transfer_table) == total
+    assert set(transfer_table["Status"]) == {"Nicht bedient (Zeitfenster unvereinbar)"}
 
 
 def test_zero_transfers_preserve_original_routing(settings):
@@ -121,7 +131,7 @@ def test_generation_uses_central_matrix_and_excludes_incompatible_customers(monk
     # B is geographically nearer to A, but the directed matrix prefers C.
     matrix = np.array([[0, 1, 2, 3, 1], [1, 0, 4, 2, 1], [2, 1, 0, 3, 1],
                        [3, 2, 3, 0, 1], [1, 1, 1, 1, 0]])
-    monkeypatch.setattr("cst.transfers._distance_matrix", lambda *args: matrix)
+    monkeypatch.setattr("cst.transfers.road_matrix", lambda *args: (matrix, np.zeros_like(matrix)))
     p = {"transfer_share": 100, "transfer_forward_share": 100, "transfer_eup": 0.25,
          "kg_per_eup_grocer": 300, "kg_per_eup_restaurant": 200,
          "transfer_pickup_window": "early", "transfer_delivery_window": "morning", "city_detour": 1.3}

@@ -26,6 +26,7 @@ from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_c
                           evaluate_candidates)
 from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehicle_spec
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
+from cst.roadnet import ATTRIBUTION, GEOMETRY_LEGEND, detour_factors, road_network
 from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
 from cst.transfer_ui import render_transfer_costs, render_transfer_plan
 from cst.transfers import ROAD_TRANSFER_ITEM
@@ -39,7 +40,7 @@ def chf(x: float, d: int = 2) -> str:
     return f"{x:,.{d}f}".replace(",", "'")
 
 
-@st.cache_data(show_spinner=False, max_entries=128)
+@st.cache_data(show_spinner=False, max_entries=128, ttl=300)
 def cached_routing_job(depot, stops, fleet, settings, depot_detour, depot_speed,
                        earliest_dep, load_h, time_limit_s, transfers):
     return solve_vrptw(depot, list(stops), fleet, dict(settings), depot_detour=depot_detour,
@@ -72,8 +73,14 @@ def routed_chain_cost(results, analytic, p, cst):
     return cost
 
 
-def apply_routing_k(k):
-    st.session_state["p_k_tsp"] = k
+def apply_param(key, value):
+    st.session_state[f"p_{key}"] = value
+
+
+def slider_value(key, value):
+    prm = PARAMS[key]
+    steps = round((value - prm.min) / prm.step)
+    return round(min(prm.max, max(prm.min, prm.min + steps * prm.step)), 10)
 
 
 NOT_DELIVERABLE = "nicht lieferfähig"
@@ -199,9 +206,13 @@ X = R.x_max
 # --------------------------------------------------------------------------- header
 st.title("Letzte Meile ab Distributionshub – Hub-Modell vs. direkter LKW")
 basis = "Vollkosten" if p["cost_basis"] == "full" else "Marktpreise"
+main_source = "OSRM-Strassenreferenz" if hub.extra["main_road_measured"] else "Näherung"
+road_share = road.extra["road_distance_share"]
+road_source = "OSRM" if road_share == 1 else "Näherung" if road_share == 0 else "OSRM + Näherung"
 st.caption(f"Kostenbasis **{basis}** · Konsolidierungshub **{ch.name}** · Distributionshub **{dh.name}** "
-           f"({KIND_LABELS.get(dh.kind, dh.kind)}) · Hauptlauf {chf(hub.extra['L_main_km'], 1)} km · "
+           f"({KIND_LABELS.get(dh.kind, dh.kind)}) · Hauptlauf {chf(hub.extra['L_main_km'], 1)} km ({main_source}) · "
            f"{len(set(s.customer for s in ships))} Kunden · {chf(road.eup_day, 1)} EUP/Tag")
+st.caption(f"Ø Hauptstrecke Direktbelieferung {chf(road.extra['d_km'], 1)} km ({road_source}) · {ATTRIBUTION}")
 
 k1, k2, k3, k4, k5 = st.columns(5)
 k1.metric("Strasse: Kosten pro EUP", price_label(road.per_eup if road.feasible else None))
@@ -327,7 +338,7 @@ with tabs[1]:
                          f"<br>Hub-Kette: {price_label(r.hub_per_eup if r.feasible else None)}"
                          f"<br>X max: {price_label(r.x_max)}")).add_to(m)
         folium.PolyLine([[ch.lat, ch.lon], [dh.lat, dh.lon]], color="#7030a0", weight=3, dash_array="10",
-                        tooltip=f"Freight Funicular {hub.extra['L_main_km']:.1f} km").add_to(m)
+                        tooltip=f"Hauptlauf schematisch · {hub.extra['L_main_km']:.1f} km ({main_source})").add_to(m)
         for s in merge_by_customer(ships):
             folium.CircleMarker([s.lat, s.lon], radius=2 + 3 * math.sqrt(s.eup),
                                 color="#2e75b6" if s.segment == "grocer" else "#ed7d31", fill=True,
@@ -386,6 +397,21 @@ with tabs[2]:
     if c3.button("▶ Touren optimieren", type="primary", width="stretch"):
         st.session_state["routing_live"] = True
 
+    with st.expander("Umwegfaktoren aus dem Strassennetz"):
+        unique_stops = list(dict.fromkeys((stop.lat, stop.lon) for stop in ships))
+        city_fit, road_fit = detour_factors((ch.lat, ch.lon), unique_stops)
+        st.caption("Stadt: Verbindungen zwischen Kunden. Strasse: Hin- und Rückwege zum Konsolidierungshub. "
+                   "Jeweils Summe der OSRM-km geteilt durch Summe der entsprechenden Luftlinien-km.")
+        for column, key, label, fit in zip(st.columns(2), ("city_detour", "road_detour"),
+                                           ("Stadt", "Strasse"), (city_fit, road_fit)):
+            if fit is None:
+                column.caption(f"{label} · keine OSRM-Messung verfügbar")
+            else:
+                slider_fit = slider_value(key, fit)
+                column.metric(f"{label} · OSRM", f"{chf(fit, 2)} ×")
+                column.button(f"Umwegfaktor {label} übernehmen ({chf(slider_fit)} ×)",
+                              on_click=apply_param, args=(key, slider_fit))
+
     if st.session_state.get("routing_live"):
         road_groups = shipment_groups(ships, bundled=False)
         hub_groups = shipment_groups(ships, bundled=p["bundling"])
@@ -423,6 +449,7 @@ with tabs[2]:
             folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(mm)
 
         for chain, results, depot, analytic, vehicle_item, color in chains:
+            is_hub = chain == "Hub"
             tours = sum(rr.tours for rr in results.values())
             visits = sum(len(rr.stops) - 2 * len(rr.transfer_stops) for rr in results.values())
             missed = sum(len(rr.unserved) - 2 * len(rr.unserved_transfers) for rr in results.values())
@@ -430,7 +457,6 @@ with tabs[2]:
             complete = visits > 0 and eup > 0 and all(not rr.unserved for rr in results.values())
             routed_vehicle = sum(rr.cost for rr in results.values()) / eup if eup else None
             analytic_vehicle = analytic.items_per_eup()[vehicle_item] if analytic.feasible else None
-            is_hub = chain == "Hub"
             if complete:
                 cost = routed_chain_cost(results, analytic, p, CST)
                 if transfer_costs:
@@ -465,6 +491,7 @@ with tabs[2]:
                 missed_deliveries = [k for k in rr.unserved if k not in transfer_nodes]
                 statuses.append({"Kette": chain, "Gruppe": group, "Plan": rr.status,
                                  "Solver": rr.solver_status.removeprefix("ROUTING_") or "–",
+                                 "Distanzmatrix": rr.matrix_source or "–",
                                  "Nicht bediente Lieferstopps": len(missed_deliveries)})
                 for k in missed_deliveries:
                     stop = rr.stops[k]
@@ -475,8 +502,11 @@ with tabs[2]:
                     points = [depot_point] + [(rr.stops[k].lat, rr.stops[k].lon) for k in route.stops] + [depot_point]
                     vehicle = VEHICLE_LABELS[route.vehicle]
                     tooltip = f"{chain} · {group} · Tour {i} · {vehicle} · {fmt_h(route.start_h)}–{fmt_h(route.end_h)}"
-                    folium.PolyLine(points, color=color, weight=3, opacity=0.8,
-                                    dash_array=None if is_hub else "7 5", tooltip=tooltip).add_to(layer)
+                    for line, measured in road_network().geometry(points):
+                        source = "OSRM" if measured else "Näherung"
+                        folium.PolyLine(line, color=color, weight=3, opacity=0.8,
+                                        dash_array=None if measured else "7 5",
+                                        tooltip=f"{tooltip} · {source}").add_to(layer)
                     for point in points[1:-1]:
                         folium.CircleMarker(point, radius=3, color=color, fill=True, tooltip=tooltip).add_to(layer)
                     route_rows.append({"Kette": chain, "Gruppe": group, "Tour": i, "Fahrzeug": vehicle,
@@ -518,18 +548,18 @@ with tabs[2]:
                 st.info("Für einen Schätzwert braucht der Hub vollständige Touren mit Verbindungen zwischen Stopps.")
             else:
                 k_param = PARAMS["k_tsp"]
-                step_count = round((k_fit - k_param.min) / k_param.step)
-                slider_k = round(min(k_param.max, max(k_param.min, k_param.min + step_count * k_param.step)), 10)
+                slider_k = slider_value("k_tsp", k_fit)
                 local_km = sum(rr.local_km for rr in hub_results.values())
                 analytic_km = sum(block.km_local for block in hub.blocks)
                 st.write(f"Lokale km · OR-Tools {chf(local_km)} · Analytik {chf(analytic_km)}  "
                          f"\nGeschätzt k = {chf(k_fit, 3)} · Regler {chf(p['k_tsp'])}")
                 if not k_param.min <= k_fit <= k_param.max:
                     st.caption(f"Der Regler übernimmt den nächsten zulässigen Wert ({chf(slider_k)}).")
-                st.button("k übernehmen", on_click=apply_routing_k, args=(slider_k,))
+                st.button("k übernehmen", on_click=apply_param, args=("k_tsp", slider_k))
 
         render_transfer_plan(R.transfers, p, hub_results, mm)
         folium.LayerControl().add_to(mm)
+        st.caption(f"{GEOMETRY_LEGEND} · Orange = Strasse · Blau = Hub")
         st_folium(mm, height=520, use_container_width=True, returned_objects=[], key="routing_comparison")
         if route_rows:
             st.dataframe(pd.DataFrame(route_rows), hide_index=True, width="stretch")

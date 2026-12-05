@@ -222,6 +222,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Local OSRM routing cache
+cst/assets/osrm_local.json
+
 # firstmate agent distro (separate repo)
 firstmate/
 
