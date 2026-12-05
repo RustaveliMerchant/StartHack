@@ -39,6 +39,7 @@ from cst.static_params import render_static_table, split_params, static_values
 from cst.ui_sim import render_sim_tab
 from cst.wtp_ui import render_wtp_tab
 from cst.revenue_ui import render_revenue_tab
+from cst.retail_ui import render_retail_tab
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
@@ -333,7 +334,7 @@ render_comparison_banner(CMP)
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
                 "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
                 "📍 Destinationen", "🏭 Hub-Simulation", "💰 Zahlungsbereitschaft", "🧾 Zusatzerträge",
-                "📊 Backtest Verkehr"])
+                "📊 Backtest Verkehr", "🏬 Grossverteiler"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -840,3 +841,6 @@ with tabs[9]:
 
 with tabs[10]:
     render_backtest_tab(p, CST, ch, dh, ships, main_haul)
+
+with tabs[11]:
+    render_retail_tab(p, CST, ch)
