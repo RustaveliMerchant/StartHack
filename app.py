@@ -23,9 +23,9 @@ from cst.demand import SHIPPER_LABELS, WINDOW_LABELS, build_shipments, merge_by_
 from cst.destinations import (filter_shipments, render_destination_picker, render_selected_routes,
                               solve_selected)
 from cst.drivers import DRIVER_PARAMS, drivers_from_routes
-from cst.geo import kreis4_area_km2, kreis4_boundary
+from cst.geo import DEFAULT_DISTRICTS, ZURICH_DISTRICTS, delivery_area_km2, district_boundary
 from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_candidate,
-                          evaluate_candidates)
+                          evaluate_candidates, read_reference_route, route_access_km)
 from cst.chains import road_view
 from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehicle_spec
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
@@ -128,11 +128,11 @@ STATIC_VALUES = cached_static_values(CST.source_file)
 
 # --------------------------------------------------------------------------- sidebar
 st.sidebar.title("🚚 CST Letzte Meile")
-st.sidebar.caption(f"Prototyp v{__version__} · Kreis 4 Zürich · Lebensmittelhändler + Restaurants")
+st.sidebar.caption(f"Prototyp v{__version__} · Zürich · Lebensmittelhändler + Restaurants")
 
 SRC_BADGE = {"CST": "🟦 CST", "CST-Spanne": "🟦 CST-Spanne", "Regel": "⚖️ Regel", "Team": "🟩 Team",
              "Annahme": "🟨 Annahme"}
-UI_KEYS = ("p_ring", "main_haul", "ch_key", "dh_choice", "dest_only", "expert_mode")
+UI_KEYS = ("p_ring", "main_haul", "ch_key", "dh_choice", "dest_only", "expert_mode", "delivery_scope", "delivery_districts")
 
 
 def reset_all():
@@ -141,6 +141,8 @@ def reset_all():
     st.session_state["p_ring"] = (ADJUSTABLE["ring_min"].default, ADJUSTABLE["ring_max"].default)
     st.session_state["main_haul"] = SELECTION[MAIN_HAUL]
     st.session_state["ch_key"], st.session_state["dh_choice"] = SELECTION["ch"], SELECTION["dh"]
+    st.session_state["delivery_scope"] = "Kreise auswählen"
+    st.session_state["delivery_districts"] = list(DEFAULT_DISTRICTS)
 
 
 # Widgets in the hidden menu are not drawn on every run. Re-assigning their state keeps
@@ -153,6 +155,7 @@ st.session_state.setdefault("p_ring", (ADJUSTABLE["ring_min"].default, ADJUSTABL
 st.session_state.setdefault("main_haul", SELECTION[MAIN_HAUL])
 st.session_state.setdefault("ch_key", SELECTION["ch"])
 st.session_state.setdefault("dh_choice", SELECTION["dh"])
+st.session_state.setdefault("delivery_districts", list(DEFAULT_DISTRICTS))
 
 
 def param_widget(prm, label: str, help_txt: str, fmt: str | None = None):
@@ -177,9 +180,41 @@ def param_widget(prm, label: str, help_txt: str, fmt: str | None = None):
 
 # --------------------------------------------------------------------------- sidebar
 st.sidebar.title("🚚 CST Letzte Meile")
-st.sidebar.caption(f"v{__version__} · Kreis 4 Zürich · Läden + Restaurants")
+st.sidebar.caption(f"v{__version__} · Zürich · Läden + Restaurants")
 
 p: dict = dict(STATIC_VALUES)
+scope = st.sidebar.radio("Liefergebiet", ["Kreise auswählen", "Ganz Zürich"], key="delivery_scope")
+if scope == "Ganz Zürich":
+    districts = ZURICH_DISTRICTS
+else:
+    districts = tuple(sorted(st.sidebar.multiselect(
+        "Zürcher Stadtkreise", ZURICH_DISTRICTS,
+        format_func=lambda district: f"Kreis {district}", key="delivery_districts",
+    )))
+if not districts:
+    st.info("Wähle mindestens einen Stadtkreis oder ganz Zürich.")
+    st.stop()
+p["delivery_districts"] = districts
+area = delivery_area_km2(districts)
+district_rings = [ring for district in districts for ring in district_boundary(district)]
+
+dh_choice = st.sidebar.selectbox(
+    "Distributionshub", ["auto", "route", *DH_CANDIDATES], key="dh_choice",
+    format_func=lambda key: DH_CANDIDATES[key].name if key in DH_CANDIDATES else
+    {"auto": "Automatisch nach Kosten", "route": "Aus bestehender Route"}[key],
+)
+reference_route = None
+if dh_choice == "route":
+    route_file = st.sidebar.file_uploader("Bestehende Route (GeoJSON)", type=["geojson", "json"])
+    if route_file is None:
+        st.info("Lade eine bestehende Route als GeoJSON-LineString hoch, um einen Hub auszuwählen.")
+        st.stop()
+    try:
+        reference_route = read_reference_route(route_file.getvalue())
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
+
 for section, quicks in QUICK_SECTIONS:
     st.sidebar.markdown(f"**{section}**")
     for q in quicks:
@@ -206,9 +241,6 @@ if expert:
     st.sidebar.button("↺ Alles auf Startwerte", width="stretch", on_click=reset_all)
     st.sidebar.selectbox("Konsolidierungshub", list(CONSOLIDATION_HUBS), key="ch_key",
                          format_func=lambda k: CONSOLIDATION_HUBS[k].name)
-    st.sidebar.selectbox("Distributionshub", ["auto"] + list(DH_CANDIDATES), key="dh_choice",
-                         format_func=lambda k: "🔎 automatisch (optimal im Ring)" if k == "auto"
-                         else DH_CANDIDATES[k].name)
 for group in GROUPS:
     group_params = [x for x in ADJUSTABLE.values() if x.group == group and x.key not in QUICK_PARAM_KEYS]
     if not group_params:
@@ -226,7 +258,7 @@ if expert:
     with st.sidebar.expander("📌 Feste CST-Werte (Datenpaket)"):
         st.caption("Direkt aus dem CST-Datenpaket gelesen, daher nicht einstellbar.")
         render_static_table(PARAMS, CST)
-ch_key, dh_choice = st.session_state["ch_key"], st.session_state["dh_choice"]
+ch_key = st.session_state["ch_key"]
 only_selection = st.session_state.get("dest_only", False)
 
 ch = CONSOLIDATION_HUBS[ch_key]
@@ -240,7 +272,18 @@ if not ships:
     st.stop()
 cands = evaluate_candidates(p, CST, ch, ships)
 best_auto = best_candidate(cands, p["enforce_ring"])
-if dh_choice == "auto":
+route_distances = {}
+if reference_route:
+    route_distances = {r.key: route_access_km(r.loc, reference_route, p["city_detour"]) for r in cands}
+    eligible = [r for r in cands if r.in_ring or not p["enforce_ring"]]
+    if not eligible:
+        st.error("Kein Distributionshub-Kandidat erfüllt die Ring-Bedingung. Ring lockern oder abschalten.")
+        st.stop()
+    dh_key = min(eligible, key=lambda r: (not r.feasible, route_distances[r.key], r.hub_per_eup)).key
+    if not any(r.feasible for r in eligible):
+        st.warning("Die Hub-Kette ist bei allen zulässigen Kandidaten nicht lieferfähig. "
+                   "Angezeigt wird der Kandidat mit der kürzesten Routenanbindung.")
+elif dh_choice == "auto":
     if best_auto:
         dh_key = best_auto.key
     else:
@@ -369,9 +412,18 @@ with tabs[1]:
         zoom_city = view.startswith("Zürich")
         m = folium.Map(location=[47.38, 8.51] if zoom_city else [47.34, 8.15],
                        zoom_start=13 if zoom_city else 9, tiles="OpenStreetMap")
-        for ring in kreis4_boundary():
+        for ring in district_rings:
             folium.Polygon(ring, color="#444", weight=2, fill=True, fill_opacity=0.04,
-                           tooltip="Kreis 4 (Liefergebiet)").add_to(m)
+                           tooltip="Liefergebiet").add_to(m)
+        if zoom_city:
+            m.fit_bounds([point for ring in district_rings for point in ring]
+                         + [(dh.lat, dh.lon)] + (reference_route or []))
+        if reference_route:
+            folium.PolyLine(reference_route, color="#166d85", weight=4,
+                            tooltip="Bestehende Route").add_to(m)
+            for endpoint in (reference_route[0], reference_route[-1]):
+                folium.PolyLine([(dh.lat, dh.lon), endpoint], color="#166d85", dash_array="6",
+                                tooltip="Hub-Anbindung (schematisch)").add_to(m)
         for rad, dash in ((p["ring_min"], "6"), (p["ring_max"], "6")):
             folium.Circle([ch.lat, ch.lon], radius=rad * 1000, color="#c00000", weight=2, fill=False,
                           dash_array=dash, tooltip=f"{rad} km um {ch.name}").add_to(m)
@@ -405,7 +457,7 @@ with tabs[1]:
         st.caption("🔵 Händler · 🟠 Restaurants · Kreise = Hub-Kandidaten (grün = günstig, rot = teuer, "
                    "grau = Hub-Kette nicht lieferfähig, blass = "
                    "ausserhalb Ring) · rote Ringe = 45/55 km um den Konsolidierungshub · lila = Funicular. "
-                   "Kartendaten © OpenStreetMap-Mitwirkende.")
+                   "Kundenstandorte © OpenStreetMap-Mitwirkende (ODbL) · Kreisgrenzen Stadt Zürich / OSM.")
     with c2:
         st.subheader("Bewertung der Hub-Kandidaten")
         cdf = pd.DataFrame([{
@@ -415,10 +467,18 @@ with tabs[1]:
             "X max": price_label(r.x_max),
             "Durchlaufzeit h": round(r.lead_time_h, 2) if r.lead_time_h is not None else None}
             for r in sorted(cands, key=lambda r: (not r.feasible, r.hub_per_eup))])
-        st.dataframe(cdf, hide_index=True, width="stretch", height=400)
-        if best_auto:
+        if reference_route:
+            cdf["Anbindung ca. [km]"] = [
+                round(route_distances[r.key], 2)
+                for r in sorted(cands, key=lambda r: (not r.feasible, r.hub_per_eup))
+            ]
+            st.success(f"Routenbasierte Wahl: **{dh.name}** · "
+                       f"ca. {chf(route_distances[dh_key], 2)} km für An- und Rückfahrt")
+            st.caption("Anbindung geschätzt aus Luftlinie × Umwegfaktor. Die hochgeladene Route dient als Vorlage.")
+        if best_auto and not reference_route:
             st.success(f"Optimal im Ring: **{best_auto.loc.name}** – Hub-Kette CHF {chf(best_auto.hub_per_eup)}/EUP, "
                        f"X max: {price_label(best_auto.x_max)}")
+        st.dataframe(cdf, hide_index=True, width="stretch", height=400)
         eligible = [r for r in cands if r.feasible and (r.in_ring or not p["enforce_ring"])]
         inner = [r for r in eligible if r.loc.kind == "inner_city"]
         edge = [r for r in eligible if r.loc.kind == "city_edge"]
@@ -454,7 +514,7 @@ with tabs[2]:
 
     with st.expander("Umwegfaktoren aus dem Strassennetz"):
         unique_stops = list(dict.fromkeys((stop.lat, stop.lon) for stop in ships))
-        city_fit, road_fit = detour_factors((ch.lat, ch.lon), unique_stops)
+        city_fit, road_fit = detour_factors((ch.lat, ch.lon), unique_stops, fetch=districts == DEFAULT_DISTRICTS)
         st.caption("Stadt: Verbindungen zwischen Kunden. Strasse: Hin- und Rückwege zum Konsolidierungshub. "
                    "Jeweils Summe der OSRM-km geteilt durch Summe der entsprechenden Luftlinien-km.")
         for column, key, label, fit in zip(st.columns(2), ("city_detour", "road_detour"),
@@ -489,7 +549,7 @@ with tabs[2]:
                 for label, stops in road_groups.items()
             }
 
-        dedicated_road = road_chain(ships, ch, road_view(p | {"road_shared": False}), CST, kreis4_area_km2())
+        dedicated_road = road_chain(ships, ch, road_view(p | {"road_shared": False}), CST, area)
         transfer_costs = R.transfer_costs
         if transfer_costs:
             dedicated_road.items[ROAD_TRANSFER_ITEM] = transfer_costs.courier_cost
@@ -501,8 +561,9 @@ with tabs[2]:
         complete_costs = {}
         statuses, unserved_rows, route_rows = [], [], []
         mm = folium.Map(location=[dh.lat, dh.lon], zoom_start=14, tiles="OpenStreetMap")
-        for ring in kreis4_boundary():
+        for ring in district_rings:
             folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(mm)
+        mm.fit_bounds([point for ring in district_rings for point in ring] + [(dh.lat, dh.lon)])
 
         for chain, results, depot, analytic, vehicle_item, color in chains:
             is_hub = chain == "Hub"
@@ -588,7 +649,7 @@ with tabs[2]:
                        "Kalibrierung benötigen vollständige Bedienung der jeweils verwendeten Kette.")
             st.dataframe(pd.DataFrame(unserved_rows), hide_index=True, width="stretch")
 
-        k_fit = calibrate_k(p, ships, hub_results) if hub_is_reference else None
+        k_fit = calibrate_k(p, ships, hub_results, area_km2=area) if hub_is_reference else None
         with st.expander("Daganzo-Kalibrierung", expanded=True):
             st.latex(r"k = \frac{L_{\mathrm{lokal,\ OR\text{-}Tools}}}"
                      r"{f_{\mathrm{Stadt}} \sum_g \sqrt{n_g A}}")
@@ -732,7 +793,7 @@ with tabs[4]:
     if X is None:
         st.info("Durchlaufzeit und öffentlicher Nutzen im Kettenvergleich entfallen, "
                 "da mindestens eine Kette nicht lieferfähig ist.")
-    st.subheader("Öffentlicher Nutzen (pro Tag, Kreis 4)")
+    st.subheader("Öffentlicher Nutzen (pro Tag im Liefergebiet)")
     if X is not None:
         c1, c2, c3 = st.columns(3)
         c1.metric("Fahrzeugtouren in der Stadt", f"{hub.city_tours_day}",
@@ -766,7 +827,7 @@ with tabs[6]:
     st.toggle("Ganzes Modell nur mit dieser Auswahl rechnen", key="dest_only",
               help="Kosten, Hub-Wahl und X max gelten dann nur für die ausgewählten Kunden. "
                    "Ohne Auswahl werden alle Kunden gerechnet.")
-    selected = render_destination_picker(all_ships, key="dest")
+    selected = render_destination_picker(all_ships, key="dest", district_rings=district_rings)
     fleet_keys = st.session_state.get(f"p_{PARAMS['routing_hub_fleet'].key}") or [p["lm_vehicle"]]
     dest_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys))
     st.caption(f"Depot: **{dh.name}** · Flotte: {', '.join(VEHICLE_LABELS[k] for k in sorted(fleet_keys))} "
@@ -783,7 +844,7 @@ with tabs[6]:
                                           solve=cached_vrptw, earliest_load_h=earliest_load_h))
     stored = st.session_state.get("dest_routes")
     if stored and stored[0] == dest_plan:
-        render_selected_routes(dh, stored[1])
+        render_selected_routes(dh, stored[1], district_rings=district_rings)
     elif stored:
         st.caption("Auswahl oder Toureneinstellungen geändert – Route neu berechnen.")
 

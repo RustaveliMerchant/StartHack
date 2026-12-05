@@ -21,3 +21,17 @@ Matrix der Zahlungsbereitschaft je Kundensegment (Tab «💰 Zahlungsbereitschaf
 CST-Daten werden zur Laufzeit aus der lokalen Excel-Datei gelesen (siehe `cst/cst_data.py`). Die CST-Dateien nur für den Hack verwenden und nach dem Event löschen.
 
 **Neu in v1.1.0:** CST-Datenwerte sind fix statt einstellbar (`cst/static_params.py`), Destinationen lassen sich auf der Karte auswählen und routen (`cst/destinations.py`), Fahrerbedarf mit Fahrtenlimit (`cst/drivers.py`) und ein ständig sichtbarer Vergleich mit dem direkten LKW (`cst/baseline.py`). Integrationsnotizen: `docs/integration-*.md`.
+
+### Liefergebiet und Distributionshub
+
+Unter **Liefergebiet** einen oder mehrere Stadtkreise wählen oder mit **Ganz Zürich**
+alle zwölf einbeziehen. Die Kreisgrenzen stammen von der [Stadt Zürich](https://www.stadt-zuerich.ch/geodaten/download/Stadtkreise)
+und für Kreis 4 aus dem ursprünglichen OSM-Datensatz des Prototyps. Die Kundenstandorte
+stammen von [OpenStreetMap-Mitwirkenden](https://www.openstreetmap.org/copyright) (ODbL).
+
+Unter **Distributionshub** einen Standort festlegen und im Tab **Touren (OR-Tools)**
+die Lieferungen ab diesem Depot planen. Bei **Aus bestehender Route** eine GeoJSON-Datei
+mit einer WGS84-LineString hochladen. Die App wählt einen lieferfähigen Hub mit möglichst
+kurzer Anfahrt zum Start und Rückfahrt ab dem Ende. Sie schätzt die beiden Strecken
+mit Luftlinie und Umwegfaktor und berücksichtigt den Distanzring, wenn er aktiv ist.
+Die Karte zeigt die hochgeladene Route mit ihrer schematischen Hub-Anbindung.

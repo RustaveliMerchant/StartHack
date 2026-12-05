@@ -186,9 +186,9 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         # ---------------- Szenario ----------------
         Param("share_grocers", "Teilnahme kleine Lebensmittelhändler", "Szenario & Nachfrage", 60,
               "%", 0, 100, 5, "Annahme",
-              "Anteil der kleinen Händler in Kreis 4 (OSM, ohne grosse Ketten), die beliefert werden."),
+              "Anteil der kleinen Händler im Liefergebiet (OSM, ohne grosse Ketten), die beliefert werden."),
         Param("share_restaurants", "Teilnahme Restaurants", "Szenario & Nachfrage", 30,
-              "%", 0, 100, 5, "Annahme", "Anteil der Restaurants in Kreis 4 (OSM), die beliefert werden."),
+              "%", 0, 100, 5, "Annahme", "Anteil der Restaurants im Liefergebiet (OSM), die beliefert werden."),
         Param("eup_grocer", "Paletten pro Stopp – Händler", "Szenario & Nachfrage", 1.0,
               "EUP/Tag", 0.1, 4.0, 0.1, "Annahme",
               "Tägliche Abgabemenge pro kleinem Händler (Datenpaket Blatt 7: eigene Annahme)."),
@@ -249,8 +249,8 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "(Nachtfahrverbot), Lieferwagen auch früher. Unabhängig von der CST-Kette."),
         Param("road_shared", "Anfahrt anteilig: LKW bedient auf derselben Fahrt weitere Kunden",
               "Strasse (direkter LKW)", True, kind="toggle", source="Annahme",
-              note="Faire Baseline: Anfahrtskosten nur für den Anteil des LKW, den Kreis 4 belegt "
-                   "(max. aus Lade- und Zeitanteil). Aus = LKW fährt nur für Kreis 4."),
+              note="Faire Baseline: Anfahrtskosten nur für den Anteil des LKW, den das Liefergebiet belegt "
+                   "(max. aus Lade- und Zeitanteil). Aus = LKW fährt nur für das Liefergebiet."),
         Param("road_fill", "Auslastung LKW (bei anteiliger Anfahrt)", "Strasse (direkter LKW)", 80, "%",
               30, 100, 5, "Annahme", "Durchschnittliche Auslastung eines Stückgut-LKW."),
         Param("road_detour", "Umwegfaktor Strasse (Strecke/Luftlinie)", "Strasse (direkter LKW)", 1.25,

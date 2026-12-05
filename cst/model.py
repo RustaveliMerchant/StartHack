@@ -4,7 +4,7 @@ The closed-form cost formulas use cached OSRM distances when available.
 See docs/version-1.0.1.md and docs/v1.2-real-roads.md.
 
 Chains (system boundary of the case, rule 3):
-    Road  : consolidation hub (CH) --truck--> customers in Kreis 4
+    Road  : consolidation hub (CH) --truck--> customers in the selected delivery area
     CST   : CH --funicular (main haul, X CHF/EUP)--> distribution hub (DH)
             --handling--> last mile --> customers
 
@@ -21,7 +21,7 @@ import numpy as np
 
 from .cst_data import CSTData
 from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
-from .geo import centroid, haversine_km, kreis4_area_km2
+from .geo import DEFAULT_DISTRICTS, centroid, delivery_area_km2, haversine_km
 from .chains import hub_view, road_view
 from .params import MIN_DH_HANDLING_STEPS, container_unload_components
 from .roadnet import air_distances, road_network
@@ -548,7 +548,7 @@ def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
              ships: list[Shipment] | None = None) -> ScenarioResult:
     if ships is None:
         ships = build_shipments(p)
-    area = kreis4_area_km2()
+    area = delivery_area_km2(p.get("delivery_districts", DEFAULT_DISTRICTS))
     # Each chain only sees its own and the shared values (cst.chains).
     road = road_chain(ships, ch, road_view(p), cst, area)
     hub = hub_chain(ships, ch, dh, hub_view(p), cst, area)

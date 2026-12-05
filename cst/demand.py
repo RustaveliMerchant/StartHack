@@ -1,7 +1,7 @@
-"""Customers and shipments for the Kreis 4 scenario.
+"""Customers and shipments for the Zurich delivery area.
 
 Customers are real points of interest from OpenStreetMap (© OpenStreetMap contributors,
-ODbL), cached in ``cst/assets/osm_kreis4_pois.json``:
+ODbL), cached in the Kreis 4 and Zurich POI assets:
 
 * small grocers: shop=convenience|greengrocer|butcher|deli|cheese|beverages|bakery|
   supermarket|farm|frozen_food|seafood **without** a big-chain brand
@@ -23,7 +23,7 @@ import json
 from dataclasses import dataclass
 from functools import lru_cache
 
-from .geo import ASSETS, in_kreis4
+from .geo import ASSETS, DEFAULT_DISTRICTS, in_kreis4
 
 BIG_CHAINS = ("coop", "migros", "denner", "lidl", "aldi", "spar", "volg", "avec", "migrolino",
               "k kiosk", "manor", "globus", "jelmoli", "landi", "aperto", "primo")
@@ -89,10 +89,29 @@ def load_pois() -> tuple[POI, ...]:
     return tuple(sorted(out.values(), key=lambda p: p.osm_id))
 
 
+@lru_cache(maxsize=1)
+def _zurich_pois() -> dict[str, list]:
+    return json.loads((ASSETS / "zurich_pois.json").read_text())
+
+
+@lru_cache(maxsize=64)
+def district_pois(districts: tuple[int, ...]) -> tuple[POI, ...]:
+    if districts == DEFAULT_DISTRICTS:
+        return load_pois()
+    pois = {poi.osm_id: poi for poi in load_pois()} if 4 in districts else {}
+    for district in districts:
+        if district == 4:
+            continue
+        for oid, name, lat, lon, kind in _zurich_pois()[str(district)]:
+            segment = "restaurant" if kind == "restaurant" else "grocer"
+            pois.setdefault(oid, POI(oid, name, lat, lon, segment, kind))
+    return tuple(sorted(pois.values(), key=lambda poi: poi.osm_id))
+
+
 def select_customers(p: dict) -> list[POI]:
     """Participating customers, chosen deterministically by hash rank."""
     chosen = []
-    for poi in load_pois():
+    for poi in district_pois(p.get("delivery_districts", DEFAULT_DISTRICTS)):
         share = p["share_grocers"] if poi.segment == "grocer" else p["share_restaurants"]
         if _u(poi.osm_id, "participation") < share / 100.0:
             chosen.append(poi)

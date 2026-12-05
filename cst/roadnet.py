@@ -229,7 +229,10 @@ def road_matrix(depot: Point, stops: list[Point], depot_detour: float, city_deto
                 *, network: RoadNetwork | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Solver matrix of road km and OSRM seconds where available."""
     points = [depot, *stops]
-    km, seconds = (network or road_network()).table(points, points)
+    net = network or road_network()
+    # Keep citywide all-pairs jobs from flooding the public demo server.
+    fetch = net.base_url != DEFAULT_URL or len(points) <= 250
+    km, seconds = net.table(points, points, fetch=fetch)
     estimated = air_distances(points, points) * city_detour
     air_depot = air_distances([depot], points)[0] * depot_detour
     estimated[0, :] = estimated[:, 0] = air_depot
@@ -237,13 +240,13 @@ def road_matrix(depot: Point, stops: list[Point], depot_detour: float, city_deto
 
 
 def detour_factors(depot: Point, stops: list[Point], *,
-                   network: RoadNetwork | None = None) -> tuple[float | None, float | None]:
+                   network: RoadNetwork | None = None, fetch: bool = True) -> tuple[float | None, float | None]:
     """Distance-weighted ratios for city pairs and both directions to the depot."""
     net = network or road_network()
-    city_km, _ = net.table(stops, stops)
+    city_km, _ = net.table(stops, stops, fetch=fetch)
     city_air = air_distances(stops, stops)
-    to_km, _ = net.table([depot], stops)
-    from_km, _ = net.table(stops, [depot])
+    to_km, _ = net.table([depot], stops, fetch=fetch)
+    from_km, _ = net.table(stops, [depot], fetch=fetch)
     depot_air = air_distances([depot], stops)[0]
 
     def ratio(km, air):
