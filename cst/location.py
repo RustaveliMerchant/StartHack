@@ -53,8 +53,8 @@ class CandidateResult:
     dist_ch_km: float
     in_ring: bool
     hub_per_eup: float
-    x_max: float
-    lead_time_h: float
+    x_max: float | None
+    lead_time_h: float | None
     feasible: bool
 
 

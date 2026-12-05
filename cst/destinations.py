@@ -47,7 +47,7 @@ def toggle(selection: set[str], customer: str) -> set[str]:
 
 def solve_selected(p: dict, depot: Location, ships_selected: list[Shipment],
                    fleet: VehicleSpec | tuple[VehicleSpec, ...], time_limit_s: float,
-                   solve=solve_vrptw) -> dict[str, RoutingResult]:
+                   solve=solve_vrptw, *, earliest_load_h: float | None = None) -> dict[str, RoutingResult]:
     """Tours from the depot for the selected shipments only.
 
     Groups follow the hub logic (bundled or per shipper, ``p["bundling"]``);
@@ -58,7 +58,8 @@ def solve_selected(p: dict, depot: Location, ships_selected: list[Shipment],
     if not groups:
         return {}
     fleet = (fleet,) if isinstance(fleet, VehicleSpec) else tuple(fleet)
-    return solve_hub_routes(p, depot, groups, fleet, time_limit_s / len(groups), solve=solve)
+    return solve_hub_routes(p, depot, groups, fleet, time_limit_s / len(groups),
+                            earliest_load_h=earliest_load_h, solve=solve)
 
 
 def route_rows(results: dict[str, RoutingResult]) -> list[dict]:

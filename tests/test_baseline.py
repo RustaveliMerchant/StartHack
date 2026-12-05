@@ -43,3 +43,16 @@ def test_negative_break_even_with_default_price():
     assert cmp.x_max == -2
     assert cmp.hub_with_haul == cmp.hub
     assert cmp.delta.percent == 25
+
+
+def test_infeasible_chain_has_no_cost_comparison():
+    result = scenario(100, 80)
+    result.road.feasible = False
+    result.road.lead_time_h = None
+
+    cmp = compare(result, P, 2)
+
+    assert not cmp.road.feasible
+    assert cmp.hub.feasible
+    assert cmp.road.lead_time_h is None
+    assert cmp.x_max is cmp.delta is cmp.delta_with_haul is None
