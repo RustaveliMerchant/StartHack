@@ -8,7 +8,7 @@ from typing import Iterable, Literal
 from .cst_data import CSTData
 from .demand import Shipment
 
-Evidence = Literal["CST-Daten", "abgeleitet", "Annahme", "Interview offen"]
+Evidence = Literal["abgeleitet", "Annahme"]
 WTP_GROUP = "Zahlungsbereitschaft"
 
 

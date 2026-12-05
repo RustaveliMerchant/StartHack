@@ -10,8 +10,7 @@ from .cst_data import CSTData
 from .demand import Shipment
 from .wtp import FEATURES, SEGMENTS, Cell, aggregate, build_matrix, sensitivity
 
-EVIDENCE_BADGES = {"CST-Daten": "◆ CST-Daten", "abgeleitet": "◈ abgeleitet",
-                   "Annahme": "○ Annahme", "Interview offen": "◇ Interview offen"}
+EVIDENCE_BADGES = {"abgeleitet": "◈ abgeleitet", "Annahme": "○ Annahme"}
 INTERVIEW_CONTEXT = {
     "grocer": "Beziehe den Gegenwert auf den Wareneingang vor der Ladenöffnung und den Platz im Laden.",
     "restaurant": "Beziehe den Gegenwert auf Küchenvorbereitung, Personal und Platz im Betrieb.",
