@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -23,6 +24,9 @@ from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
 from .geo import centroid, haversine_km, kreis4_area_km2
 from .params import KH_READY_H, MIN_DH_HANDLING_STEPS, container_unload_components
 from .roadnet import air_distances, road_network
+
+if TYPE_CHECKING:
+    from .transfers import Transfer, TransferCosts
 
 
 # --------------------------------------------------------------------------- helpers
@@ -462,6 +466,8 @@ class ScenarioResult:
     ch: Location
     dh: Location
     ships: list[Shipment]
+    transfers: list[Transfer] = field(default_factory=list)
+    transfer_costs: TransferCosts | None = None
 
     @property
     def x_max(self) -> float | None:
@@ -478,7 +484,22 @@ def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
     area = kreis4_area_km2()
     road = road_chain(ships, ch, p, cst, area)
     hub = hub_chain(ships, ch, dh, p, cst, area)
-    return ScenarioResult(road, hub, ch, dh, ships)
+    result = ScenarioResult(road, hub, ch, dh, ships)
+    if p.get("transfer_share", 0):
+        from .transfers import (COURIER_VEHICLE, HUB_TRANSFER_ITEM, ROAD_TRANSFER_ITEM,
+                                build_transfers, estimate_transfer_costs)
+
+        result.transfers = build_transfers(ships, dh, p)
+        if result.transfers:
+            costs = result.transfer_costs = estimate_transfer_costs(result.transfers, p, cst)
+            hub.items[HUB_TRANSFER_ITEM] = costs.hub_cost
+            road.items[ROAD_TRANSFER_ITEM] = costs.courier_cost
+            hub.city_vehicle_km_day += costs.hub_km
+            road.city_vehicle_km_day += costs.courier_km
+            hub.co2_kg_day += _vehicle_co2(p["lm_vehicle"], costs.hub_km, p)
+            road.co2_kg_day += _vehicle_co2(COURIER_VEHICLE, costs.courier_km, p)
+            road.city_tours_day += len(result.transfers)
+    return result
 
 
 def x_max_for(p: dict, cst: CSTData, ch: Location, dh: Location) -> float | None:

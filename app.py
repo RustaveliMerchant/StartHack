@@ -28,6 +28,8 @@ from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehi
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
 from cst.roadnet import ATTRIBUTION, GEOMETRY_LEGEND, detour_factors, road_network
 from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
+from cst.transfer_ui import render_transfer_costs, render_transfer_plan
+from cst.transfers import ROAD_TRANSFER_ITEM
 from cst.static_params import render_static_table, split_params, static_values
 from cst.ui_sim import render_sim_tab
 
@@ -40,16 +42,19 @@ def chf(x: float, d: int = 2) -> str:
 
 @st.cache_data(show_spinner=False, max_entries=128, ttl=300)
 def cached_routing_job(depot, stops, fleet, settings, depot_detour, depot_speed,
-                       earliest_dep, load_h, time_limit_s):
+                       earliest_dep, load_h, time_limit_s, transfers):
     return solve_vrptw(depot, list(stops), fleet, dict(settings), depot_detour=depot_detour,
                        depot_speed=depot_speed, earliest_dep=earliest_dep, load_h=load_h,
-                       time_limit_s=time_limit_s)
+                       time_limit_s=time_limit_s, transfers=transfers)
 
 
-def cached_vrptw(depot, stops, fleet, p, *, depot_detour, depot_speed, earliest_dep, load_h, time_limit_s):
+def cached_vrptw(depot, stops, fleet, p, *, depot_detour, depot_speed, earliest_dep, load_h, time_limit_s,
+                 transfers=()):
     settings = tuple((key, p[key]) for key in SOLVER_PARAMS)
+    if transfers:
+        settings += (("handling_min_per_eup", p["handling_min_per_eup"]),)
     return cached_routing_job(depot, tuple(stops), fleet, settings, depot_detour, depot_speed,
-                              earliest_dep, load_h, time_limit_s)
+                              earliest_dep, load_h, time_limit_s, transfers)
 
 
 def routed_chain_cost(results, analytic, p, cst):
@@ -271,6 +276,7 @@ with tabs[0]:
                        f"{hub.extra['steps']} DH-Umschläge · "
                        f"Fläche {chf(hub.extra['area_m2'], 0)} m² à {chf(hub.extra['m2_cost'], 0)} CHF/m²·a")
 
+    render_transfer_costs(R)
     st.subheader("Touren je Zeitfenster (analytisch)")
     rows = []
     for chain in (road, hub):
@@ -416,7 +422,8 @@ with tabs[2]:
         delta_note = "" if hub_is_reference else f" · Hub gegen Referenz {VEHICLE_LABELS[p['lm_vehicle']]}"
         with st.spinner("Touren für Hub und Strasse berechnen …"):
             hub_results = solve_hub_routes(p, dh, hub_groups, hub_fleet, group_budget,
-                                           earliest_load_h=hub.extra["earliest_load_h"], solve=cached_vrptw)
+                                           earliest_load_h=hub.extra["earliest_load_h"], solve=cached_vrptw,
+                                           transfers=R.transfers)
             road_results = {
                 label: cached_vrptw(
                     (ch.lat, ch.lon), stops, road_fleet, p, depot_detour=p["road_detour"],
@@ -427,6 +434,9 @@ with tabs[2]:
             }
 
         dedicated_road = road_chain(ships, ch, p | {"road_shared": False}, CST, kreis4_area_km2())
+        transfer_costs = R.transfer_costs
+        if transfer_costs:
+            dedicated_road.items[ROAD_TRANSFER_ITEM] = transfer_costs.courier_cost
         chains = [
             ("Strasse", road_results, ch, dedicated_road, "Fahrzeug: Fahrt & Stunden", "#a24f06"),
             ("Hub", hub_results, dh, hub, "Letzte Meile: Fahrt & Stunden", "#166d85"),
@@ -439,15 +449,19 @@ with tabs[2]:
             folium.Polygon(ring, color="#444", weight=1, fill=False).add_to(mm)
 
         for chain, results, depot, analytic, vehicle_item, color in chains:
+            is_hub = chain == "Hub"
             tours = sum(rr.tours for rr in results.values())
-            visits = sum(len(rr.stops) for rr in results.values())
-            missed = sum(len(rr.unserved) for rr in results.values())
+            visits = sum(len(rr.stops) - 2 * len(rr.transfer_stops) for rr in results.values())
+            missed = sum(len(rr.unserved) - 2 * len(rr.unserved_transfers) for rr in results.values())
             eup = sum(rt.eup for rr in results.values() for rt in rr.routes)
-            complete = visits > 0 and missed == 0 and eup > 0
+            complete = visits > 0 and eup > 0 and all(not rr.unserved for rr in results.values())
             routed_vehicle = sum(rr.cost for rr in results.values()) / eup if eup else None
             analytic_vehicle = analytic.items_per_eup()[vehicle_item] if analytic.feasible else None
             if complete:
-                complete_costs[chain] = routed_chain_cost(results, analytic, p, CST) / eup
+                cost = routed_chain_cost(results, analytic, p, CST)
+                if transfer_costs:
+                    cost += transfer_costs.hub_handling if is_hub else transfer_costs.courier_cost
+                complete_costs[chain] = cost / eup
 
             staff = drivers_from_routes(results, p)
             comparison[chain] = {
@@ -461,7 +475,9 @@ with tabs[2]:
                 "Fahrt & Stunden OR-Tools (CHF/bediente EUP)": chf(routed_vehicle) if eup else "–",
                 "Fahrt & Stunden analytisch (CHF/EUP)": chf(analytic_vehicle) if analytic_vehicle is not None else NOT_DELIVERABLE,
                 f"Δ Fahrt & Stunden OR-Tools − analytisch (CHF/EUP){delta_note}":
-                    f"{routed_vehicle - analytic_vehicle:+.2f}" if complete and analytic_vehicle is not None else "–",
+                    f"{routed_vehicle - analytic_vehicle:+.2f}"
+                    if complete and analytic_vehicle is not None and not (is_hub and transfer_costs)
+                    else "–",
                 "Kettenkosten OR-Tools (CHF/EUP)": chf(complete_costs[chain]) if complete else "–",
                 "Kettenkosten analytisch (CHF/EUP)": chf(analytic.per_eup) if analytic.feasible else NOT_DELIVERABLE,
                 f"Δ Kettenkosten OR-Tools − analytisch (CHF/EUP){delta_note}":
@@ -471,11 +487,13 @@ with tabs[2]:
             folium.Marker([depot.lat, depot.lon], tooltip=depot.name).add_to(layer)
             for label, rr in results.items():
                 group = f"Versender {label}" if label in SHIPPER_LABELS else label
+                transfer_nodes = {k for pair in rr.transfer_stops.values() for k in pair}
+                missed_deliveries = [k for k in rr.unserved if k not in transfer_nodes]
                 statuses.append({"Kette": chain, "Gruppe": group, "Plan": rr.status,
                                  "Solver": rr.solver_status.removeprefix("ROUTING_") or "–",
                                  "Distanzmatrix": rr.matrix_source or "–",
-                                 "Nicht bedient": len(rr.unserved)})
-                for k in rr.unserved:
+                                 "Nicht bediente Lieferstopps": len(missed_deliveries)})
+                for k in missed_deliveries:
                     stop = rr.stops[k]
                     unserved_rows.append({"Kette": chain, "Gruppe": group, "Stopp": stop.name,
                                           "Zeitfenster": WINDOW_LABELS[stop.window], "EUP": round(stop.eup, 3)})
@@ -501,6 +519,9 @@ with tabs[2]:
         st.caption("Strasse mit eigenen Touren pro Versender und voller Anfahrt. Der Hub übernimmt Umschlag und "
                    "Flächenkosten aus dem analytischen Modell. Die Hub-Kettenkosten gelten vor dem Funicular-Hauptlauf. "
                    "Die Hub-Analytik verwendet das Fahrzeug aus dem Regler Letzte Meile.")
+        if transfer_costs:
+            st.caption("Der Kettenvergleich enthält den Rücklaufumschlag. Die Strasse verwendet für die "
+                       "Transfers den analytischen Strassenkurier.")
         if len(complete_costs) == len(chains):
             st.metric("Max. Hauptlauf aus optimierten Touren (CHF/EUP)",
                       chf(complete_costs["Strasse"] - complete_costs["Hub"]))
@@ -517,7 +538,10 @@ with tabs[2]:
                      r"{f_{\mathrm{Stadt}} \sum_g \sqrt{n_g A}}")
             st.caption("Lokale km zählen zwischen Stopps, ohne Depotfahrten. Die Summe verwendet die analytischen "
                        "Versender- und Zeitfenstergruppen und zählt die Stopps vor der Aufteilung grosser Lieferungen.")
-            if not hub_is_reference:
+            if R.transfers:
+                st.info("Für die Kalibrierung den Anteil Kunden mit Abgabe auf 0 % setzen. "
+                        "Die Transferstopps verändern die lokale Fahrstrecke.")
+            elif not hub_is_reference:
                 st.info(f"Die Kalibrierung setzt eine Hub-Flotte nur aus dem Analytik-Fahrzeug "
                         f"{VEHICLE_LABELS[p['lm_vehicle']]} voraus.")
             elif k_fit is None:
@@ -533,6 +557,7 @@ with tabs[2]:
                     st.caption(f"Der Regler übernimmt den nächsten zulässigen Wert ({chf(slider_k)}).")
                 st.button("k übernehmen", on_click=apply_param, args=("k_tsp", slider_k))
 
+        render_transfer_plan(R.transfers, p, hub_results, mm)
         folium.LayerControl().add_to(mm)
         st.caption(f"{GEOMETRY_LEGEND} · Orange = Strasse · Blau = Hub")
         st_folium(mm, height=520, use_container_width=True, returned_objects=[], key="routing_comparison")
@@ -540,6 +565,7 @@ with tabs[2]:
             st.dataframe(pd.DataFrame(route_rows), hide_index=True, width="stretch")
     else:
         st.info("Touren optimieren startet den Vergleich. Danach werden Touren bei geänderten Annahmen neu berechnet.")
+        render_transfer_plan(R.transfers, p)
 
 # =========================================================================== TAB 4
 with tabs[3]:
