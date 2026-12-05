@@ -295,3 +295,55 @@ def retail(s: Setup) -> dict:
         "points": [(st.lon, st.lat, demand[st.osm_id], h.loc.name) for h in b.hubs for st in h.stores],
         "hub_points": [(h.loc.lon, h.loc.lat, h.loc.name, h.eup) for h in b.hubs],
     }
+
+
+# --------------------------------------------------------------------------- start time
+START_TIMES = tuple(3.0 + 0.25 * i for i in range(17))  # 03:00 … 07:00
+
+
+def start_curve(s: Setup, p: dict, dh, key: str = "ops_start", times=START_TIMES) -> list[dict]:
+    """Cost of both chains and X max as the loading start at the distribution hub moves later."""
+    rows = []
+    for t in times:
+        r = run(s, dict(p, **{key: t}), dh)
+        ok = r.x_max is not None
+        rows.append({"t": t, "x_max": r.x_max, "road": r.road.per_eup, "hub": r.hub.per_eup if ok else None,
+                     "feasible": ok, "hub_vehicles": r.hub.extra.get("drivers") if ok else None})
+    return rows
+
+
+# --------------------------------------------------------------------------- income sources
+def income(s: Setup, p: dict, r: ScenarioResult) -> dict:
+    """What pays for CST, per EUP: today's road price splits into chain cost and edge, plus services and extras."""
+    from collections import defaultdict
+
+    cells = build_matrix(s.cst, p, r.ships)
+    services: dict[str, float] = defaultdict(float)
+    for c in cells:
+        if c.segment.pays:
+            services[c.feature.label] += c.weighted_chf_eup
+    wtp = aggregate(cells, r.x_max)
+    rev = build_revenue(p, s.cst, r)
+    return {
+        "chain": r.hub.per_eup, "edge": r.x_max, "road": r.road.per_eup,
+        "services": dict(services), "extras": {st.label: rev.chf_eup(st) for st in rev.streams},
+        "benefit": wtp.benefit_chf_eup, "eup_day": r.hub.eup_day, "days": p["operating_days"],
+    }
+
+
+# --------------------------------------------------------------------------- volume vs. total
+def volume_totals(s: Setup, districts, shares=(10, 20, 30, 45, 60, 80, 100)) -> list[dict]:
+    """Per-EUP margin falls with participation, the yearly total still grows."""
+    p0 = scale_params(s, districts)
+    dh = best_dh(s, p0)
+    rows = []
+    for share in shares:
+        p = dict(p0, share_restaurants=share, share_grocers=share)
+        k = kpis(s, p, run(s, p, dh))
+        days = p["operating_days"]
+        rows.append({"share": share, "eup_day": k["eup_day"], "x_max": k["x_max"], "x_total": k["x_total"],
+                     "road": k["road"], "hub": k["hub"],
+                     "revenue_year": k["road"] * k["eup_day"] * days,
+                     "budget_year": k["x_max"] * k["eup_day"] * days,
+                     "budget_total_year": k["x_total"] * k["eup_day"] * days})
+    return rows

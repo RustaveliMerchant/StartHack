@@ -242,12 +242,79 @@ Die Kleinkunden in ganz Zürich bringen rund 350 EUP pro Tag; das Funicular kann
 - **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, X max 20.7), max. 4'000 m² → 4 Hubs (X max 19.6).
 - **Pitch-Satz:** «Mit den Grossverteilern füllen wir das Funicular: achtmal mehr Paletten und das grösste Budget für den Hauptlauf, auch wenn die Marge pro Palette klein ist.»
 
-## 10. Grenzen der Aussagen
+## 10. Ab wann lohnt es sich nicht mehr? Startzeit am Hub
+
+![Startzeit](img/14_startzeit.png)
+
+Variiert wird der früheste Ladebeginn am Distributionshub (Startwert 05:00). Das Frühfenster beim Kunden (05:00–07:00) und die Strasse bleiben gleich.
+
+| Ladebeginn | Kreis 4 | Ganz Zürich |
+|---|---:|---:|
+| 03:00–05:00 | 86 | 110 |
+| 05:15 | 86 | 107 |
+| 05:30–06:00 | 84 | 107 |
+| 06:15 | 83 | 104 |
+| 06:30 | 72 | **nicht lieferfähig** |
+| ab 06:45 | **nicht lieferfähig** | **nicht lieferfähig** |
+
+- **Früher als 05:00 zu starten bringt nichts.** Zugestellt wird erst ab Beginn des Frühfensters.
+- **Bis etwa 06:00 kostet ein späterer Start wenig** (−2 bis −3 CHF/EUP): Pro Fahrzeug passen weniger Runden ins Frühfenster, es braucht etwas mehr Fahrzeuge.
+- **Dann kippt es.** Ganz Zürich muss spätestens um 06:15 laden, Kreis 4 um 06:30. Danach erreicht die CST-Kette nicht mehr alle Frühkunden rechtzeitig. Für den Betrieb heisst das: Der Hauptlauf muss die Container bis etwa 06:00 am DH haben, sonst ist der Vorteil weg.
+
+**Pitch-Satz:** «Der Tunnel muss bis 06:00 liefern. Danach ist das Frühfenster verloren, und mit ihm das Geschäft.»
+
+## 11. Was generiert Einkommen?
+
+![Einkommen](img/15_einkommen.png)
+
+Annahme: Die Versender zahlen den Preis, den der LKW heute kostet, plus Aufpreise für Services. Von jeder Palette geht dann:
+
+| Quelle | Kreis 4 | Ganz Zürich | Mio. CHF/Jahr (Zürich) |
+|---|---:|---:|---:|
+| Deckt die CST-Kette (letzte Meile, Hub, Umschlag) | 51 | 55 | – |
+| **Kostenvorsprung zum LKW (X max)** | **86** | **110** | **9,9** |
+| Service: enge Zeitfenster | 5,2 | 5,0 | 0,5 (alle Services) |
+| Service: Nacht-/Frühlieferung | 0,9 | 0,9 | |
+| Service: kein Lager in der Stadt | 0,05 | 0,05 | |
+| Service: emissionsfreie Lieferung | 0 | 0 | noch ohne Preisanker |
+| Zusatzertrag: Retouren | 1,4 | 1,9 | 0,3 (alle Zusatzerträge) |
+| Zusatzertrag: Leergut und Ladungsträger | 1,4 | 1,6 | |
+| Zusatzertrag: Vermietung Hubfläche | 1,1 | 0,2 | |
+| **Total je EUP** | **147** | **175** | |
+| Nicht verrechnet: Nutzen der Empfänger | 6,1 | 6,0 | |
+
+- **Das Geld kommt zu rund 90 % aus dem Kostenvorsprung zum LKW.** Services und Zusatzerträge sind zusammen etwa 10 CHF/EUP, also eine Ergänzung und keine Grundlage für das Geschäftsmodell.
+- **Der wichtigste Service ist das enge Zeitfenster** (5 CHF/EUP). Emissionsfreie Lieferung ist noch nicht bepreist; eine Befragung der Versender könnte hier mehr zeigen.
+- **Die Empfänger profitieren mit etwa 6 CHF/EUP mit** (kein Warten, kein Lager), zahlen aber nichts. Das ist ein Hebel für spätere Preismodelle.
+
+**Pitch-Satz:** «Wir verkaufen keine Zusatzdienste, sondern eine günstigere Lieferung. Services sind das Sahnehäubchen.»
+
+## 12. Mehr Kunden: weniger pro Palette, mehr Umsatz
+
+![Mehr Kunden](img/16_mehr_kunden_umsatz.png)
+
+| Ganz Zürich, Teilnahme | 10 % | 30 % | 60 % | 100 % |
+|---|---:|---:|---:|---:|
+| EUP/Tag | 79 | 238 | 483 | 803 |
+| X max CHF/EUP | 130 | 106 | 99 | 93 |
+| Umsatz zum LKW-Preis, Mio. CHF/Jahr | 4,1 | 10,4 | 19,4 | 30,7 |
+| **Budget Hauptlauf, Mio. CHF/Jahr** | **2,7** | **6,6** | **12,4** | **19,4** |
+
+- **X max pro EUP sinkt** von 130 auf 93 CHF, weil auch der LKW mit mehr Kunden dichtere Touren fährt (Kapitel 6).
+- **Umsatz und Budget steigen trotzdem fast linear:** von 10 auf 100 % Teilnahme verzehnfacht sich die Menge, das Budget für den Hauptlauf wächst um das Siebenfache auf 19 Mio. CHF pro Jahr.
+- **In Kreis 4** bleibt X max zwischen 76 und 89 CHF/EUP, das Budget steigt von 0,2 auf 2,4 Mio. CHF/Jahr.
+- **Mit den Grossverteilern** (Kapitel 9): Kleinkunden 9,9 Mio. + Grossverteiler 16,3 Mio. = **26 Mio. CHF pro Jahr**, bei durchschnittlich nur 32 CHF/EUP.
+
+**Pitch-Satz:** «Pro Palette verdienen wir weniger, je mehr wir liefern. Aber jede zusätzliche Palette bringt Geld für den Tunnel.»
+
+## 13. Grenzen der Aussagen
 
 - **Schwelleneffekte:** Zeitfenster, Stau und Stoppzeit verändern die Zahl nötiger Fahrzeuge in Sprüngen. Die grossen Werte (+60 bis +126) sind als Grössenordnung zu lesen.
 - **Ein DH für ganz Zürich** braucht 63 Fahrzeuge an einem Standort. Real sind wohl mehrere DH nötig; das senkt die Kosten der letzten Meile, erhöht aber die Fixkosten.
 - **Bündelung:** Ob die Grosshändler auf der Strasse kooperieren würden, ist offen. Das Modell zeigt beide Fälle.
 - **Zahlungsbereitschaft und Zusatzerträge** beruhen auf Annahmen zu Mengen und Akzeptanz (Evidenzstufe «Annahme»).
 - **Grossverteiler:** Volumen top-down geschätzt, Formatgewichte und Fixkosten je Hub sind Annahmen. Die Grossverteiler fahren heute oft 40-t-Sattelzüge; mit der 18-t-Baseline ist X max eher zu hoch.
+- **Startzeit:** Gerechnet in Viertelstunden; das Frühfenster beim Kunden bleibt 05:00–07:00. Ein späteres Frühfenster verschiebt die Grenze.
+- **Einkommen:** Preis auf heutigem LKW-Niveau angenommen. Senkt CST den Preis, um Kunden zu gewinnen, schrumpft der Kostenvorsprung entsprechend.
 - **Nur Betriebs-CO₂ im Stadtverkehr**, ohne Hauptlauf und ohne Bau.
 - **CST-Daten** gelten nur für den Hack und sind nicht Teil dieses Ordners. Das Skript liest sie zur Laufzeit.

@@ -125,3 +125,60 @@
 | unbegrenzt | Kreis 4 – Lagerstrasse / Gleisfeld | 25.57 | 22.37 |
 | 6'000 m² | Kreis 3 – Binz + Zürich-West – Hardturm | 27.22 | 20.72 |
 | 4'000 m² | Kreis 4 – Lagerstrasse / Gleisfeld + Kreis 5 – Hardbrücke / Pfingstweid + Kreis 3 – Binz + Zürich-West – Hardturm | 28.38 | 19.57 |
+
+## Ladebeginn am Distributionshub (X max CHF/EUP)
+
+| Start | Kreis 4 | Ganz Zürich |
+|---|---:|---:|
+| 03:00 | 86.06 | 109.59 |
+| 03:15 | 86.06 | 109.59 |
+| 03:30 | 86.06 | 109.59 |
+| 03:45 | 86.06 | 109.59 |
+| 04:00 | 86.06 | 109.59 |
+| 04:15 | 86.06 | 109.59 |
+| 04:30 | 86.06 | 109.59 |
+| 04:45 | 86.06 | 109.59 |
+| 05:00 | 86.06 | 109.59 |
+| 05:15 | 86.06 | 107.35 |
+| 05:30 | 84.27 | 107.35 |
+| 05:45 | 84.27 | 107.35 |
+| 06:00 | 84.27 | 107.35 |
+| 06:15 | 83.26 | 104.48 |
+| 06:30 | 72.13 | nicht lieferfähig |
+| 06:45 | nicht lieferfähig | nicht lieferfähig |
+| 07:00 | nicht lieferfähig | nicht lieferfähig |
+
+## Einkommen je EUP (CHF/EUP)
+
+| Quelle | Kreis 4 | Ganz Zürich |
+|---|---:|---:|
+| Deckt die CST-Kette | 51.27 | 55.42 |
+| Kostenvorsprung zum LKW (X max) | 86.06 | 109.59 |
+| Enge Zeitfenster | 5.15 | 5.04 |
+| Emissionsfreie Lieferung | 0.00 | 0.00 |
+| Nacht-/Frühlieferung (vor 07:00) | 0.89 | 0.87 |
+| Verzicht auf Lager in der Stadt | 0.05 | 0.05 |
+| Retouren | 1.35 | 1.93 |
+| Leergut- und Ladungsträgermanagement | 1.41 | 1.61 |
+| Vermietung von Hubflächen | 1.12 | 0.17 |
+| Dienstleistungen für Gemeinden | 0.00 | 0.00 |
+| Nutzen Empfänger (nicht verrechnet) | 6.09 | 5.96 |
+
+## Mehr Kunden: pro EUP gegen pro Jahr
+
+| Gebiet | Teilnahme | EUP/Tag | X max CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |
+|---|---:|---:|---:|---:|---:|
+| Kreis 4 | 10 % | 10 | 82.92 | 0.4 | 0.2 |
+| Kreis 4 | 20 % | 24 | 88.81 | 0.9 | 0.5 |
+| Kreis 4 | 30 % | 36 | 82.84 | 1.3 | 0.8 |
+| Kreis 4 | 45 % | 51 | 76.26 | 1.7 | 1.0 |
+| Kreis 4 | 60 % | 76 | 79.80 | 2.6 | 1.6 |
+| Kreis 4 | 80 % | 97 | 78.78 | 3.3 | 2.0 |
+| Kreis 4 | 100 % | 117 | 78.94 | 4.0 | 2.4 |
+| Ganz Zürich | 10 % | 79 | 129.65 | 4.1 | 2.7 |
+| Ganz Zürich | 20 % | 157 | 113.84 | 7.2 | 4.6 |
+| Ganz Zürich | 30 % | 238 | 106.09 | 10.4 | 6.6 |
+| Ganz Zürich | 45 % | 369 | 100.30 | 15.1 | 9.6 |
+| Ganz Zürich | 60 % | 483 | 98.61 | 19.4 | 12.4 |
+| Ganz Zürich | 80 % | 635 | 95.32 | 24.8 | 15.7 |
+| Ganz Zürich | 100 % | 803 | 92.77 | 30.7 | 19.4 |

@@ -1616,5 +1616,485 @@
     ]
    }
   ]
+ },
+ "start_time": {
+  "Kreis 4": [
+   {
+    "t": 3.0,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 3.25,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 3.5,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 3.75,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 4.0,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 4.25,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 4.5,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 4.75,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 5.0,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 5.25,
+    "x_max": 86.064,
+    "road": 137.334,
+    "hub": 51.27,
+    "feasible": true,
+    "hub_vehicles": 10
+   },
+   {
+    "t": 5.5,
+    "x_max": 84.272,
+    "road": 137.334,
+    "hub": 53.062,
+    "feasible": true,
+    "hub_vehicles": 14
+   },
+   {
+    "t": 5.75,
+    "x_max": 84.272,
+    "road": 137.334,
+    "hub": 53.062,
+    "feasible": true,
+    "hub_vehicles": 14
+   },
+   {
+    "t": 6.0,
+    "x_max": 84.272,
+    "road": 137.334,
+    "hub": 53.062,
+    "feasible": true,
+    "hub_vehicles": 14
+   },
+   {
+    "t": 6.25,
+    "x_max": 83.265,
+    "road": 137.334,
+    "hub": 54.069,
+    "feasible": true,
+    "hub_vehicles": 15
+   },
+   {
+    "t": 6.5,
+    "x_max": 72.134,
+    "road": 137.334,
+    "hub": 65.2,
+    "feasible": true,
+    "hub_vehicles": 26
+   },
+   {
+    "t": 6.75,
+    "x_max": null,
+    "road": 137.334,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 7.0,
+    "x_max": null,
+    "road": 137.334,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "t": 3.0,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.25,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.5,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.75,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.0,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.25,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.5,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.75,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 5.0,
+    "x_max": 109.589,
+    "road": 165.012,
+    "hub": 55.422,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 5.25,
+    "x_max": 107.346,
+    "road": 165.012,
+    "hub": 57.665,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 5.5,
+    "x_max": 107.346,
+    "road": 165.012,
+    "hub": 57.665,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 5.75,
+    "x_max": 107.346,
+    "road": 165.012,
+    "hub": 57.665,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 6.0,
+    "x_max": 107.346,
+    "road": 165.012,
+    "hub": 57.665,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 6.25,
+    "x_max": 104.475,
+    "road": 165.012,
+    "hub": 60.537,
+    "feasible": true,
+    "hub_vehicles": 115
+   },
+   {
+    "t": 6.5,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 6.75,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 7.0,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   }
+  ]
+ },
+ "income": {
+  "Kreis 4": {
+   "chain": 51.27,
+   "edge": 86.064,
+   "road": 137.334,
+   "services": {
+    "Enge Zeitfenster": 5.149,
+    "Emissionsfreie Lieferung": 0.0,
+    "Nacht-/Frühlieferung (vor 07:00)": 0.888,
+    "Verzicht auf Lager in der Stadt": 0.049
+   },
+   "extras": {
+    "Retouren": 1.346,
+    "Leergut- und Ladungsträgermanagement": 1.41,
+    "Vermietung von Hubflächen": 1.12,
+    "Dienstleistungen für Gemeinden": 0.0
+   },
+   "benefit": 6.087,
+   "eup_day": 52.8,
+   "days": 260.0
+  },
+  "Ganz Zürich": {
+   "chain": 55.422,
+   "edge": 109.589,
+   "road": 165.012,
+   "services": {
+    "Enge Zeitfenster": 5.038,
+    "Emissionsfreie Lieferung": 0.0,
+    "Nacht-/Frühlieferung (vor 07:00)": 0.869,
+    "Verzicht auf Lager in der Stadt": 0.049
+   },
+   "extras": {
+    "Retouren": 1.927,
+    "Leergut- und Ladungsträgermanagement": 1.612,
+    "Vermietung von Hubflächen": 0.17,
+    "Dienstleistungen für Gemeinden": 0.0
+   },
+   "benefit": 5.956,
+   "eup_day": 348.0,
+   "days": 260.0
+  }
+ },
+ "volume_totals": {
+  "Kreis 4": [
+   {
+    "share": 10,
+    "eup_day": 10.4,
+    "x_max": 82.922,
+    "x_total": 95.318,
+    "road": 141.633,
+    "hub": 58.711,
+    "revenue_year": 382975.198,
+    "budget_year": 224221.023,
+    "budget_total_year": 257739.459
+   },
+   {
+    "share": 20,
+    "eup_day": 23.6,
+    "x_max": 88.809,
+    "x_total": 100.286,
+    "road": 144.799,
+    "hub": 55.99,
+    "revenue_year": 888486.351,
+    "budget_year": 544929.691,
+    "budget_total_year": 615353.298
+   },
+   {
+    "share": 30,
+    "eup_day": 35.8,
+    "x_max": 82.836,
+    "x_total": 94.281,
+    "road": 138.045,
+    "hub": 55.209,
+    "revenue_year": 1284921.828,
+    "budget_year": 771032.886,
+    "budget_total_year": 877564.023
+   },
+   {
+    "share": 45,
+    "eup_day": 51.4,
+    "x_max": 76.256,
+    "x_total": 87.155,
+    "road": 128.216,
+    "hub": 51.96,
+    "revenue_year": 1713474.974,
+    "budget_year": 1019087.498,
+    "budget_total_year": 1164738.275
+   },
+   {
+    "share": 60,
+    "eup_day": 75.6,
+    "x_max": 79.797,
+    "x_total": 90.585,
+    "road": 131.334,
+    "hub": 51.537,
+    "revenue_year": 2581503.627,
+    "budget_year": 1568484.071,
+    "budget_total_year": 1780537.524
+   },
+   {
+    "share": 80,
+    "eup_day": 97.0,
+    "x_max": 78.784,
+    "x_total": 89.77,
+    "road": 130.728,
+    "hub": 51.945,
+    "revenue_year": 3296961.376,
+    "budget_year": 1986920.556,
+    "budget_total_year": 2264004.542
+   },
+   {
+    "share": 100,
+    "eup_day": 117.0,
+    "x_max": 78.942,
+    "x_total": 89.776,
+    "road": 129.989,
+    "hub": 51.047,
+    "revenue_year": 3954276.279,
+    "budget_year": 2401429.824,
+    "budget_total_year": 2730981.038
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "share": 10,
+    "eup_day": 79.0,
+    "x_max": 129.65,
+    "x_total": 143.536,
+    "road": 198.836,
+    "hub": 69.186,
+    "revenue_year": 4084082.73,
+    "budget_year": 2663002.678,
+    "budget_total_year": 2948225.244
+   },
+   {
+    "share": 20,
+    "eup_day": 157.0,
+    "x_max": 113.843,
+    "x_total": 125.587,
+    "road": 177.324,
+    "hub": 63.481,
+    "revenue_year": 7238383.94,
+    "budget_year": 4647080.965,
+    "budget_total_year": 5126440.982
+   },
+   {
+    "share": 30,
+    "eup_day": 238.0,
+    "x_max": 106.093,
+    "x_total": 117.199,
+    "road": 167.508,
+    "hub": 61.415,
+    "revenue_year": 10365389.095,
+    "budget_year": 6565020.775,
+    "budget_total_year": 7252248.49
+   },
+   {
+    "share": 45,
+    "eup_day": 369.4,
+    "x_max": 100.301,
+    "x_total": 111.03,
+    "road": 156.992,
+    "hub": 56.691,
+    "revenue_year": 15078123.344,
+    "budget_year": 9633274.519,
+    "budget_total_year": 10663723.081
+   },
+   {
+    "share": 60,
+    "eup_day": 482.8,
+    "x_max": 98.608,
+    "x_total": 109.097,
+    "road": 154.37,
+    "hub": 55.762,
+    "revenue_year": 19377763.603,
+    "budget_year": 12378065.106,
+    "budget_total_year": 13694679.68
+   },
+   {
+    "share": 80,
+    "eup_day": 634.6,
+    "x_max": 95.319,
+    "x_total": 105.676,
+    "road": 150.328,
+    "hub": 55.009,
+    "revenue_year": 24803512.295,
+    "budget_year": 15727220.342,
+    "budget_total_year": 17436187.607
+   },
+   {
+    "share": 100,
+    "eup_day": 803.2,
+    "x_max": 92.774,
+    "x_total": 103.018,
+    "road": 147.214,
+    "hub": 54.44,
+    "revenue_year": 30743029.435,
+    "budget_year": 19374201.164,
+    "budget_total_year": 21513380.858
+   }
+  ]
  }
 }
