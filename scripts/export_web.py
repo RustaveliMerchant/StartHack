@@ -17,6 +17,11 @@ from cst.demand import SHIPPER_LABELS
 from cst.model import vehicle_spec
 from cst.roadnet import road_network
 from cst.routing import shipment_groups, solve_hub_routes, solve_vrptw
+from itertools import product
+
+from cst.geo import district_boundary
+from pitch.analysis import PACKAGE, apply_policy
+from scripts.check_routing import routed_cost
 from pitch.analysis import (ZURICH_DISTRICTS, best_dh, elasticities, kpis, package, per_district, policy, retail, run,
                             scale_params, setup, start_curve, switches, volume_curve)
 
@@ -88,6 +93,48 @@ def tours(s, p, r, cst_step: int = 3):
     return out
 
 
+def levers(s, p, dh):
+    """X max for every combination of the city's levers (checkbox builder on the website)."""
+    out = []
+    for flags in product((False, True), repeat=len(PACKAGE)):
+        q = dict(p)
+        for on, (_, change) in zip(flags, PACKAGE):
+            if on:
+                q = apply_policy(q, change)
+        r = run(s, q, dh)
+        out.append({"on": [i for i, f in enumerate(flags) if f], "x_max": r2(r.x_max), "road": r2(r.road.per_eup),
+                    "cst": r2(r.hub.per_eup)})
+    return {"labels": [label.lstrip("+ ").strip() for label, _ in PACKAGE], "combos": out}
+
+
+def routed(s, p, r):
+    """Both chains priced with OR-Tools tours (scripts/check_routing.py): the optimised-truck view of X max."""
+    hub = solve_hub_routes(p, r.dh, shipment_groups(r.ships, bundled=p["bundling"]), (vehicle_spec(p["lm_vehicle"], p),),
+                           300, earliest_load_h=r.hub.extra["earliest_load_h"], transfers=r.transfers,
+                           solution_limit=SOLUTION_LIMIT)
+    rp = road_view(p)
+    road = {k: solve_vrptw((s.ch.lat, s.ch.lon), st, (vehicle_spec(p["road_vehicle"], rp),), rp,
+                           depot_detour=p["road_detour"], depot_speed=p["v_motorway"] / p["congestion_factor"],
+                           earliest_dep=r.road.extra["earliest_load_h"], load_h=p["load_time_road"], time_limit_s=300,
+                           solution_limit=SOLUTION_LIMIT)
+            for k, st in shipment_groups(r.ships, bundled=False).items()}
+    h = routed_cost(hub, r.hub, p, s.cst) / r.hub.eup_day
+    rd = routed_cost(road, r.road, p, s.cst) / r.road.eup_day
+    return {"road": r2(rd), "cst": r2(h), "x_max": r2(rd - h),
+            "road_tours": sum(x.tours for x in road.values()), "cst_tours": sum(x.tours for x in hub.values())}
+
+
+def outline(d: int, keep: int = 120):
+    b = district_boundary(d)
+    rings = b if isinstance(b[0][0], (list, tuple)) else [b]
+    out = []
+    for ring in rings:
+        step = max(1, len(ring) // keep)
+        pts = list(ring[::step]) + [ring[-1]]
+        out.append([[round(a, 5), round(c, 5)] for a, c in pts])
+    return out
+
+
 def scope(s, districts):
     p = scale_params(s, districts)
     dh = best_dh(s, p)
@@ -126,6 +173,8 @@ def scope(s, districts):
         "depots": {"cst": {"name": dh.name, "lat": dh.lat, "lon": dh.lon},
                    "road": {"name": s.ch.name, "lat": s.ch.lat, "lon": s.ch.lon}},
         "tours": tours(s, p, r, cst_step=10 if len(districts) > 1 else 3),
+        "levers": levers(s, p, dh),
+        "routed": routed(s, p, r),
     }
     return out
 
@@ -137,7 +186,8 @@ def main() -> Path:
         data["scopes"][key] = {"label": label, **scope(s, districts)}
         print(key, data["scopes"][key]["kpi"]["x_max"])
     data["districts"] = [{"district": row["district"], "x_max": r2(row["x_max"]), "eup_day": r2(row["eup_day"]),
-                          "road": r2(row["road"]), "cst": r2(row["hub"])} for row in per_district(s)]
+                          "road": r2(row["road"]), "cst": r2(row["hub"]), "outline": outline(row["district"])}
+                         for row in per_district(s)]
     g = retail(s)
     data["retail"] = {"stores": g["stores"], "eup_day": r2(g["eup_day"]), "road": r2(g["road"]), "cst": r2(g["hub"]),
                       "x_max": r2(g["x_max"]), "budget_day": r2(g["budget_day"]),
