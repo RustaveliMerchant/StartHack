@@ -26,7 +26,7 @@ class Transfer:
         return self.pickup.customer
 
 
-def build_transfers(ships: list[Shipment], dh: Location, p: dict) -> list[Transfer]:
+def build_transfers(ships: list[Shipment], dh: Location, p: dict, *, fetch_roads: bool = True) -> list[Transfer]:
     """Make at most one order per customer, independent of shipment order."""
     share = p.get("transfer_share", 0) / 100
     if not ships or not share or not p["transfer_eup"]:
@@ -42,7 +42,7 @@ def build_transfers(ships: list[Shipment], dh: Location, p: dict) -> list[Transf
         return []
 
     km, _ = road_matrix((dh.lat, dh.lon), [(s.lat, s.lon) for s in customers],
-                        p["city_detour"], p["city_detour"])
+                        p["city_detour"], p["city_detour"], fetch=fetch_roads)
     forward_share = p["transfer_forward_share"] / 100
     eup = p["transfer_eup"]
     transfers = []

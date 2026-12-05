@@ -226,12 +226,12 @@ def road_network(base_url: str | None = None) -> RoadNetwork:
 
 
 def road_matrix(depot: Point, stops: list[Point], depot_detour: float, city_detour: float,
-                *, network: RoadNetwork | None = None) -> tuple[np.ndarray, np.ndarray]:
+                *, network: RoadNetwork | None = None, fetch: bool = True) -> tuple[np.ndarray, np.ndarray]:
     """Solver matrix of road km and OSRM seconds where available."""
     points = [depot, *stops]
     net = network or road_network()
     # Keep citywide all-pairs jobs from flooding the public demo server.
-    fetch = net.base_url != DEFAULT_URL or len(points) <= 250
+    fetch = fetch and (net.base_url != DEFAULT_URL or len(points) <= 250)
     km, seconds = net.table(points, points, fetch=fetch)
     estimated = air_distances(points, points) * city_detour
     air_depot = air_distances([depot], points)[0] * depot_detour

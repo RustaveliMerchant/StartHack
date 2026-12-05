@@ -132,7 +132,7 @@ def test_generation_uses_central_matrix_and_excludes_incompatible_customers(monk
     # B is geographically nearer to A, but the directed matrix prefers C.
     matrix = np.array([[0, 1, 2, 3, 1], [1, 0, 4, 2, 1], [2, 1, 0, 3, 1],
                        [3, 2, 3, 0, 1], [1, 1, 1, 1, 0]])
-    monkeypatch.setattr("cst.transfers.road_matrix", lambda *args: (matrix, np.zeros_like(matrix)))
+    monkeypatch.setattr("cst.transfers.road_matrix", lambda *args, **kwargs: (matrix, np.zeros_like(matrix)))
     p = {"transfer_share": 100, "transfer_forward_share": 100, "transfer_eup": 0.25,
          "kg_per_eup_grocer": 300, "kg_per_eup_restaurant": 200,
          "transfer_pickup_window": "early", "transfer_delivery_window": "morning", "city_detour": 1.3}
@@ -160,8 +160,10 @@ def test_costs_include_transfer_travel_and_return_handling_without_inflating_eup
     dh = Location("DH", *DEPOT)
     shipment = stop("A", 8.521)
     cst = SimpleNamespace(handling_market_per_move=6, fuel_surcharge=0.1, congestion_surcharge=0.2)
-    monkeypatch.setattr("cst.model.road_chain", lambda *args: ChainResult("Strasse", 2, items={"Basis": 100}))
-    monkeypatch.setattr("cst.model.hub_chain", lambda *args: ChainResult("Hub", 2, items={"Basis": 80}))
+    monkeypatch.setattr("cst.model.road_chain",
+                        lambda *args, **kwargs: ChainResult("Strasse", 2, items={"Basis": 100}))
+    monkeypatch.setattr("cst.model.hub_chain",
+                        lambda *args, **kwargs: ChainResult("Hub", 2, items={"Basis": 80}))
     base = evaluate(p | {"transfer_share": 0}, cst, dh, dh, [shipment])
     assert base == evaluate({key: value for key, value in p.items() if not key.startswith("transfer_")},
                             cst, dh, dh, [shipment])
