@@ -48,8 +48,10 @@ def render_transfer_plan(transfers: list[Transfer], p: dict,
     if not transfers:
         return
     appointments = {}
+    incompatible_windows = set()
     if results is not None:
         for label, result in results.items():
+            incompatible_windows.update(result.incompatible_transfer_windows)
             visits = {}
             for i, route in enumerate(result.routes, 1):
                 for position, node in enumerate(route.stops):
@@ -78,7 +80,12 @@ def render_transfer_plan(transfers: list[Transfer], p: dict,
             tour, picked_h, delivered_h, points = appointment
             status, actual_times = "Bedient", f"{fmt_h(picked_h)} → {fmt_h(delivered_h)}"
         else:
-            status = "Nicht bedient" if results is not None else "Offen (Touren berechnen)"
+            if results is None:
+                status = "Offen (Touren berechnen)"
+            elif transfer.key in incompatible_windows:
+                status = "Nicht bedient (Zeitfenster unvereinbar)"
+            else:
+                status = "Nicht bedient"
             tour = actual_times = "–"
         row = {"Transfer": kind, "Abholung": pickup.name, "Ziel": delivery.name,
                "EUP": pickup.eup, "kg": round(pickup.kg, 1), "Status": status,

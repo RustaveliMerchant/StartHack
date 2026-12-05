@@ -55,6 +55,7 @@ class RoutingResult:
     stops: list[Shipment] = field(default_factory=list)
     solver_status: str = ""
     transfer_stops: dict[str, tuple[int, int]] = field(default_factory=dict)
+    incompatible_transfer_windows: set[str] = field(default_factory=set)
 
     @property
     def tours(self) -> int:
@@ -240,7 +241,24 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     _add_load_dimension(routing, mgr, "KG", kg_dem, [kg_caps[t] for t in slot_types],
                         n_deliveries, bool(transfers))
 
+    # Dropping one stop costs more than any complete plan within the horizon.
+    max_arc_cost = max(v.var for v in fleet) * float(km.max())
+    max_time_cost = 24 * max(v.fix for v in fleet)
+    drop_penalty = math.ceil(n * (2 * max_arc_cost + max_time_cost) * 1_000_000) + 1
     dropoff_nodes = {delivery + 1 for _, delivery in res.transfer_stops.values()}
+    windows = []
+    for node, stop in enumerate(stops, start=1):
+        a, b = window_bounds(stop.window, p)
+        lo = max(0, math.ceil(a * SECONDS_PER_HOUR - 1e-9))
+        hi = min(DAY_SECONDS, math.floor(b * SECONDS_PER_HOUR + 1e-9))
+        windows.append((lo, hi))
+        index = mgr.NodeToIndex(node)
+        routing.AddDisjunction([index], 0 if node in dropoff_nodes else drop_penalty)
+        if lo > hi:
+            routing.ActiveVar(index).SetValue(0)
+        else:
+            tdim.CumulVar(index).SetRange(lo, hi)
+
     if transfers:
         solver = routing.solver()
         routing.AddConstantDimension(1, n + 1, True, "VisitOrder")
@@ -251,28 +269,18 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
             # A return can be followed by other unloads at the depot or the end
             # of the tour. Include its own index for an unserved order.
             routing.NextVar(index).SetValues(depot_dropoffs + end_indices)
-        for pickup, delivery in res.transfer_stops.values():
+        for key, (pickup, delivery) in res.transfer_stops.items():
             a, b = mgr.NodeToIndex(pickup + 1), mgr.NodeToIndex(delivery + 1)
             routing.AddPickupAndDelivery(a, b)
             solver.Add(routing.VehicleVar(a) == routing.VehicleVar(b))
             solver.Add(order.CumulVar(a) + routing.ActiveVar(a) <= order.CumulVar(b))
-
-    # Dropping one stop costs more than any complete plan within the horizon.
-    max_arc_cost = max(v.var for v in fleet) * float(km.max())
-    max_time_cost = 24 * max(v.fix for v in fleet)
-    drop_penalty = math.ceil(n * (2 * max_arc_cost + max_time_cost) * 1_000_000) + 1
-    for node, stop in enumerate(stops, start=1):
-        a, b = window_bounds(stop.window, p)
-        lo = max(0, math.ceil(a * SECONDS_PER_HOUR - 1e-9))
-        hi = min(DAY_SECONDS, math.floor(b * SECONDS_PER_HOUR + 1e-9))
-        index = mgr.NodeToIndex(node)
-        routing.AddDisjunction([index], 0 if node in dropoff_nodes else drop_penalty)
-        if lo > hi:
-            # Empty intersection with the planning day: keep the load in the
-            # result for reporting and deactivate the corresponding node.
-            routing.ActiveVar(index).SetValue(0)
-        else:
-            tdim.CumulVar(index).SetRange(lo, hi)
+            pickup_lo, pickup_hi = windows[pickup]
+            delivery_lo, delivery_hi = windows[delivery]
+            # The pickup must finish before the delivery can start, even at zero travel time.
+            if (pickup_lo > pickup_hi or delivery_lo > delivery_hi
+                    or pickup_lo + service[pickup + 1] > delivery_hi):
+                res.incompatible_transfer_windows.add(key)
+                routing.ActiveVar(a).SetValue(0)
 
     params = pywrapcp.DefaultRoutingSearchParameters()
     params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PARALLEL_CHEAPEST_INSERTION

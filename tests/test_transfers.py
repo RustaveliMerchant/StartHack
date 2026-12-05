@@ -1,11 +1,14 @@
 """Transfers share the delivery fleet and preserve the original outbound load."""
 
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from streamlit.testing.v1 import AppTest
 
+from cst.cst_data import CSTDataMissing, load_cst_data
 from cst.demand import Shipment
 from cst.model import ChainResult, Location, evaluate
 from cst.routing import solve_vrptw
@@ -78,6 +81,25 @@ def test_impossible_transfers_are_dropped_as_pairs(settings):
     assert result.routes[0].stops == [0]
     assert result.unserved == [1, 2, 3, 4]
     assert result.unserved_transfers == {"A", "B"}
+    assert result.incompatible_transfer_windows == {"A"}
+
+
+def test_app_serves_most_transfers_with_standard_windows():
+    try:
+        load_cst_data()
+    except CSTDataMissing:
+        pytest.skip("CST-Datenpaket nicht vorhanden")
+
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=45).run()
+    assert not app.exception
+    app.slider(key="p_transfer_share").set_value(26)
+    next(button for button in app.button if button.label == "▶ Touren optimieren").click()
+    app.run()
+    assert not app.exception
+    metric = next(metric for metric in app.metric if metric.label == "Transfers bedient")
+    served, total = map(int, metric.value.split(" / "))
+    assert total == 24
+    assert served / total >= 0.8
 
 
 def test_zero_transfers_preserve_original_routing(settings):
