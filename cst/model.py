@@ -1,7 +1,7 @@
 """Analytical TCO model: direct road vs. CST chain, per Euro-pallet (EUP).
 
-Everything here is closed-form so the app reacts instantly to every slider.
-The formulas are documented in docs/version-1.0.0.md (same symbols).
+The closed-form cost formulas use cached OSRM distances when available.
+See docs/version-1.0.0.md and docs/v1.2-real-roads.md.
 
 Chains (system boundary of the case, rule 3):
     Road  : consolidation hub (CH) --truck--> customers in Kreis 4
@@ -16,9 +16,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from .cst_data import CSTData
 from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
 from .geo import centroid, haversine_km, kreis4_area_km2
+from .roadnet import air_distances, road_network
 
 
 # --------------------------------------------------------------------------- helpers
@@ -235,8 +238,15 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     res = ChainResult("Strasse (direkter LKW)", E)
     if not ships:
         return res
-    c = centroid([(s.lat, s.lon) for s in ships])
-    d = haversine_km(ch.lat, ch.lon, *c) * p["road_detour"]
+    depot = [(ch.lat, ch.lon)]
+    customers = list(dict.fromkeys((stop.lat, stop.lon) for stop in ships))
+    net = road_network()
+    outbound, _ = net.table(depot, customers)
+    inbound, _ = net.table(customers, depot)
+    air = air_distances(depot, customers)[0] * p["road_detour"]
+    legs = np.array([outbound[0], inbound[:, 0]])
+    measured = np.isfinite(legs)
+    d = float(np.where(measured, legs, air).mean())
     v_line = p["v_motorway"] / p["congestion_factor"]
     vehicle_cost = 0.0
     lead_num = 0.0
@@ -273,7 +283,8 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
             res.items["Treibstoffzuschlag (Marktpreis)"] = vehicle_cost * cst.fuel_surcharge
     res.lead_time_h = lead_num / E
     res.transport_time_h = d / v_line
-    res.extra = {"d_km": d, "v_line": v_line}
+    res.extra = {"d_km": d, "v_line": v_line,
+                 "road_distance_share": float(measured.mean())}
     return res
 
 
@@ -313,7 +324,11 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     c = centroid([(s.lat, s.lon) for s in stops])
     d = haversine_km(dh.lat, dh.lon, *c) * p["city_detour"]
     v_line = veh.v_city
-    L_main = haversine_km(ch.lat, ch.lon, dh.lat, dh.lon) * p["tunnel_factor"]
+    road_km, _ = road_network().table([(ch.lat, ch.lon)], [(dh.lat, dh.lon)])
+    main_measured = np.isfinite(road_km[0, 0])
+    L_main = float(road_km[0, 0]) if main_measured else (
+        haversine_km(ch.lat, ch.lon, dh.lat, dh.lon) * p["tunnel_factor"]
+    )
     t_main = L_main / p["funicular_speed"]
     # ---- last mile
     vehicle_cost, lead_num = 0.0, 0.0
@@ -369,7 +384,8 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     # ---- staffing (operational concept; cost already inside the handling rate)
     staff_h = E * steps * p["handling_min_per_eup"] / 60
     res.extra = {
-        "d_km": d, "L_main_km": L_main, "t_main_h": t_main, "area_m2": area_m2, "m2_cost": m2_cost,
+        "d_km": d, "L_main_km": L_main, "main_road_measured": bool(main_measured),
+        "t_main_h": t_main, "area_m2": area_m2, "m2_cost": m2_cost,
         "staff_h": staff_h, "fte": staff_h / 8.0, "drivers": vehicles, "stops": len(stops),
         "handling_rate_amb": rate_amb, "handling_rate_chl": rate_chl, "steps": steps,
         "funicular_load_share": E / (cst.capacity_per_dir_h * 24),

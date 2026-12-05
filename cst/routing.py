@@ -10,14 +10,15 @@ import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 
 from .demand import Shipment, merge_by_customer
-from .geo import EARTH_R_KM, kreis4_area_km2
+from .geo import kreis4_area_km2
 from .model import Location, VehicleSpec, offhours_share, window_bounds
+from .roadnet import road_matrix
 
 
 # Settings read by solve_vrptw, apart from its explicit keyword arguments.
 SOLVER_PARAMS = (
     "city_detour", "stop_time_min", "unload_min_per_t", "ops_start", "early_end",
-    "morning_end", "day_end", "night_ban_end", "max_shift_h", "offhours",
+    "morning_end", "day_end", "night_ban_end", "max_shift_h", "offhours", "congestion_factor",
 )
 SECONDS_PER_HOUR = 3600
 DAY_SECONDS = 24 * SECONDS_PER_HOUR
@@ -50,6 +51,7 @@ class RoutingResult:
     local_km: float = 0.0
     stops: list[Shipment] = field(default_factory=list)
     solver_status: str = ""
+    matrix_source: str = ""
 
     @property
     def tours(self) -> int:
@@ -74,20 +76,6 @@ def split_stops(stops: list[Shipment], veh: VehicleSpec | tuple[VehicleSpec, ...
     return out
 
 
-def _distance_matrix(depot: tuple[float, float], stops: list[Shipment],
-                     depot_detour: float, city_detour: float) -> np.ndarray:
-    """Pairwise haversine distances in km, with independent depot and city factors."""
-    lat, lon = np.radians([depot] + [(s.lat, s.lon) for s in stops]).T
-    d_lat = lat[:, None] - lat
-    d_lon = lon[:, None] - lon
-    a = np.sin(d_lat / 2) ** 2 + np.cos(lat[:, None]) * np.cos(lat) * np.sin(d_lon / 2) ** 2
-    km = 2 * EARTH_R_KM * np.arcsin(np.sqrt(np.clip(a, 0, 1)))
-    km[1:, 1:] *= city_detour
-    km[0, :] *= depot_detour
-    km[:, 0] *= depot_detour
-    return km
-
-
 def _solver_status(code: int) -> str:
     status_enum = getattr(routing_enums_pb2, "RoutingSearchStatus", None)
     if status_enum is not None:
@@ -103,8 +91,8 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
                 time_limit_s: float = 8, max_tours: int | None = None) -> RoutingResult:
     """Plan tours with hard service-start windows and type-specific times and costs.
 
-    Each solver vehicle represents one possible tour. With no depot speed
-    override, depot legs use the speed of the assigned vehicle type.
+    Each solver vehicle represents one possible tour. Cargo bikes and legs
+    with missing OSRM travel times use the configured vehicle speed.
     """
     res = RoutingResult(status="leer")
     if not stops:
@@ -124,7 +112,6 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         res.status = "keine Touren verfügbar"
         return res
 
-    km = _distance_matrix(depot, stops, depot_detour, p["city_detour"])
     service = np.array([0] + [
         math.ceil((p["stop_time_min"] + stop.kg / 1000 * p["unload_min_per_t"]) * 60 - 1e-9)
         for stop in stops
@@ -156,6 +143,19 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         res.status = "keine Abfahrt möglich"
         return res
 
+    km, road_seconds = road_matrix(depot, [(s.lat, s.lon) for s in stops], depot_detour, p["city_detour"])
+    measured = np.isfinite(road_seconds)
+    if measured.all():
+        res.matrix_source = "OSRM"
+    elif measured[km > 0].any():
+        res.matrix_source = "OSRM + Näherung"
+    else:
+        res.matrix_source = "Näherung"
+    if depot_speed is not None:
+        congestion = p.get("congestion_factor", 1.0)
+        road_seconds[0, :] *= congestion
+        road_seconds[1:, 0] *= congestion
+
     mgr = pywrapcp.RoutingIndexManager(n + 1, len(slot_types), 0)
     routing = pywrapcp.RoutingModel(mgr)
     if max_tours is not None:
@@ -166,8 +166,10 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     for v in fleet:
         speed = depot_speed if depot_speed is not None else v.v_city
         seconds = km * SECONDS_PER_HOUR / v.v_city
-        seconds[0, :] = km[0, :] * SECONDS_PER_HOUR / speed
-        seconds[:, 0] = km[:, 0] * SECONDS_PER_HOUR / speed
+        if v.key != "cargo_bike":
+            seconds[0, :] = km[0, :] * SECONDS_PER_HOUR / speed
+            seconds[:, 0] = km[:, 0] * SECONDS_PER_HOUR / speed
+            seconds = np.where(measured, road_seconds, seconds)
         transit = np.ceil(seconds - 1e-9).astype(np.int64) + service[:, None]
         time_callbacks.append(routing.RegisterTransitMatrix(transit.tolist()))
         arc_cost = np.rint(km * v.var * 1_000_000).astype(np.int64)
