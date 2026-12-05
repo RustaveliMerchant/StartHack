@@ -14,7 +14,7 @@ Sources:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from .cst_data import CSTData
@@ -31,6 +31,41 @@ def container_unload_components(cst: CSTData) -> tuple[float, float]:
     return labour * cst.container_eup, equipment * cst.container_eup
 
 
+# Which chain may read a parameter. The road chain is today's direct delivery and must not
+# depend on CST design choices; shared values are the customer side, law and cost rates.
+SHARED_CHAIN, ROAD_CHAIN, CST_CHAIN = "gemeinsam", "strasse", "cst"
+CHAIN_LABELS = {SHARED_CHAIN: "Beide Ketten", ROAD_CHAIN: "Nur Strasse (heute)", CST_CHAIN: "Nur CST-Kette"}
+# Explicit lists, so the chain views work without building the registry.
+# tests/test_chains.py checks them against the sidebar groups.
+ROAD_KEYS = frozenset({
+    "road_vehicle", "road_cap_eup", "road_cap_eup_van", "road_departure_h", "road_shared", "road_fill",
+    "road_detour", "v_motorway", "congestion_factor", "road_dep_wait", "load_time_road",
+    "road_v_city", "road_city_detour", "road_k_tsp", "road_stop_time_min",
+})
+CST_KEYS = frozenset({
+    # scenario, time and staff values of the CST design
+    "bundling", "kh_ready_h", "ops_start", "wage_year", "social_rate", "paid_hours",
+    "handling_min_per_eup", "routing_hub_fleet",
+    # main haul
+    "ring_min", "ring_max", "enforce_ring", "tunnel_factor", "funicular_speed",
+    # distribution hub and handling
+    "handling_level", "cst_unload_per_container", "handling_steps", "count_ch_loading",
+    "chilled_handling", "unload_min", "dwell_h", "m2_per_eup", "fleet_m2", "rent_level",
+    "build_instead_of_rent",
+    # last mile from the hub
+    "lm_vehicle", "cap_eup_van", "cap_eup_truck18", "cap_eup_bike", "cap_kg_bike", "v_city", "v_bike",
+    "city_detour", "stop_time_min", "load_time_lm", "k_tsp",
+})
+
+
+def chain_of(key: str) -> str:
+    if key in ROAD_KEYS:
+        return ROAD_CHAIN
+    if key in CST_KEYS:
+        return CST_CHAIN
+    return SHARED_CHAIN
+
+
 @dataclass
 class Param:
     key: str
@@ -45,6 +80,7 @@ class Param:
     note: str = ""
     kind: str = "slider"  # slider | select | toggle | multiselect
     options: dict[str, str] = field(default_factory=dict)  # select or multiselect: value -> label
+    chain: str = SHARED_CHAIN  # which chain reads the value (see chain_of)
 
 
 GROUPS = [
@@ -139,15 +175,18 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "%", 0, 100, 5, "Annahme", "Händler wollen die Ware vor Ladenöffnung."),
         Param("morning_share_restaurants", "Restaurants mit Morgenfenster (sonst Tagfenster)",
               "Zeitfenster", 70, "%", 0, 100, 5, "Annahme", "Anlieferung vor der Mittags-Mise-en-place."),
-        Param("kh_ready_h", "Ware bereit am Konsolidierungshub", "Zeitfenster", KH_READY_H,
+        Param("kh_ready_h", "Ware bereit am Konsolidierungshub (CST)", "Zeitfenster", KH_READY_H,
               "Uhr", 0.0, 8.0, 0.25, "Annahme",
-              "Gemeinsamer Startpunkt beider Ketten für den Liefertag. Konservative Annahme 02:30: "
-              "Mit 2 h Bündelung und 30 min Beladen fährt der LKW genau um 05:00 bei Ende des Nachtfahrverbots ab."),
+              "Start der CST-Kette: ab hier Beladen der Behälter und Funicular. Wirkt nicht auf den LKW, "
+              "der fährt zur heutigen Abfahrtszeit (Strasse). Konservativ 02:30."),
         Param("ops_start", "Frühester Ladebeginn am Distributionshub", "Zeitfenster", 5.0,
               "Uhr", 3.0, 7.0, 0.25, "Annahme",
-              "Start des Frühfensters im Quartier und frühester Beginn der Fahrzeugbeladung am Hub."),
+              "Frühester Beginn der Fahrzeugbeladung am Hub (nur CST-Kette). Zugestellt wird trotzdem "
+              "erst ab Beginn des Frühfensters."),
+        Param("early_start", "Frühfenster beginnt (Kunde)", "Zeitfenster", 5.0, "Uhr", 3.0, 7.0, 0.25,
+              "Annahme", "Frühester Zustellzeitpunkt beim Kunden. Gilt für beide Ketten."),
         Param("early_end", "Frühfenster endet", "Zeitfenster", 7.0, "Uhr", 6.0, 8.0, 0.25, "Annahme",
-              "Früh-Fenster: [Tourstart, early_end]."),
+              "Früh-Fenster: [Frühfenster beginnt, early_end]."),
         Param("morning_end", "Morgenfenster endet", "Zeitfenster", 10.0, "Uhr", 8.5, 12.0, 0.25,
               "Annahme", "Morgen-Fenster: [early_end, morning_end]."),
         Param("day_end", "Tagfenster endet", "Zeitfenster", 16.0, "Uhr", 12.0, 19.0, 0.5, "Annahme",
@@ -161,7 +200,13 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               options={k: VEHICLE_LABELS[k] for k in ("truck18_diesel", "truck18_electric", "van_diesel")},
               note="Heutige Direktbelieferung ab Konsolidierungshub."),
         Param("road_cap_eup", "Kapazität LKW 18 t", "Strasse (direkter LKW)", 15, "EUP", 8, 18, 1,
-              "Annahme", "Ladefläche 18-t-Koffer ≈ 15 EUP; Gewichtslimit aus CST-Nutzlast."),
+              "Annahme", "Ladefläche 18-t-Koffer ≈ 15 EUP (Diesel und elektrisch); Gewichtslimit aus CST-Nutzlast."),
+        Param("road_cap_eup_van", "Kapazität Ausweich-Lieferwagen", "Strasse (direkter LKW)", 3, "EUP", 1, 5, 1,
+              "Annahme", "Diesel-Lieferwagen, falls der LKW das Zeitfenster nicht schafft."),
+        Param("road_departure_h", "Abfahrt LKW am Konsolidierungshub (heute)", "Strasse (direkter LKW)", 5.0,
+              "Uhr", 3.0, 9.0, 0.25, "Annahme",
+              "Heutige Abfahrt der Direktbelieferung. Schwere LKW fahren frühestens um 05:00 "
+              "(Nachtfahrverbot), Lieferwagen auch früher. Unabhängig von der CST-Kette."),
         Param("road_shared", "Anfahrt anteilig: LKW bedient auf derselben Fahrt weitere Kunden",
               "Strasse (direkter LKW)", True, kind="toggle", source="Annahme",
               note="Faire Baseline: Anfahrtskosten nur für den Anteil des LKW, den Kreis 4 belegt "
@@ -176,10 +221,19 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "×", 1.0, 2.5, 0.05, "Annahme",
               "Vollkosten: Stau wirkt als zusätzliche Fahrzeit (Std. × Satz), nicht als %-Zuschlag."),
         Param("road_dep_wait", "Wartezeit bis Abfahrt (Ladungsbündelung)", "Strasse (direkter LKW)", 2.0,
-              "h", 0.0, 8.0, 0.25, "Annahme", "Zeit ab Bereitstellung am KH bis zum Ladebeginn der Strassenkette."),
+              "h", 0.0, 8.0, 0.25, "Annahme",
+              "Zeit ab Bereitstellung bis zum Ladebeginn. Nur für die Durchlaufzeit; die Abfahrt ist fix."),
         Param("load_time_road", "Beladen LKW am Konsolidierungshub", "Strasse (direkter LKW)", 0.5,
               "h/Tour", 0.0, 1.5, 0.05, "Annahme",
               "Fahrzeugzeit beim Beladen (Swiss Post Cargo: 5 min pro 1'000 kg)."),
+        Param("road_v_city", "Ø Geschwindigkeit LKW in der Stadt", "Strasse (direkter LKW)", 15, "km/h",
+              6, 30, 1, "Annahme", "Innerstädtisch inkl. Ampeln, zwischen den Kunden."),
+        Param("road_city_detour", "Umwegfaktor Stadt (LKW)", "Strasse (direkter LKW)", 1.3, "×", 1.0, 1.8, 0.05,
+              "Annahme", "Strassennetz vs. Luftlinie zwischen den Kunden."),
+        Param("road_k_tsp", "Daganzo-Konstante k (LKW-Touren)", "Strasse (direkter LKW)", 0.75, "", 0.5, 1.1,
+              0.01, "Annahme", "Tourlänge ≈ k·√(n·A); Literatur 0,7–0,9."),
+        Param("road_stop_time_min", "Fixe Zeit pro Stopp (LKW)", "Strasse (direkter LKW)", 10, "min", 2, 30, 1,
+              "Annahme", "Parkieren, Übergabe, Unterschrift mit dem heutigen Fahrzeug."),
         Param("fuel_correction", "Treibstoffkorrektur Diesel (CST-Zuschlag) anwenden",
               "Strasse (direkter LKW)", True, kind="toggle", source="CST",
               note="ASTAG-Treibstofftabelle: Dieselpreis über Basis → Kostenkorrektur auf Dieselfahrzeuge."),
@@ -236,27 +290,33 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("cap_eup_van", "Kapazität Lieferwagen 3,5 t", "Letzte Meile", 3, "EUP", 1, 5, 1, "Annahme",
               "Laderaum ≈ 3 EUP bzw. 6 Rollcontainer; Gewicht limitiert auf CST-Nutzlast 0,85 t."),
         Param("cap_eup_truck18", "Kapazität E-LKW 18 t", "Letzte Meile", 15, "EUP", 8, 18, 1, "Annahme",
-              "Wie Strassen-LKW."),
+              "Ladefläche 18-t-Koffer ≈ 15 EUP."),
         Param("cap_eup_bike", "Kapazität E-Cargo-Bike", "Letzte Meile", 0.5, "EUP", 0.25, 1.0, 0.25,
               "Annahme", "1 Rollcontainer (= 0,5 EUP) pro Fahrt."),
         Param("cap_kg_bike", "Nutzlast E-Cargo-Bike", "Letzte Meile", 200, "kg", 100, 400, 10, "Annahme",
               "Schwerlast-Cargo-Bike mit Anhänger."),
         Param("v_city", "Ø Geschwindigkeit Stadt (Fahrzeug)", "Letzte Meile", 15, "km/h", 6, 30, 1,
-              "Annahme", "Innerstädtisch inkl. Ampeln, gilt für Strasse und Hub."),
+              "Annahme", "Innerstädtisch inkl. Ampeln, Fahrzeug ab Hub. Der LKW hat einen eigenen Wert."),
         Param("v_bike", "Ø Geschwindigkeit Cargo-Bike", "Letzte Meile", 14, "km/h", 8, 25, 1, "Annahme",
               "Velowege, keine Parkplatzsuche."),
         Param("city_detour", "Umwegfaktor Stadt", "Letzte Meile", 1.3, "×", 1.0, 1.8, 0.05, "Annahme",
               "Strassennetz vs. Luftlinie."),
-        Param("stop_time_min", "Fixe Zeit pro Stopp", "Letzte Meile", 10, "min", 2, 30, 1, "Annahme",
-              "Parkieren, Übergabe, Unterschrift."),
+        Param("stop_time_min", "Fixe Zeit pro Stopp (letzte Meile)", "Letzte Meile", 10, "min", 2, 30, 1,
+              "Annahme", "Parkieren, Übergabe, Unterschrift mit dem Fahrzeug ab Hub. Der LKW hat einen eigenen Wert."),
         Param("unload_min_per_t", "Entladezeit pro Tonne", "Letzte Meile", 5, "min/t", 2, 20, 1, "CST",
               "Swiss Post Cargo: 5 min pro 1'000 kg (Datenpaket Blatt 4)."),
         Param("load_time_lm", "Beladen pro Tour am Hub", "Letzte Meile", 0.25, "h/Tour", 0.0, 1.0, 0.05,
               "Annahme", "Ware steht bereit (Cross-Dock)."),
         Param("k_tsp", "Daganzo-Konstante k (Tourlänge)", "Letzte Meile", 0.75, "", 0.5, 1.1, 0.01,
               "Annahme", "Tourlänge ≈ k·√(n·A); Literatur 0,7–0,9; mit OR-Tools kalibrierbar."),
-        Param("max_shift_h", "Max. Schichtdauer Fahrer", "Letzte Meile", 9.0, "h", 6, 11, 0.5, "Regel",
-              "ARV 1: Lenk- und Arbeitszeit; vereinfachte Obergrenze."),
+        Param("max_shift_h", "Max. Arbeitszeit je Schicht (ohne Pausen)", "Letzte Meile", 9.0, "h", 6, 11,
+              0.5, "Annahme", "Planungswert. ARV 1 begrenzt die Lenkzeit auf 9 h/Tag (Art. 5) und die "
+              "Arbeitszeit auf Ø 48 h/Woche (Art. 6); 9 h × 5 Tage liegt darunter."),
+        Param("legal_breaks", "Gesetzliche Pausen einrechnen", "Letzte Meile", True, kind="toggle",
+              source="Regel", note="LKW > 3,5 t: ARV 1 Art. 8 (max. 6 h Arbeit am Stück; 30 min bei 6–9 h, "
+              "45 min bei > 9 h; 45 min nach 4,5 h Lenkzeit). Fahrzeuge ≤ 3,5 t: ArG Art. 15 "
+              "(15 min > 5,5 h, 30 min > 7 h, 1 h > 9 h). Pausen verlängern die Schicht und "
+              "werden zum Stundensatz verrechnet."),
 
         # ---------------- Fahrzeugkostensätze ----------------
         *[p for key in ("van_diesel", "van_electric", "truck18_diesel", "truck18_electric") for p in (
@@ -297,7 +357,8 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("ef_electricity", "Strom-Mix ewz", "Emissionen", cst.ef_electricity_kwh, "kg CO2e/kWh",
               0.0, 0.5, 0.001, "CST", "ewz-Stromkennzeichnung 2022 (nur Betrieb)."),
     ]
-    return {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
+    params = {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
+    return {k: replace(p, chain=chain_of(k)) for k, p in params.items()}
 
 
 def simulation_params() -> dict[str, Param]:

@@ -22,7 +22,8 @@ import numpy as np
 from .cst_data import CSTData
 from .demand import WINDOWS, Shipment, build_shipments, merge_by_customer
 from .geo import centroid, haversine_km, kreis4_area_km2
-from .params import KH_READY_H, MIN_DH_HANDLING_STEPS, container_unload_components
+from .chains import hub_view, road_view
+from .params import MIN_DH_HANDLING_STEPS, container_unload_components
 from .roadnet import air_distances, road_network
 
 if TYPE_CHECKING:
@@ -54,7 +55,7 @@ def vehicle_spec(key: str, p: dict) -> VehicleSpec:
 
 def window_bounds(w: str, p: dict) -> tuple[float, float]:
     if w == "early":
-        return p["ops_start"], p["early_end"]
+        return p["early_start"], p["early_end"]
     if w == "morning":
         return p["early_end"], p["morning_end"]
     return p["morning_end"], p["day_end"]
@@ -100,6 +101,28 @@ class TourBlock:
     avg_in_area_h: float = 0.0
     avg_round_delay_h: float = 0.0
     line_tours_charged: float = 0.0
+    break_h: float = 0.0          # legal break per vehicle shift
+    break_in_window_h: float = 0.0  # break per tour that falls inside the delivery window
+    shift_work_h: float = 0.0     # working time per vehicle shift (without breaks)
+    shift_drive_h: float = 0.0    # driving time per vehicle shift
+
+
+# Legal breaks (Pausen) per shift.
+# Trucks > 3.5 t: ARV 1 (SR 822.221) Art. 8: 45 min after 4.5 h driving (Abs. 1); no more than
+# 6 h work in a row, 30 min for 6–9 h and 45 min for > 9 h total work (Abs. 3). Art. 5: max. 9 h
+# driving per day. Breaks are not working time (Art. 2 Bst. f, Art. 8 Abs. 4).
+# Vehicles <= 3.5 t: ArG (SR 822.11) Art. 15: 15 min for > 5.5 h, 30 min for > 7 h, 1 h for > 9 h;
+# no part longer than 5.5 h without a break (ArGV 1 Art. 18).
+ARV1_SEGMENT_H, ARG_SEGMENT_H = 6.0, 5.5
+ARV1_MAX_DRIVE_H = 9.0
+
+
+def legal_break_h(work_h: float, drive_h: float, heavy: bool) -> float:
+    """Minimum break for one shift with this working and driving time."""
+    if heavy:
+        brk = 0.75 if work_h > 9 else 0.5 if work_h > ARV1_SEGMENT_H else 0.0
+        return max(brk, 0.75) if drive_h > 4.5 else brk
+    return 1.0 if work_h > 9 else 0.5 if work_h > 7 else 0.25 if work_h > ARG_SEGMENT_H else 0.0
 
 
 def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec, d_km: float,
@@ -145,8 +168,29 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     m_cap = max(1, math.ceil(max(E / veh.cap_eup, W / veh.cap_kg) - 1e-9))
     m_win = max(1, math.ceil((L_local / v_city + S) / U - 1e-9))
     m = max(m_cap, m_win)
-    # (5) per tour
+    breaks = p["legal_breaks"]
+    segment_h = ARV1_SEGMENT_H if veh.heavy else ARG_SEGMENT_H
+    # (4b) a break falls inside the window when loading, approach and service exceed the
+    # longest allowed work segment; it then uses window time and may need more tours.
+    b_in = 0.0
+    while breaks:
+        in_area = (L_local / m) / v_city + S / m
+        if load_h + t_line + in_area <= segment_h + 1e-9:
+            b_in = 0.0
+            break
+        b_in = legal_break_h(load_h + 2 * t_line + in_area, 2 * t_line + (L_local / m) / v_city, veh.heavy)
+        if U - b_in <= 0:
+            tb.feasible = False
+            tb.reason = f"Gesetzliche Pause ({b_in * 60:.0f} min) passt nicht ins Zeitfenster."
+            return tb
+        m_needed = max(1, math.ceil((L_local / v_city + S) / (U - b_in) - 1e-9))
+        if m_needed <= m:
+            break
+        m = m_needed
+    m_win = max(m_win, m) if b_in else m_win
+    # (5) per tour (working time; breaks come per shift below)
     h_tour = load_h + 2 * t_line + (L_local / m) / v_city + S / m
+    drive_tour = 2 * t_line + (L_local / m) / v_city
     km_tour = 2 * d_km + L_local / m
     # line-haul tours charged to this area (shared trucks) vs. all tours (dedicated)
     if shared_fill:
@@ -157,26 +201,46 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
         m_line = m
     # (6) vehicles: sequential tours per vehicle inside [t_dep, b + return]
     usable_span = (b - t_dep) + t_line + load_h
-    per_vehicle = max(1, min(int(usable_span // h_tour) if h_tour > 0 else 1,
-                             int(p["max_shift_h"] // h_tour) if h_tour > 0 else 1))
+
+    def shift_break(k: int) -> float:
+        if not breaks:
+            return 0.0
+        return max(legal_break_h(k * h_tour, k * drive_tour, veh.heavy), k * b_in)
+
+    def fits(k: int) -> bool:
+        return (k * h_tour + shift_break(k) <= usable_span + 1e-9 and k * h_tour <= p["max_shift_h"] + 1e-9
+                and (not veh.heavy or k * drive_tour <= ARV1_MAX_DRIVE_H + 1e-9))
+
+    per_vehicle = 1
+    while per_vehicle < m and fits(per_vehicle + 1):
+        per_vehicle += 1
     vehicles = max(1, math.ceil(m / per_vehicle))
-    # (7) off-hours share over the rounds
+    # (7) off-hours share over the rounds; the shift break is spread over the rounds
     rounds = math.ceil(m / vehicles)
+    brk = shift_break(rounds)
+    h_round = h_tour + brk / rounds
     off_h, tot_h, round_delay = 0.0, 0.0, 0.0
     for r in range(rounds):
         tours_in_round = min(vehicles, m - r * vehicles)
-        s0 = t_dep - load_h + r * h_tour
+        s0 = t_dep - load_h + r * h_round
         off_h += offhours_share(s0, s0 + h_tour, p) * h_tour * tours_in_round
         tot_h += h_tour * tours_in_round
-        round_delay += r * h_tour * tours_in_round
+        round_delay += r * h_round * tours_in_round
     off_share = off_h / tot_h if tot_h else 0.0
     # (8) cost
     off = p["offhours"] / 100
     hours = m_line * (load_h + 2 * t_line) + L_local / v_city + S
     km = m_line * 2 * d_km + L_local
     cost = km * veh.var + hours * veh.fix * (1 + off * off_share)
+    # Breaks tie up vehicle and driver: charged at the hourly rate, without off-hours premium.
+    # A shared truck charges this area only its share (as for the line-haul).
+    break_hours = brk * vehicles * (m_line / m)
+    hours += break_hours
+    cost += break_hours * veh.fix
     tb.tours, tb.vehicles, tb.km, tb.hours, tb.cost = m, vehicles, km, hours, cost
-    tb.t_end = t_dep - load_h + rounds * h_tour
+    tb.t_end = t_dep - load_h + rounds * h_round
+    tb.break_h, tb.break_in_window_h = brk, b_in
+    tb.shift_work_h, tb.shift_drive_h = rounds * h_tour, rounds * drive_tour
     tb.km_line, tb.km_local = 2 * d_km * m_line, L_local
     tb.line_tours_charged = m_line
     tb.service_h, tb.offhours_share = S, off_share
@@ -265,6 +329,7 @@ def _vehicle_co2(veh_key: str, km: float, p: dict) -> float:
 
 
 def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area: float) -> ChainResult:
+    """Today's direct delivery. ``p`` is the road view (see cst.chains.road_view)."""
     veh = vehicle_spec(p["road_vehicle"], p)
     E = sum(s.eup for s in ships)
     res = ChainResult("Strasse (direkter LKW)", E)
@@ -280,10 +345,11 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     measured = np.isfinite(legs)
     d = float(np.where(measured, legs, air).mean())
     v_line = p["v_motorway"] / p["congestion_factor"]
-    t_ready = p.get("kh_ready_h", KH_READY_H)
+    # Today's departure is a road value of its own: the truck does not wait for CST readiness.
+    # Wait and loading only explain the lead time before that departure.
     wait_h = p["road_dep_wait"]
     load_h = p["load_time_road"]
-    first_dep = t_ready + wait_h + load_h
+    first_dep = p["road_departure_h"]
     vehicle_cost = 0.0
     for (shipper, w), group in sorted(_group(ships, lambda s: (s.shipper, s.window)).items()):
         fill = p["road_fill"] / 100 if p["road_shared"] else None
@@ -325,7 +391,7 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
             res.items["Treibstoffzuschlag (Marktpreis)"] = vehicle_cost * cst.fuel_surcharge
     res.set_lead_time(first_dep, wait_h, load_h, d / v_line)
     res.transport_time_h = d / v_line
-    res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": t_ready + wait_h,
+    res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": first_dep - load_h,
                  "road_distance_share": float(measured.mean())}
     return res
 
@@ -357,6 +423,7 @@ def personnel_share(p: dict, cst: CSTData) -> float:
 
 def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: CSTData,
               area: float) -> ChainResult:
+    """CST chain without main-haul price. ``p`` is the hub view (see cst.chains.hub_view)."""
     veh = vehicle_spec(p["lm_vehicle"], p)
     E = sum(s.eup for s in ships)
     res = ChainResult("CST-Kette (ohne Hauptlauf)", E)
@@ -374,7 +441,7 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     t_main = L_main / p["funicular_speed"]
     steps = max(MIN_DH_HANDLING_STEPS, p["handling_steps"])
     move_h = p["unload_min"] / 60
-    kh_ready = p.get("kh_ready_h", KH_READY_H)
+    kh_ready = p["kh_ready_h"]
     funicular_wait = cst.cycle_time_s / (2 * 3600)
     funicular_dep = kh_ready + move_h + funicular_wait
     funicular_arr = funicular_dep + t_main
@@ -482,14 +549,15 @@ def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
     if ships is None:
         ships = build_shipments(p)
     area = kreis4_area_km2()
-    road = road_chain(ships, ch, p, cst, area)
-    hub = hub_chain(ships, ch, dh, p, cst, area)
+    # Each chain only sees its own and the shared values (cst.chains).
+    road = road_chain(ships, ch, road_view(p), cst, area)
+    hub = hub_chain(ships, ch, dh, hub_view(p), cst, area)
     result = ScenarioResult(road, hub, ch, dh, ships)
     if p.get("transfer_share", 0):
         from .transfers import (COURIER_VEHICLE, HUB_TRANSFER_ITEM, ROAD_TRANSFER_ITEM,
                                 build_transfers, estimate_transfer_costs)
 
-        result.transfers = build_transfers(ships, dh, p)
+        result.transfers = build_transfers(ships, dh, hub_view(p))
         if result.transfers:
             costs = result.transfer_costs = estimate_transfer_costs(result.transfers, p, cst)
             hub.items[HUB_TRANSFER_ITEM] = costs.hub_cost
@@ -513,14 +581,17 @@ SENSITIVITY_KEYS = [
     ("share_restaurants", "Teilnahme Restaurants (Volumen)"),
     ("wage_year", "Stundenlohn Lager"),
     ("handling_level", "Umschlagkosten (Position in Spanne)"),
-    ("v_city", "Geschwindigkeit Stadt"),
+    ("v_city", "Geschwindigkeit Stadt – letzte Meile"),
+    ("road_v_city", "Geschwindigkeit Stadt – LKW"),
     ("congestion_factor", "Stau-Faktor Zufahrt"),
-    ("stop_time_min", "Zeit pro Stopp"),
+    ("stop_time_min", "Zeit pro Stopp – letzte Meile"),
+    ("road_stop_time_min", "Zeit pro Stopp – LKW"),
     ("cap_eup_van", "Kapazität Lieferwagen"),
     ("rent_level", "Miete"),
     ("road_detour", "Umwegfaktor Strasse"),
     ("v_motorway", "Geschwindigkeit LKW Hauptstrecke"),
-    ("kh_ready_h", "Ware bereit am Konsolidierungshub"),
+    ("kh_ready_h", "Ware bereit am Konsolidierungshub (CST)"),
+    ("road_departure_h", "Abfahrt LKW am KH (heute)"),
 ]
 
 

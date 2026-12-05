@@ -153,6 +153,8 @@ def test_costs_include_transfer_travel_and_return_handling_without_inflating_eup
         "kg_per_eup_grocer": 300, "transfer_pickup_window": "morning", "transfer_delivery_window": "morning",
         "lm_vehicle": "van_diesel", "cap_eup_van": 2, "van_diesel_var": 0.5, "van_diesel_fix": 40,
         "van_diesel_payload": 0.25, "v_city": 20, "handling_min_per_eup": 4,
+        # the courier is a road service with its own values
+        "road_cap_eup_van": 2, "road_v_city": 20, "road_stop_time_min": settings["stop_time_min"],
         "cost_basis": "market", "ef_van_diesel": 0.2,
     }
     dh = Location("DH", *DEPOT)

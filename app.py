@@ -26,10 +26,11 @@ from cst.drivers import DRIVER_PARAMS, drivers_from_routes
 from cst.geo import kreis4_area_km2, kreis4_boundary
 from cst.location import (CONSOLIDATION_HUBS, DH_CANDIDATES, KIND_LABELS, best_candidate,
                           evaluate_candidates)
+from cst.chains import road_view
 from cst.model import breakeven_grid, evaluate, fmt_h, road_chain, tornado, vehicle_spec
 from cst.params import GROUPS, VEHICLE_LABELS, build_params
 from cst.roadnet import ATTRIBUTION, GEOMETRY_LEGEND, detour_factors, road_network
-from cst.routing import SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
+from cst.routing import ROAD_SOLVER_PARAMS, SOLVER_PARAMS, calibrate_k, shipment_groups, solve_hub_routes, solve_vrptw, vehicles_needed
 from cst.transfer_ui import render_transfer_costs, render_transfer_plan
 from cst.transfers import ROAD_TRANSFER_ITEM
 from cst.static_params import render_static_table, split_params, static_values
@@ -53,6 +54,8 @@ def cached_routing_job(depot, stops, fleet, settings, depot_detour, depot_speed,
 def cached_vrptw(depot, stops, fleet, p, *, depot_detour, depot_speed, earliest_dep, load_h, time_limit_s,
                  transfers=()):
     settings = tuple((key, p[key]) for key in SOLVER_PARAMS)
+    if depot_speed is not None:  # road: congestion on the legs to and from the consolidation hub
+        settings += tuple((key, p[key]) for key in ROAD_SOLVER_PARAMS)
     if transfers:
         settings += (("handling_min_per_eup", p["handling_min_per_eup"]),)
     return cached_routing_job(depot, tuple(stops), fleet, settings, depot_detour, depot_speed,
@@ -454,7 +457,7 @@ with tabs[2]:
         st.caption("Stadt: Verbindungen zwischen Kunden. Strasse: Hin- und Rückwege zum Konsolidierungshub. "
                    "Jeweils Summe der OSRM-km geteilt durch Summe der entsprechenden Luftlinien-km.")
         for column, key, label, fit in zip(st.columns(2), ("city_detour", "road_detour"),
-                                           ("Stadt", "Strasse"), (city_fit, road_fit)):
+                                           ("Stadt (letzte Meile)", "Strasse"), (city_fit, road_fit)):
             if fit is None:
                 column.caption(f"{label} · keine OSRM-Messung verfügbar")
             else:
@@ -468,7 +471,8 @@ with tabs[2]:
         hub_groups = shipment_groups(ships, bundled=p["bundling"])
         group_budget = tlimit / (len(road_groups) + len(hub_groups))
         hub_fleet = tuple(vehicle_spec(key, p) for key in sorted(fleet_keys or [p["lm_vehicle"]]))
-        road_fleet = (vehicle_spec(p["road_vehicle"], p),)
+        road_p = road_view(p)  # the road solve only sees road and shared values
+        road_fleet = (vehicle_spec(p["road_vehicle"], road_p),)
         hub_is_reference = hub_fleet == (vehicle_spec(p["lm_vehicle"], p),)
         delta_note = "" if hub_is_reference else f" · Hub gegen Referenz {VEHICLE_LABELS[p['lm_vehicle']]}"
         with st.spinner("Touren für Hub und Strasse berechnen …"):
@@ -477,14 +481,14 @@ with tabs[2]:
                                            transfers=R.transfers)
             road_results = {
                 label: cached_vrptw(
-                    (ch.lat, ch.lon), stops, road_fleet, p, depot_detour=p["road_detour"],
+                    (ch.lat, ch.lon), stops, road_fleet, road_p, depot_detour=p["road_detour"],
                     depot_speed=p["v_motorway"] / p["congestion_factor"], earliest_dep=road.extra["earliest_load_h"],
                     load_h=p["load_time_road"], time_limit_s=group_budget,
                 )
                 for label, stops in road_groups.items()
             }
 
-        dedicated_road = road_chain(ships, ch, p | {"road_shared": False}, CST, kreis4_area_km2())
+        dedicated_road = road_chain(ships, ch, road_view(p | {"road_shared": False}), CST, kreis4_area_km2())
         transfer_costs = R.transfer_costs
         if transfer_costs:
             dedicated_road.items[ROAD_TRANSFER_ITEM] = transfer_costs.courier_cost
@@ -703,7 +707,7 @@ with tabs[4]:
         fig.add_bar(y=[g["Task"]], x=[g["End"] - g["Start"]], base=[g["Start"]], orientation="h",
                     marker_color="#1f4e79" if g["Kette"] == "Hub" else "#c55a11", showlegend=False,
                     hovertext=f"{fmt_h(g['Start'])}–{fmt_h(g['End'])}")
-    for x0, x1, lab in ((p["ops_start"], p["early_end"], "Früh"), (p["early_end"], p["morning_end"], "Morgen"),
+    for x0, x1, lab in ((p["early_start"], p["early_end"], "Früh"), (p["early_end"], p["morning_end"], "Morgen"),
                         (p["morning_end"], p["day_end"], "Tag")):
         fig.add_vrect(x0=x0, x1=x1, fillcolor="#eee", opacity=0.35, line_width=0, annotation_text=lab)
     fig.add_vline(x=p["night_ban_end"], line_dash="dash", line_color="red",
@@ -711,7 +715,7 @@ with tabs[4]:
     fig.update_layout(height=60 + 34 * len(gantt), xaxis=dict(title="Uhrzeit", dtick=1),
                       margin=dict(t=30))
     st.plotly_chart(fig, width="stretch")
-    st.subheader("Durchlaufzeit pro Palette (ab «Ware bereit am Konsolidierungshub»)")
+    st.subheader("Durchlaufzeit pro Palette (ab Bereitstellung der Ware am Konsolidierungshub)")
     time_parts = {name: chain.lead_time_parts for name, chain in (("Strasse", road), ("Hub", hub))
                   if chain.lead_time_parts}
     if time_parts:
@@ -733,7 +737,7 @@ with tabs[4]:
         c1.metric("Fahrzeugtouren in der Stadt", f"{hub.city_tours_day}",
                   delta=f"{hub.city_tours_day - road.city_tours_day} vs. Strasse", delta_color="inverse")
         road_heavy = (sum(b.tours for b in road.blocks if "Lieferwagen" not in b.label)
-                      if vehicle_spec(p["road_vehicle"], p).heavy else 0)
+                      if vehicle_spec(p["road_vehicle"], road_view(p)).heavy else 0)
         c2.metric("Schwere LKW-Fahrten ins Quartier", f"{hub.city_tours_day}" if veh_lm.heavy else "0",
                   delta=f"−{road_heavy} vs. Strasse" if not veh_lm.heavy else None)
         c3.metric("CO₂e Betrieb", f"{chf(hub.co2_kg_day, 0)} kg",
