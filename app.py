@@ -34,6 +34,7 @@ from cst.transfer_ui import render_transfer_costs, render_transfer_plan
 from cst.transfers import ROAD_TRANSFER_ITEM
 from cst.static_params import render_static_table, split_params, static_values
 from cst.ui_sim import render_sim_tab
+from cst.wtp_ui import render_wtp_tab
 
 st.set_page_config(page_title=f"CST Letzte Meile v{__version__}", layout="wide", page_icon="🚚")
 
@@ -282,7 +283,7 @@ render_comparison_banner(CMP)
 
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
                 "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
-                "📍 Destinationen", "🏭 Hub-Simulation"])
+                "📍 Destinationen", "🏭 Hub-Simulation", "💰 Zahlungsbereitschaft"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -785,3 +786,6 @@ with tabs[6]:
 # =========================================================================== TAB 8
 with tabs[7]:
     render_sim_tab(p, CST, R)
+
+with tabs[8]:
+    render_wtp_tab(p, CST, ships, X)

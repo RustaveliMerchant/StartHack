@@ -56,7 +56,8 @@ def test_shipped_file_is_valid_and_has_no_cst_values():
     values, _ = load_variables()
     assert not values.keys() & STATIC_KEYS
     assert {"eup_grocer", "eup_restaurant", "bundling", "ops_start", "ring_min", "ring_max", "lm_vehicle",
-            "stop_time_min", "handling_min_per_eup"} == QUICK_PARAM_KEYS
+            "stop_time_min", "handling_min_per_eup", "wtp_A_window_price", "wtp_B_window_price",
+            "wtp_A_window_acceptance", "wtp_B_window_acceptance"} == QUICK_PARAM_KEYS
     json.loads(VARIABLES_FILE.read_text(encoding="utf-8"))
     try:
         cst = load_cst_data()

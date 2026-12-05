@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from .params import Param
+from .wtp import WTP_GROUP
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VARIABLES_FILE = REPO_ROOT / "config" / "variables.json"
@@ -52,6 +53,16 @@ QUICK_SECTIONS: list[tuple[str, list[Quick]]] = [
               " Der Hub wird in diesem Ring optimal gewählt.", "%d km"),
         Quick(MAIN_HAUL, "Hauptlauf-Preis", "Preis des Funiculars pro Palette, nur für den Vergleich mit dem LKW. "
               "0 = Hauptlauf nicht eingepreist.", "%d CHF"),
+    ]),
+    (f"💰 {WTP_GROUP}", [
+        Quick("wtp_A_window_price", "A · Zeitfenster-Aufpreis",
+              "Angenommener Anteil der Preisreferenz für ein 2-Stunden-Fenster.", "%g %%"),
+        Quick("wtp_B_window_price", "B · Zeitfenster-Aufpreis",
+              "Angenommener Anteil der Preisreferenz für ein 2-Stunden-Fenster.", "%g %%"),
+        Quick("wtp_A_window_acceptance", "A · Zeitfenster-Akzeptanz",
+              "Anteil des Versandvolumens, für den A diesen Aufpreis akzeptiert.", "%d %%"),
+        Quick("wtp_B_window_acceptance", "B · Zeitfenster-Akzeptanz",
+              "Anteil des Versandvolumens, für den B diesen Aufpreis akzeptiert.", "%d %%"),
     ]),
 ]
 
