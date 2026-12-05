@@ -37,3 +37,9 @@ mit einer WGS84-LineString hochladen. Die App wählt einen lieferfähigen Hub mi
 kurzer Anfahrt zum Start und Rückfahrt ab dem Ende. Sie schätzt die beiden Strecken
 mit Luftlinie und Umwegfaktor und berücksichtigt den Distanzring, wenn er aktiv ist.
 Die Karte zeigt die hochgeladene Route mit ihrer schematischen Hub-Anbindung.
+
+### Verkehrs-Backtest
+
+Der Tab **📊 Backtest Verkehr** vergleicht LKW und CST über eine Woche Zürcher
+Verkehrszählungen. Der Snapshot ist für die Offline-Demo enthalten. Datenabdeckung,
+Ergebnisse und Aktualisierung sind in der [Verkehrs-Backtest-Dokumentation](docs/v1.5-verkehrs-backtest.md) beschrieben.

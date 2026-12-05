@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 
@@ -29,6 +29,12 @@ from .roadnet import air_distances, road_network
 
 if TYPE_CHECKING:
     from .transfers import Transfer, TransferCosts
+
+
+class TrafficProfile(Protocol):
+    def factor(self, axis: str, hour: float) -> float: ...
+
+    def travel(self, axis: str, hour: float, free_flow_h: float) -> float: ...
 
 
 # --------------------------------------------------------------------------- helpers
@@ -129,7 +135,8 @@ def legal_break_h(work_h: float, drive_h: float, heavy: bool) -> float:
 
 def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec, d_km: float,
                v_line: float, earliest_dep: float, load_h: float, p: dict, area_km2: float,
-               shared_fill: float | None = None, *, cooling: Cooling = Cooling()) -> TourBlock:
+               shared_fill: float | None = None, *, cooling: Cooling = Cooling(),
+               traffic: TrafficProfile | None = None, approach_axis: str = "city") -> TourBlock:
     """Continuum-approximation tours.
 
     shared_fill: if set (0..1), the vehicle also serves customers outside the area on the
@@ -152,10 +159,18 @@ def tour_block(label: str, window: str, stops: list[Shipment], veh: VehicleSpec,
     unload_h_per_kg = p["unload_min_per_t"] / 60_000
     S = n * stop_h + W * unload_h_per_kg
     # (3) departure/arrival with night ban for heavy vehicles
-    t_line = d_km / v_line
+    free_flow_h = d_km / v_line
+    t_line = free_flow_h
     earliest = max(earliest_dep, p["night_ban_end"]) if veh.heavy else earliest_dep
-    t_dep = max(earliest, a - t_line)
+    if traffic is None:
+        t_dep = max(earliest, a - t_line)
+    else:
+        t_dep = max(earliest, a + traffic.travel(approach_axis, a, -free_flow_h))
+        t_line = traffic.travel(approach_axis, t_dep, free_flow_h)
     t_arr = t_dep + t_line
+    if traffic is not None:
+        t_arr = max(a, t_arr)
+        v_city /= traffic.factor("city", t_arr)
     tb.t_dep, tb.t_arr = t_dep, t_arr
     U = b - t_arr  # usable time in the window
     # (4) number of tours: capacity vs. time window
@@ -291,7 +306,8 @@ class ChainResult:
         return {k: v / self.eup_day for k, v in self.items.items()} if self.eup_day else {}
 
     def set_lead_time(self, first_dep_h: float, wait_h: float, load_h: float, main_h: float,
-                      handling_h: float = 0.0, local_h: float = 0.0) -> None:
+                      handling_h: float = 0.0, local_h: float = 0.0,
+                      *, approach_part: str | None = None) -> None:
         """Average elapsed time to delivery, weighted by EUP across blocks."""
         if not self.feasible or not self.eup_day:
             return
@@ -305,6 +321,11 @@ class ChainResult:
             "handling": handling_h,
             "local": local_h + in_area,
         }
+        if approach_part is not None:
+            approach = sum(b.eup * (b.t_arr - b.t_dep) for b in self.blocks) / self.eup_day
+            reference = main_h if approach_part == "main" else local_h
+            self.lead_time_parts[approach_part] += approach - reference
+            self.transport_time_h += approach - reference
         self.lead_time_h = sum(self.lead_time_parts.values())
 
 
@@ -350,7 +371,9 @@ def delivery_groups(ships: list[Shipment], *, pooled: bool, cooling: Cooling):
             label += " (gekühlt)" if chilled else " (trocken)"
         yield label, window, group if pooled else merge_by_customer(group)
 
-def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area: float) -> ChainResult:
+
+def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area: float, *,
+               traffic: TrafficProfile | None = None, fetch_roads: bool = True) -> ChainResult:
     """Today's direct delivery. ``p`` is the road view (see cst.chains.road_view)."""
     veh = vehicle_spec(p["road_vehicle"], p)
     E = sum(s.eup for s in ships)
@@ -360,8 +383,8 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     depot = [(ch.lat, ch.lon)]
     customers = list(dict.fromkeys((stop.lat, stop.lon) for stop in ships))
     net = road_network()
-    outbound, _ = net.table(depot, customers)
-    inbound, _ = net.table(customers, depot)
+    outbound, _ = net.table(depot, customers, fetch=fetch_roads)
+    inbound, _ = net.table(customers, depot, fetch=fetch_roads)
     air = air_distances(depot, customers)[0] * p["road_detour"]
     legs = np.array([outbound[0], inbound[:, 0]])
     measured = np.isfinite(legs)
@@ -377,12 +400,14 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
     for label, w, group in delivery_groups(ships, pooled=p.get("road_pooling", False), cooling=cooling):
         fill = p["road_fill"] / 100 if p["road_shared"] else None
         tb = tour_block(label, w, group, veh, d, v_line, first_dep,
-                        load_h, p, area, shared_fill=fill, cooling=cooling)
+                        load_h, p, area, shared_fill=fill, cooling=cooling,
+                        traffic=traffic, approach_axis="motorway")
         if not tb.feasible and veh.heavy:
             # fallback: the shipper must use diesel vans (<= 3.5 t, no night ban)
             van = vehicle_spec("van_diesel", p)
             tb2 = tour_block(f"{label} (Lieferwagen)", w, group, van, d, v_line, first_dep,
-                             load_h, p, area, shared_fill=fill, cooling=cooling)
+                             load_h, p, area, shared_fill=fill, cooling=cooling,
+                             traffic=traffic, approach_axis="motorway")
             if tb2.feasible:
                 fallback = "Diesel-Lieferwagen lieferfähig."
             elif tb2.reason == tb.reason:
@@ -415,8 +440,9 @@ def road_chain(ships: list[Shipment], ch: Location, p: dict, cst: CSTData, area:
         res.items["Stauzuschlag (Marktpreis)"] = vehicle_cost * cst.congestion_surcharge
         if diesel:
             res.items["Treibstoffzuschlag (Marktpreis)"] = vehicle_cost * cst.fuel_surcharge
-    res.set_lead_time(first_dep, wait_h, load_h, d / v_line)
     res.transport_time_h = d / v_line
+    res.set_lead_time(first_dep, wait_h, load_h, res.transport_time_h,
+                      approach_part="main" if traffic is not None else None)
     res.extra = {"d_km": d, "v_line": v_line, "earliest_load_h": first_dep - load_h,
                  "road_distance_share": float(measured.mean())}
     return res
@@ -448,9 +474,11 @@ def personnel_share(p: dict, cst: CSTData) -> float:
 
 
 def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: CSTData,
-              area: float) -> ChainResult:
+              area: float, *, traffic: TrafficProfile | None = None, fetch_roads: bool = True) -> ChainResult:
     """CST chain without main-haul price. ``p`` is the hub view (see cst.chains.hub_view)."""
     veh = vehicle_spec(p["lm_vehicle"], p)
+    if veh.key == "cargo_bike":
+        traffic = None
     E = sum(s.eup for s in ships)
     res = ChainResult("CST-Kette (ohne Hauptlauf)", E)
     if not ships:
@@ -459,7 +487,7 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     c = centroid([(s.lat, s.lon) for s in stops])
     d = haversine_km(dh.lat, dh.lon, *c) * p["city_detour"]
     v_line = veh.v_city
-    road_km, _ = road_network().table([(ch.lat, ch.lon)], [(dh.lat, dh.lon)])
+    road_km, _ = road_network().table([(ch.lat, ch.lon)], [(dh.lat, dh.lon)], fetch=fetch_roads)
     main_measured = np.isfinite(road_km[0, 0])
     L_main = float(road_km[0, 0]) if main_measured else (
         haversine_km(ch.lat, ch.lon, dh.lat, dh.lon) * p["tunnel_factor"]
@@ -481,7 +509,7 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
     early_eup = 0.0
     for label, w, group in delivery_groups(ships, pooled=p["bundling"], cooling=cooling):
         tb = tour_block(label, w, group, veh, d, v_line, first_load + load_h, load_h, p, area,
-                        cooling=cooling)
+                        cooling=cooling, traffic=traffic)
         if not tb.feasible:
             res.feasible = False
             res.notes.append(f"{w}: {tb.reason}")
@@ -548,8 +576,9 @@ def hub_chain(ships: list[Shipment], ch: Location, dh: Location, p: dict, cst: C
         "earliest_load_h": first_load, "t_funicular_dep": funicular_dep, "t_funicular_arr": funicular_arr,
         "funicular_load_share": E / (cst.capacity_per_dir_h * 24),
     }
-    res.set_lead_time(dh_ready + load_h, funicular_wait, move_h + load_h, t_main, dh_handling_h, d / v_line)
     res.transport_time_h = t_main + d / v_line
+    res.set_lead_time(dh_ready + load_h, funicular_wait, move_h + load_h, t_main, dh_handling_h, d / v_line,
+                      approach_part="local" if traffic is not None else None)
     return res
 
 
@@ -573,23 +602,25 @@ class ScenarioResult:
 
 
 def evaluate(p: dict, cst: CSTData, ch: Location, dh: Location,
-             ships: list[Shipment] | None = None) -> ScenarioResult:
+             ships: list[Shipment] | None = None, *, traffic: TrafficProfile | None = None,
+             fetch_roads: bool = True) -> ScenarioResult:
     if ships is None:
         ships = build_shipments(p)
-        if p.get("road_cooling_mode", "legacy") != "legacy" or p.get("cst_cooling_mode", "legacy") != "legacy":
-            ships = with_chilled_share(ships, p["chilled_share"])
+    # Applies to caller-supplied demand too (app, backtest); with_chilled_share sets, not adds.
+    if p.get("road_cooling_mode", "legacy") != "legacy" or p.get("cst_cooling_mode", "legacy") != "legacy":
+        ships = with_chilled_share(ships, p["chilled_share"])
     if p.get("harmonized_share", 0):
         ships = harmonize_windows(ships, p["harmonized_share"])
     area = delivery_area_km2(p.get("delivery_districts", DEFAULT_DISTRICTS))
     # Each chain only sees its own and the shared values (cst.chains).
-    road = road_chain(ships, ch, road_view(p), cst, area)
-    hub = hub_chain(ships, ch, dh, hub_view(p), cst, area)
+    road = road_chain(ships, ch, road_view(p), cst, area, traffic=traffic, fetch_roads=fetch_roads)
+    hub = hub_chain(ships, ch, dh, hub_view(p), cst, area, traffic=traffic, fetch_roads=fetch_roads)
     result = ScenarioResult(road, hub, ch, dh, ships)
     if p.get("transfer_share", 0):
         from .transfers import (COURIER_VEHICLE, HUB_TRANSFER_ITEM, ROAD_TRANSFER_ITEM,
                                 build_transfers, estimate_transfer_costs)
 
-        result.transfers = build_transfers(ships, dh, hub_view(p))
+        result.transfers = build_transfers(ships, dh, hub_view(p), fetch_roads=fetch_roads)
         if result.transfers:
             costs = result.transfer_costs = estimate_transfer_costs(result.transfers, p, cst)
             hub.items[HUB_TRANSFER_ITEM] = costs.hub_cost

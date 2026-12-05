@@ -15,6 +15,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from cst import __version__
+from cst.backtest_ui import render_backtest_tab
 from cst.baseline import compare, render_comparison_banner
 from cst.bundling_ui import render_bundling_section
 from cst.controls import (MAIN_HAUL, MAIN_HAUL_RANGE, QUICK_PARAM_KEYS, QUICK_SECTIONS, RING, VARIABLES_FILE,
@@ -331,7 +332,8 @@ render_comparison_banner(CMP)
 
 tabs = st.tabs(["💰 Kosten & Hauptlauf", "🗺️ Hub-Standort & Karte", "🚐 Touren (OR-Tools)",
                 "📈 Sensitivität & Break-even", "🕐 Betriebskonzept & Nutzen", "📋 Annahmen & Formeln",
-                "📍 Destinationen", "🏭 Hub-Simulation", "💰 Zahlungsbereitschaft", "🧾 Zusatzerträge"])
+                "📍 Destinationen", "🏭 Hub-Simulation", "💰 Zahlungsbereitschaft", "🧾 Zusatzerträge",
+                "📊 Backtest Verkehr"])
 
 # =========================================================================== TAB 1
 with tabs[0]:
@@ -835,3 +837,6 @@ with tabs[8]:
 
 with tabs[9]:
     render_revenue_tab(p, CST, R, ships, PARAMS)
+
+with tabs[10]:
+    render_backtest_tab(p, CST, ch, dh, ships, main_haul)

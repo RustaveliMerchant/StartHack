@@ -119,3 +119,13 @@ def test_cooling_options_by_hand(settings, cooling, tours, cost):
             assert route.eup - cold <= 3
             assert cold_kg <= 200
             assert route.kg - cold_kg <= 600
+
+
+def test_cooling_mode_applies_to_supplied_shipments(scenario):
+    # Regression (v1.5.0 integration): the app and the backtest pass their own shipments.
+    p, cst, ch, dh = scenario
+    q = dict(p, road_cooling_mode="separate", cst_cooling_mode="separate")
+    own = evaluate(q, cst, ch, dh)
+    supplied = evaluate(q, cst, ch, dh, build_shipments(q))
+    assert supplied.hub.per_eup == pytest.approx(own.hub.per_eup)
+    assert supplied.road.per_eup == pytest.approx(own.road.per_eup)
