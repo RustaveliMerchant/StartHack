@@ -86,7 +86,8 @@
       "stop_time_min": 10,
       "load_time_lm": 0.25,
       "k_tsp": 0.75,
-      "max_shift_h": 9.0
+      "max_shift_h": 9.0,
+      "legal_breaks": true
     },
     "Fahrzeugkostensätze": {
       "cargo_bike_var": 0.1,

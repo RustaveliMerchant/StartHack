@@ -239,3 +239,31 @@ def test_routing_respects_capacity_and_windows():
         assert rt.eup <= veh.cap_eup + 1e-6
         assert rt.kg <= veh.cap_kg + 1e-6
         assert rt.start_h >= p["ops_start"] - 1e-6
+
+
+@pytest.mark.parametrize(("work", "drive", "heavy", "expected"), [
+    (6.0, 4.0, True, 0.0), (6.1, 4.0, True, 0.5), (9.5, 4.0, True, 0.75), (5.0, 4.6, True, 0.75),  # ARV 1 Art. 8
+    (5.5, 0, False, 0.0), (5.6, 0, False, 0.25), (7.5, 0, False, 0.5), (9.5, 0, False, 1.0),      # ArG Art. 15
+])
+def test_legal_break_rules(work, drive, heavy, expected):
+    from cst.model import legal_break_h
+    assert legal_break_h(work, drive, heavy) == expected
+
+
+def test_long_truck_tour_gets_a_break_inside_the_window():
+    p = base()
+    with_breaks = evaluate(p, CST, CH, DH)
+    without = evaluate(dict(p, legal_breaks=False), CST, CH, DH)
+    assert all(b.break_h == 0 for b in without.road.blocks + without.hub.blocks)
+    long_tour = max(with_breaks.road.blocks, key=lambda b: b.shift_work_h)
+    assert long_tour.shift_work_h > 6
+    assert long_tour.break_h == pytest.approx(0.5)
+    assert long_tour.break_in_window_h == pytest.approx(0.5)
+    plain = next(b for b in without.road.blocks if b.label == long_tour.label and b.window == long_tour.window)
+    assert long_tour.t_end == pytest.approx(plain.t_end + 0.5)
+    assert with_breaks.road.per_eup > without.road.per_eup
+    # Truck shifts over 6 h (ARV 1) and van shifts over 5.5 h (ArG) always get a break.
+    for b in with_breaks.road.blocks:
+        assert b.shift_work_h <= 6 + 1e-9 or b.break_h > 0
+    for b in with_breaks.hub.blocks:
+        assert b.shift_work_h <= 5.5 + 1e-9 or b.break_h > 0

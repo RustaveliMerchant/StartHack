@@ -18,7 +18,7 @@ P = build_params(CST)
 CH = CONSOLIDATION_HUBS["haerkingen"]
 DH = DH_CANDIDATES["k4_gueterbahnhof"]
 CST_GROUPS = {"Hauptlauf (Funicular)", "Distributionshub & Umschlag", "Letzte Meile"}
-SHARED_IN_CST_GROUPS = {"unload_min_per_t", "max_shift_h"}  # customer unloading, driving law
+SHARED_IN_CST_GROUPS = {"unload_min_per_t", "max_shift_h", "legal_breaks"}  # customer unloading, law
 
 
 def test_chain_tags_follow_the_sidebar_groups():

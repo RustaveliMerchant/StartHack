@@ -309,8 +309,14 @@ def build_params(cst: CSTData) -> dict[str, Param]:
               "Annahme", "Ware steht bereit (Cross-Dock)."),
         Param("k_tsp", "Daganzo-Konstante k (Tourlänge)", "Letzte Meile", 0.75, "", 0.5, 1.1, 0.01,
               "Annahme", "Tourlänge ≈ k·√(n·A); Literatur 0,7–0,9; mit OR-Tools kalibrierbar."),
-        Param("max_shift_h", "Max. Schichtdauer Fahrer", "Letzte Meile", 9.0, "h", 6, 11, 0.5, "Regel",
-              "ARV 1: Lenk- und Arbeitszeit; vereinfachte Obergrenze."),
+        Param("max_shift_h", "Max. Arbeitszeit je Schicht (ohne Pausen)", "Letzte Meile", 9.0, "h", 6, 11,
+              0.5, "Annahme", "Planungswert. ARV 1 begrenzt die Lenkzeit auf 9 h/Tag (Art. 5) und die "
+              "Arbeitszeit auf Ø 48 h/Woche (Art. 6); 9 h × 5 Tage liegt darunter."),
+        Param("legal_breaks", "Gesetzliche Pausen einrechnen", "Letzte Meile", True, kind="toggle",
+              source="Regel", note="LKW > 3,5 t: ARV 1 Art. 8 (max. 6 h Arbeit am Stück; 30 min bei 6–9 h, "
+              "45 min bei > 9 h; 45 min nach 4,5 h Lenkzeit). Fahrzeuge ≤ 3,5 t: ArG Art. 15 "
+              "(15 min > 5,5 h, 30 min > 7 h, 1 h > 9 h). Pausen verlängern die Schicht und "
+              "werden zum Stundensatz verrechnet."),
 
         # ---------------- Fahrzeugkostensätze ----------------
         *[p for key in ("van_diesel", "van_electric", "truck18_diesel", "truck18_electric") for p in (

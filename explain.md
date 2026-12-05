@@ -233,7 +233,8 @@ Die Zuordnung Kunde → Fenster erfolgt ebenfalls per Hash (eigener „Salt“),
 | Entladezeit pro Tonne | CST | fix | 🟦 | Swiss-Post-Cargo-Referenz, Blatt 4_Handling!A30. |
 | Beladen pro Tour am Hub | 0,25 h | 0–1 | 🟨 | Ware steht bereit (Cross-Dock). |
 | Daganzo-Konstante k | 0,75 | 0,5–1,1 | 🟨 | Literatur 0,7–0,9; mit OR-Tools kalibrierbar (siehe 4.9). |
-| Max. Schichtdauer Fahrer | 9 h | 6–11 | ⚖️ | ARV 1, vereinfachte Obergrenze. |
+| Max. Arbeitszeit je Schicht (ohne Pausen) | 9 h | 6–11 | 🟨 | Planungswert. ARV 1: Lenkzeit max. 9 h/Tag (Art. 5), Arbeitszeit Ø 48 h/Woche (Art. 6). |
+| Gesetzliche Pausen einrechnen | an | Schalter | ⚖️ | Siehe 4.2b. Gilt für beide Ketten. |
 
 ### 3.7 Fahrzeugkosten, Personal, Emissionen
 
@@ -315,6 +316,22 @@ Ein Fahrzeug fährt mehrere Touren nacheinander, solange sie ins Fenster und in 
 $$h_{Tour} = t_{Laden} + \tfrac{2d}{v_{Linie}} + \tfrac{L/m}{v_{Stadt}} + \tfrac{S}{m}, \qquad
 \text{pro Fahrzeug} = \min\!\left(\left\lfloor \tfrac{(b - t_{ab}) + d/v_{Linie} + t_{Laden}}{h_{Tour}} \right\rfloor,\ \left\lfloor \tfrac{h_{Schicht}}{h_{Tour}} \right\rfloor\right)$$
 $$\#\text{Fahrzeuge} = \left\lceil m / \text{pro Fahrzeug} \right\rceil$$
+
+### 4.2b Gesetzliche Pausen (feat/legal-breaks)
+
+Pausen zählen nicht als Arbeitszeit, verlängern aber die Schicht. Je Fahrzeugschicht (alle Runden eines Fahrzeugs in einem Fenster) gilt:
+
+| Fahrzeug | Rechtsgrundlage | Regel im Modell |
+|---|---|---|
+| LKW > 3,5 t | ARV 1 (SR 822.221) Art. 8 Abs. 1–3, Art. 5 | max. 6 h Arbeit am Stück; 30 min bei 6–9 h, 45 min bei > 9 h Arbeit; 45 min nach 4,5 h Lenkzeit; max. 9 h Lenkzeit |
+| Lieferwagen, E-LKW ≤ 3,5 t, Cargo-Bike | ArG (SR 822.11) Art. 15, ArGV 1 Art. 18 | 15 min bei > 5,5 h, 30 min bei > 7 h, 1 h bei > 9 h; kein Teil länger als 5,5 h |
+
+- Übersteigt Beladen + Anfahrt + Zeit im Gebiet einer Tour die 6 h (bzw. 5,5 h), fällt die Pause **ins Lieferfenster**: die nutzbare Zeit $U$ sinkt um die Pause, eventuell braucht es mehr Touren.
+- Sonst liegt die Pause zwischen den Runden oder nach dem Gebiet. Ein Fahrzeug übernimmt nur so viele Runden, wie mit Pause in die Schicht passen.
+- Pausenstunden werden zum Stundensatz des Fahrzeugs verrechnet (Fahrzeug und Fahrer sind gebunden), ohne Off-Hours-Zuschlag. Beim geteilten LKW nur anteilig.
+- Wirkung mit Startwerten: Die Tagestour von Versender B dauert 7,4 h → 30 min Pause im Fenster, Ende 16:12 statt 15:42. Am Hub fährt ein Lieferwagen 4 Tagesrunden (5,7 h) → 15 min. Strasse 148,05 → 148,75, Hub 52,16 → 52,49, **X 95,88 → 96,26 CHF/EUP**.
+
+Nachtarbeit (SECO/ASTRA-Merkblatt 2025): Nachtzeitraum nach ArG 23–06 Uhr, per Betriebsvereinbarung auf 22–05 Uhr verschiebbar (Art. 10 Abs. 2 ArG). Wer regelmässig (≥ 25 Nächte/Jahr) nachts arbeitet, hat 10 % Zeitzuschlag, sonst ≥ 25 % Lohnzuschlag (Art. 17b ArG); das gilt für alle Chauffeure. Der Off-Hours-Zuschlag von 50 % vor 07:00 deckt das grosszügig ab.
 
 ### 4.3 Strasse: Kosten pro Palette
 
@@ -568,6 +585,9 @@ Ergebnis einer Prüfung der Rechnung im Standardszenario. ΔX = Änderung von $X
 | 6 | **Banner bei Hauptlauf-Preis 0:** zeigt „Hub ohne Hauptlauf … günstiger −61 %“. Das ist $X_{max}$, keine Ersparnis. | – | Darstellung; Preis einsetzen oder als Spielraum erklären. |
 | 7 | **Funicular-Anbindung:** Jeder DH gilt als ans Funicular angeschlossen; ein Strassentransfer von einer CST-Station ist nicht modelliert. | – | Bei Stadtrand-Hubs prüfen. |
 | 8 | **Emissionsfaktor LKW 18 t** ist ein Platzhalter. | – | mobitool-Wert eintragen. |
+
+| 9 | **Pausen in OR-Tools:** Die Tourenoptimierung (Tab „Touren“) begrenzt nur die Schichtdauer, Pausen plant sie nicht ein. Die analytische Rechnung (X) enthält die Pausen. | klein | Bei Touren über 5,5 h die OR-Tools-Pläne manuell prüfen. |
+| 10 | **Hub-Personal ab 02:30 am KH:** Nachtarbeit nach ArG: Bewilligungspflicht prüfen (Art. 17 ArG), 10 % Zeitzuschlag bei regelmässiger Nachtarbeit (Art. 17b ArG), medizinische Untersuchung nur bei belastender Tätigkeit (Art. 45 ArGV 1). Kosten über den Off-Hours-Zuschlag nur pauschal. | – | Im Betriebskonzept erwähnen. |
 
 **Robuste Aussage für den Pitch:** $X_{max}$ liegt je nach Annahme zur Anfahrtsteilung etwa zwischen **35 CHF/EUP** (LKW gut geteilt, kurze Strecke) und **120 CHF/EUP** (LKW fährt nur für Kreis 4). Der Standardwert 87 liegt am oberen Ende.
 
