@@ -32,7 +32,7 @@ Grundlage ist Prototyp v1.6.0 mit Startwerten: Härkingen → Distributionshub (
 | **X max inkl. Erträgen** | **96 CHF/EUP** | **119 CHF/EUP** |
 | Budget für den Hauptlauf pro Jahr | 1,2 Mio. CHF | 9,9 Mio. CHF |
 | Weniger schwere LKW-Fahrten im Gebiet | 11 pro Tag | 76 pro Tag |
-| CO₂e im Betrieb (Stadtverkehr) | −1,3 t pro Tag | −10,3 t pro Tag |
+| CO₂e im Betrieb (Stadtverkehr) | −1,6 t pro Tag | −12,9 t pro Tag |
 
 **Pitch-Satz:** «Für ganz Zürich darf der Tunnel bis 110 CHF pro Palette kosten und ist trotzdem günstiger als der LKW. Das sind rund 10 Mio. CHF pro Jahr, und gleichzeitig verschwinden 76 schwere LKW-Fahrten pro Tag aus der Stadt.»
 
@@ -235,11 +235,11 @@ Die Kleinkunden in ganz Zürich bringen rund 350 EUP pro Tag; das Funicular kann
 | Strasse (LKW direkt) | 165 CHF/EUP | 48 CHF/EUP |
 | CST-Kette ohne Hauptlauf | 55 CHF/EUP | 26 CHF/EUP |
 | **X max** | **110 CHF/EUP** | **22 CHF/EUP** |
-| Budget Hauptlauf pro Liefertag | ~38'000 CHF | **~63'000 CHF** |
+| Budget Hauptlauf pro Liefertag | ~38'000 CHF | **~62'000 CHF** |
 
 - **Bedarf top-down:** 448'664 Einwohner × 1.1 (Pendler, Touristen) × 2.0 kg/Tag × 85 % Marktanteil ÷ 350 kg/EUP × 7/6 Liefertage. Verteilt nach Ladenformat; ein Supermarkt erhält ~17 EUP/Tag.
 - **Wenig Marge, viel Menge.** Volle Ladungen sind per LKW schon effizient, deshalb nur ~22 CHF/EUP Spielraum. Durch die Menge ist das Budget für den Hauptlauf trotzdem grösser als bei den Kleinkunden.
-- **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, X max 20.7), max. 4'000 m² → 4 Hubs (X max 19.6).
+- **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, X max 20.4), max. 4'000 m² → 4 Hubs (X max 19.3).
 - **Pitch-Satz:** «Mit den Grossverteilern füllen wir das Funicular: achtmal mehr Paletten und das grösste Budget für den Hauptlauf, auch wenn die Marge pro Palette klein ist.»
 
 ## 10. Ab wann lohnt es sich nicht mehr? Startzeit am Hub

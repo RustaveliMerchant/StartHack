@@ -5,16 +5,16 @@
 | EUP/Tag | 15.6 | 348.0 |
 | Kunden | 18 | 499 |
 | Strasse CHF/EUP | 232.22 | 165.01 |
-| CST-Kette ohne Hauptlauf CHF/EUP | 95.59 | 55.42 |
-| X max CHF/EUP | 136.63 | 109.59 |
+| CST-Kette ohne Hauptlauf CHF/EUP | 95.84 | 55.71 |
+| X max CHF/EUP | 136.38 | 109.30 |
 | + Zahlungsbereitschaft CHF/EUP | 4.98 | 5.96 |
 | + Zusatzerträge CHF/EUP | 6.54 | 3.71 |
-| X max inkl. Mehrerlös und Zusatzerträgen | 148.16 | 119.25 |
-| Budget Hauptlauf CHF/Jahr | 554'170 | 9'915'656 |
+| X max inkl. Mehrerlös und Zusatzerträgen | 147.91 | 118.97 |
+| Budget Hauptlauf CHF/Jahr | 553'167 | 9'889'879 |
 | Touren CST/Tag | 8 | 131 |
 | Touren Strasse/Tag | 7 | 76 |
 | Schwere LKW-Fahrten/Tag | 7 | 76 |
-| CO₂e Strasse kg/Tag | 698 | 10'328 |
+| CO₂e Strasse kg/Tag | 875 | 12'948 |
 | CO₂e CST letzte Meile kg/Tag | 0.4 | 2.3 |
 | Durchlaufzeit CST h | 4.18 | 5.34 |
 | Durchlaufzeit Strasse h | 4.58 | 5.60 |
@@ -51,14 +51,14 @@
 | Stoppzeit letzte Meile +20 % | -3.76 | -3.89 |
 | Diesel-Lieferwagen statt E-Lieferwagen | -4.28 | -2.30 |
 | Bündelung aus | -4.32 | -4.23 |
-| Teilnahme Restaurants +20 % | -5.61 | -3.01 |
-| Paletten je Restaurant +20 % | -6.29 | -9.33 |
+| Teilnahme Restaurants +20 % | -5.58 | -3.04 |
+| Paletten je Restaurant +20 % | -6.16 | -9.10 |
 | 3. Umschlag am Hub | -6.40 | -6.15 |
 | E-LKW 18 t statt E-Lieferwagen | -8.40 | -5.44 |
 | Strasse bündelt ebenfalls (Kooperation der Grosshändler) | -8.89 | -9.57 |
 | Stadttempo LKW +20 % | -11.45 | -5.62 |
-| Teilnahme Läden +20 % | -11.86 | -0.93 |
-| Paletten je Laden +20 % | -23.19 | -12.71 |
+| Teilnahme Läden +20 % | -11.81 | -0.90 |
+| Paletten je Laden +20 % | -24.62 | -13.84 |
 | Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen) | -38.47 | -0.18 |
 | Tempo LKW Autobahn +20 % | -42.07 | -23.85 |
 | E-Cargo-Bike statt E-Lieferwagen | -61.66 | -18.87 |
@@ -83,29 +83,29 @@
 
 | Versender | Kreis 7 getrennt | Kreis 7 Strasse gebündelt | Zürich getrennt | Zürich Strasse gebündelt |
 |---:|---:|---:|---:|---:|
-| 1 | 127.74 | 127.74 | 100.02 | 100.02 |
-| 2 | 147.23 | 46.49 | 114.94 | 45.95 |
-| 3 | 161.35 | 30.13 | 119.64 | 32.58 |
-| 4 | 161.84 | 16.45 | 121.85 | 25.96 |
-| 5 | 164.69 | 10.24 | 123.45 | 22.25 |
-| 6 | 166.21 | 5.70 | 124.79 | 19.97 |
+| 1 | 127.50 | 127.50 | 99.57 | 99.57 |
+| 2 | 146.98 | 46.25 | 114.49 | 45.51 |
+| 3 | 161.10 | 29.88 | 119.19 | 32.13 |
+| 4 | 161.60 | 16.20 | 121.40 | 25.52 |
+| 5 | 164.45 | 9.99 | 123.00 | 21.80 |
+| 6 | 165.96 | 5.45 | 124.34 | 19.52 |
 
 ## Kreise einzeln
 
 | Kreis | Kunden | EUP/Tag | Strasse | CST | X max |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 83 | 48.2 | 145.96 | 61.49 | 84.47 |
-| 2 | 34 | 25.2 | 191.47 | 66.31 | 125.16 |
-| 3 | 50 | 33.8 | 165.76 | 62.08 | 103.67 |
-| 4 | 78 | 52.8 | 137.33 | 51.27 | 86.06 |
-| 5 | 50 | 34.4 | 137.54 | 54.78 | 82.76 |
-| 6 | 30 | 22.0 | 159.79 | 66.98 | 92.81 |
-| 7 | 18 | 15.6 | 232.22 | 95.59 | 136.63 |
-| 8 | 34 | 27.4 | 176.93 | 76.34 | 100.59 |
-| 9 | 28 | 20.0 | 162.14 | 60.64 | 101.50 |
-| 10 | 23 | 17.0 | 188.85 | 67.38 | 121.47 |
-| 11 | 58 | 41.4 | 163.92 | 74.46 | 89.46 |
-| 12 | 13 | 10.2 | 200.11 | 111.08 | 89.03 |
+| 1 | 83 | 48.2 | 145.96 | 61.87 | 84.08 |
+| 2 | 34 | 25.2 | 191.47 | 66.62 | 124.85 |
+| 3 | 50 | 33.8 | 165.76 | 62.43 | 103.33 |
+| 4 | 78 | 52.8 | 137.33 | 51.59 | 85.74 |
+| 5 | 50 | 34.4 | 137.54 | 55.06 | 82.48 |
+| 6 | 30 | 22.0 | 159.79 | 67.23 | 92.56 |
+| 7 | 18 | 15.6 | 232.22 | 95.84 | 136.38 |
+| 8 | 34 | 27.4 | 176.93 | 76.60 | 100.32 |
+| 9 | 28 | 20.0 | 162.14 | 60.92 | 101.23 |
+| 10 | 23 | 17.0 | 188.85 | 67.70 | 121.15 |
+| 11 | 58 | 41.4 | 163.92 | 74.77 | 89.16 |
+| 12 | 13 | 10.2 | 200.11 | 111.30 | 88.81 |
 
 ## Grossverteiler (ganz Zürich)
 
@@ -114,36 +114,36 @@
 | Filialen | 243 |
 | EUP/Liefertag | 2'797 |
 | Strasse CHF/EUP | 47.95 |
-| CST-Kette ohne Hauptlauf CHF/EUP | 25.57 |
-| X max CHF/EUP | 22.37 |
-| Budget Hauptlauf CHF/Liefertag | 62'575 |
-| CO₂e Strasse kg/Tag | 25'969 |
+| CST-Kette ohne Hauptlauf CHF/EUP | 25.89 |
+| X max CHF/EUP | 22.06 |
+| Budget Hauptlauf CHF/Liefertag | 61'701 |
+| CO₂e Strasse kg/Tag | 32'557 |
 | CO₂e CST letzte Meile kg/Tag | 12 |
 
 | Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | X max CHF/EUP |
 |---|---|---:|---:|
-| unbegrenzt | Kreis 4 – Lagerstrasse / Gleisfeld | 25.57 | 22.37 |
-| 6'000 m² | Kreis 3 – Binz + Zürich-West – Hardturm | 27.22 | 20.72 |
-| 4'000 m² | Kreis 4 – Lagerstrasse / Gleisfeld + Kreis 5 – Hardbrücke / Pfingstweid + Kreis 3 – Binz + Zürich-West – Hardturm | 28.38 | 19.57 |
+| unbegrenzt | Kreis 4 – Lagerstrasse / Gleisfeld | 25.89 | 22.06 |
+| 6'000 m² | Kreis 3 – Binz + Zürich-West – Hardturm | 27.54 | 20.41 |
+| 4'000 m² | Kreis 4 – Lagerstrasse / Gleisfeld + Kreis 5 – Hardbrücke / Pfingstweid + Kreis 3 – Binz + Zürich-West – Hardturm | 28.69 | 19.25 |
 
 ## Ladebeginn am Distributionshub (X max CHF/EUP)
 
 | Start | Kreis 7 | Ganz Zürich |
 |---|---:|---:|
-| 03:00 | 136.63 | 109.59 |
-| 03:15 | 136.63 | 109.59 |
-| 03:30 | 136.63 | 109.59 |
-| 03:45 | 136.63 | 109.59 |
-| 04:00 | 136.63 | 109.59 |
-| 04:15 | 136.63 | 109.59 |
-| 04:30 | 136.63 | 109.59 |
-| 04:45 | 136.63 | 109.59 |
-| 05:00 | 136.63 | 109.59 |
-| 05:15 | 136.63 | 107.35 |
-| 05:30 | 136.63 | 107.35 |
-| 05:45 | 138.45 | 107.35 |
-| 06:00 | 126.00 | 107.35 |
-| 06:15 | nicht lieferfähig | 104.48 |
+| 03:00 | 136.38 | 109.30 |
+| 03:15 | 136.38 | 109.30 |
+| 03:30 | 136.38 | 109.30 |
+| 03:45 | 136.38 | 109.30 |
+| 04:00 | 136.38 | 109.30 |
+| 04:15 | 136.38 | 109.30 |
+| 04:30 | 136.38 | 109.30 |
+| 04:45 | 136.38 | 109.30 |
+| 05:00 | 136.38 | 109.30 |
+| 05:15 | 136.38 | 107.06 |
+| 05:30 | 136.38 | 107.06 |
+| 05:45 | 138.21 | 107.06 |
+| 06:00 | 125.76 | 107.06 |
+| 06:15 | nicht lieferfähig | 104.19 |
 | 06:30 | nicht lieferfähig | nicht lieferfähig |
 | 06:45 | nicht lieferfähig | nicht lieferfähig |
 | 07:00 | nicht lieferfähig | nicht lieferfähig |
@@ -152,8 +152,8 @@
 
 | Quelle | Kreis 7 | Ganz Zürich |
 |---|---:|---:|
-| Deckt die CST-Kette | 95.59 | 55.42 |
-| Kostenvorsprung zum LKW (X max) | 136.63 | 109.59 |
+| Deckt die CST-Kette | 95.84 | 55.71 |
+| Kostenvorsprung zum LKW (X max) | 136.38 | 109.30 |
 | Enge Zeitfenster | 4.21 | 5.04 |
 | Emissionsfreie Lieferung | 0.00 | 0.00 |
 | Nacht-/Frühlieferung (vor 07:00) | 0.73 | 0.87 |
@@ -168,17 +168,17 @@
 
 | Gebiet | Teilnahme | EUP/Tag | X max CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |
 |---|---:|---:|---:|---:|---:|
-| Kreis 7 | 10 % | 4 | 154.97 | 0.3 | 0.1 |
-| Kreis 7 | 20 % | 6 | 142.70 | 0.4 | 0.2 |
-| Kreis 7 | 30 % | 8 | 146.81 | 0.5 | 0.3 |
-| Kreis 7 | 45 % | 16 | 125.49 | 0.9 | 0.5 |
-| Kreis 7 | 60 % | 23 | 115.74 | 1.2 | 0.7 |
-| Kreis 7 | 80 % | 33 | 106.01 | 1.6 | 0.9 |
-| Kreis 7 | 100 % | 43 | 102.83 | 2.1 | 1.1 |
-| Ganz Zürich | 10 % | 79 | 129.65 | 4.1 | 2.7 |
-| Ganz Zürich | 20 % | 157 | 113.84 | 7.2 | 4.6 |
-| Ganz Zürich | 30 % | 238 | 106.09 | 10.4 | 6.6 |
-| Ganz Zürich | 45 % | 369 | 100.30 | 15.1 | 9.6 |
-| Ganz Zürich | 60 % | 483 | 98.61 | 19.4 | 12.4 |
-| Ganz Zürich | 80 % | 635 | 95.32 | 24.8 | 15.7 |
-| Ganz Zürich | 100 % | 803 | 92.77 | 30.7 | 19.4 |
+| Kreis 7 | 10 % | 4 | 154.67 | 0.3 | 0.1 |
+| Kreis 7 | 20 % | 6 | 142.13 | 0.4 | 0.2 |
+| Kreis 7 | 30 % | 8 | 146.30 | 0.5 | 0.3 |
+| Kreis 7 | 45 % | 16 | 125.07 | 0.9 | 0.5 |
+| Kreis 7 | 60 % | 23 | 115.36 | 1.2 | 0.7 |
+| Kreis 7 | 80 % | 33 | 105.63 | 1.6 | 0.9 |
+| Kreis 7 | 100 % | 43 | 102.48 | 2.1 | 1.1 |
+| Ganz Zürich | 10 % | 79 | 129.23 | 4.1 | 2.7 |
+| Ganz Zürich | 20 % | 157 | 113.42 | 7.2 | 4.6 |
+| Ganz Zürich | 30 % | 238 | 105.68 | 10.4 | 6.5 |
+| Ganz Zürich | 45 % | 369 | 99.89 | 15.1 | 9.6 |
+| Ganz Zürich | 60 % | 483 | 98.21 | 19.4 | 12.3 |
+| Ganz Zürich | 80 % | 635 | 94.92 | 24.8 | 15.7 |
+| Ganz Zürich | 100 % | 803 | 92.38 | 30.7 | 19.3 |
