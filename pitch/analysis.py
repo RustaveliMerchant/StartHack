@@ -18,7 +18,7 @@ from cst.revenue import build_revenue
 from cst.wtp import aggregate, build_matrix
 
 CH_KEY = "haerkingen"
-SCALES = {"Kreis 4": (4,), "Ganz Zürich": ZURICH_DISTRICTS}
+SCALES = {"Kreis 7": (7,), "Ganz Zürich": ZURICH_DISTRICTS}
 
 
 @dataclass

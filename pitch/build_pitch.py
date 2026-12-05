@@ -30,7 +30,7 @@ IMG = OUT / "img"
 # ---------------------------------------------------------------- look
 NAVY, INK, MUTED, GRID = "#0B1F3A", "#1B2B44", "#6B7A90", "#E6EAF0"
 PRO, CON, CST, ROAD, GOLD = "#12A07A", "#E4572E", "#1F6FEB", "#B5651D", "#F2B705"
-SCALE_COLORS = {"Kreis 4": "#1F6FEB", "Ganz Zürich": "#8B5CF6"}
+SCALE_COLORS = {"Kreis 7": "#1F6FEB", "Ganz Zürich": "#8B5CF6"}
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 11, "axes.edgecolor": GRID, "axes.labelcolor": INK,
@@ -85,8 +85,8 @@ def chart_kpis(k: dict) -> str:
             ax.text(x, y - 0.055, small, color="#C9D6EA", fontsize=9, transform=ax.transAxes)
     fig.suptitle("Wie viel darf der Hauptlauf kosten, damit CST günstiger ist als der LKW?",
                  color=NAVY, fontsize=16, weight="bold", x=0.01, ha="left")
-    subtitle(fig, f"Härkingen → Distributionshub, Vollkosten, Startwerte. EUP/Tag: Kreis 4 "
-                  f"{chf(k['Kreis 4']['eup_day'], 1)}, ganz Zürich {chf(k['Ganz Zürich']['eup_day'], 1)}.")
+    subtitle(fig, f"Härkingen → Distributionshub, Vollkosten, Startwerte. EUP/Tag: Kreis 7 "
+                  f"{chf(k['Kreis 7']['eup_day'], 1)}, ganz Zürich {chf(k['Ganz Zürich']['eup_day'], 1)}.")
     return save(fig, "01_kpis.png")
 
 
@@ -118,28 +118,34 @@ def chart_waterfall(name: str, kp: dict) -> str:
     ax.set_ylabel("CHF pro EUP")
     ax.set_title(f"{name}: Woher die Margin kommt", loc="left")
     ax.grid(axis="x", visible=False)
+    fig.subplots_adjust(bottom=0.2)
     subtitle(fig, "Strassenkosten heute minus jede Kostenposition der CST-Kette (ohne Hauptlauf) = Margin. "
                   "Dazu Mehrerlös aus der Zahlungsbereitschaft und Zusatzerträge (Retouren, Leergut, Fläche).")
-    return save(fig, f"02_wasserfall_{'kreis4' if name == 'Kreis 4' else 'zuerich'}.png")
+    return save(fig, f"02_wasserfall_{'kreis7' if name == 'Kreis 7' else 'zuerich'}.png")
 
 
 def chart_pros_cons(findings: list[dict]) -> str:
-    rows = [f for f in findings if f["d_k4"] is not None and abs(f["d_k4"]) >= 0.5]
-    rows.sort(key=lambda f: f["d_k4"])
+    bad = [f for f in findings if f["d_k4"] is None]
+    rows = sorted((f for f in findings if f["d_k4"] is not None and abs(f["d_k4"]) >= 0.5), key=lambda f: f["d_k4"])
+    rows = bad + rows
     fig, ax = plt.subplots(figsize=(13, 0.42 * len(rows) + 1.6))
     y = range(len(rows))
-    ax.barh(y, [f["d_k4"] for f in rows], color=[PRO if f["d_k4"] > 0 else CON for f in rows], height=0.62, zorder=3,
-            label="Kreis 4")
+    ax.barh(y, [f["d_k4"] or 0 for f in rows], color=[PRO if (f["d_k4"] or 0) > 0 else CON for f in rows], height=0.62, zorder=3,
+            label="Kreis 7")
     ax.scatter([f["d_zh"] for f in rows], y, marker="D", s=26, color=SCALE_COLORS["Ganz Zürich"], zorder=4,
                label="Ganz Zürich")
     ax.set_yticks(list(y), [f["label"] for f in rows], fontsize=9.5)
     ax.axvline(0, color=INK, lw=1)
     for i, f in enumerate(rows):
+        if f["d_k4"] is None:
+            ax.text(-2.5, i, f"{list(SCALE_COLORS)[0]} nicht lieferfähig", va="center", ha="right", fontsize=8.5,
+                    color=CON, weight="bold")
+            continue
         pos = f["d_k4"] > 0
         edge = max(f["d_k4"], f["d_zh"] or 0) if pos else min(f["d_k4"], f["d_zh"] or 0)
         ax.text(edge + (2.5 if pos else -2.5), i, f"{f['d_k4']:+.1f}", va="center",
                 ha="left" if pos else "right", fontsize=8.5, color=INK)
-    ax.set_xlabel("Änderung von Margin in CHF/EUP (Balken: Kreis 4, Raute: ganz Zürich)")
+    ax.set_xlabel("Änderung von Margin in CHF/EUP (Balken: Kreis 7, Raute: ganz Zürich)")
     ax.set_title("Pro und Contra: was den Spielraum für CST vergrössert ▶ oder verkleinert ◀", loc="left")
     ax.legend(loc="lower right", frameon=False)
     ax.grid(axis="y", visible=False)
@@ -162,7 +168,7 @@ def chart_tornado(name: str, rows: list[dict]) -> str:
     ax.set_title(f"{name}: Impact der Variablen (−20 % hell · +20 % kräftig)", loc="left")
     ax.grid(axis="y", visible=False)
     subtitle(fig, "Eine Variable nach der anderen, Rest auf Startwerten. Grün = mehr Spielraum für CST.")
-    return save(fig, f"04_impact_{'kreis4' if name == 'Kreis 4' else 'zuerich'}.png")
+    return save(fig, f"04_impact_{'kreis7' if name == 'Kreis 7' else 'zuerich'}.png")
 
 
 def chart_scale_compare(k: dict) -> str:
@@ -178,14 +184,14 @@ def chart_scale_compare(k: dict) -> str:
             ax.text(i + (j - 0.5) * w, v + 2, chf(v, 0), ha="center", fontsize=9.5, weight="bold", color=INK)
     ax.set_xticks(range(len(groups)), [g[0] for g in groups])
     ax.set_ylabel("CHF pro EUP")
-    ax.set_title("Skaleneffekt: Kreis 4 gegen ganz Zürich", loc="left")
+    ax.set_title("Skaleneffekt: Kreis 7 gegen ganz Zürich", loc="left")
     ax.legend(frameon=False)
     ax.grid(axis="x", visible=False)
-    a, b = k["Kreis 4"], k["Ganz Zürich"]
+    a, b = k["Kreis 7"], k["Ganz Zürich"]
     subtitle(fig, f"Ganz Zürich: {chf(b['eup_day'], 0)} statt {chf(a['eup_day'], 0)} EUP/Tag, "
                   f"{b['customers']} statt {a['customers']} Kunden. Der LKW wird pro EUP teurer (mehr Fläche, "
                   "mehr Stadtfahrt), die CST-Kette bleibt fast gleich.")
-    return save(fig, "05_kreis4_vs_zuerich.png")
+    return save(fig, "05_kreis7_vs_zuerich.png")
 
 
 def chart_districts(rows: list[dict], whole: dict) -> str:
@@ -237,11 +243,11 @@ def chart_shippers(curves: dict) -> str:
 
 
 def chart_policy(rows: dict) -> str:
-    k4, zh = rows["Kreis 4"], rows["Ganz Zürich"]
+    k4, zh = rows["Kreis 7"], rows["Ganz Zürich"]
     order = sorted(range(len(k4)), key=lambda i: delta(k4[i]["x"], k4[i]["base"]) or 0)
     fig, ax = plt.subplots(figsize=(13, 0.62 * len(order) + 1.6))
     w = 0.38
-    for j, (scale, data) in enumerate((("Kreis 4", k4), ("Ganz Zürich", zh))):
+    for j, (scale, data) in enumerate((("Kreis 7", k4), ("Ganz Zürich", zh))):
         vals = [delta(data[i]["x"], data[i]["base"]) for i in order]
         ys = [y + (0.5 - j) * w for y in range(len(order))]
         ax.barh(ys, [v or 0 for v in vals], w * 0.95, color=SCALE_COLORS[scale], zorder=3, label=scale)
@@ -265,14 +271,18 @@ def chart_package(rows: dict) -> str:
         xs = range(len(data))
         vals = [r["x"] or 0 for r in data]
         ax.bar(xs, vals, color=[NAVY] + [PRO] * (len(data) - 1), zorder=3, width=0.65)
-        for i, v in enumerate(vals):
-            ax.text(i, v + 3, chf(v, 0), ha="center", weight="bold", color=INK)
-        ax.set_xticks(list(xs), [r["label"].replace(" ", "\n", 2) for r in data], fontsize=8.5)
+        for i, (r, v) in enumerate(zip(data, vals)):
+            if r["x"] is None:
+                ax.text(i, 8, "nicht\nlieferfähig", ha="center", va="bottom", weight="bold", color=CON, fontsize=9)
+            else:
+                ax.text(i, v + 3, chf(v, 0), ha="center", weight="bold", color=INK)
+        ax.set_xticks(list(xs), [textwrap.fill(r["label"], 14) for r in data], fontsize=8.5)
         ax.set_title(scale, loc="left")
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Margin CHF/EUP")
     fig.suptitle("Hebel kombinieren: Massnahmenpaket der Stadt Schritt für Schritt",
                  color=NAVY, fontsize=15, weight="bold", x=0.01, ha="left")
+    fig.subplots_adjust(bottom=0.24)
     subtitle(fig, "Kumuliert von links nach rechts. Das Lieferfenster bis 06:30 ist ein Schwelleneffekt.")
     return save(fig, "10_massnahmenpaket.png")
 
@@ -280,7 +290,7 @@ def chart_package(rows: dict) -> str:
 def chart_levers(el: dict) -> str:
     """Which levers to push: effect of +20 % in the favourable direction, ranked."""
     rows = []
-    for (key, label), r4, rz in zip(A.ELASTIC, el["Kreis 4"], el["Ganz Zürich"]):
+    for (key, label), r4, rz in zip(A.ELASTIC, el["Kreis 7"], el["Ganz Zürich"]):
         best4 = max((r4["high"] or r4["base"]) - r4["base"], (r4["low"] or r4["base"]) - r4["base"])
         bestz = max((rz["high"] or rz["base"]) - rz["base"], (rz["low"] or rz["base"]) - rz["base"])
         up4 = (r4["high"] or 0) - r4["base"] >= (r4["low"] or 0) - r4["base"]
@@ -289,7 +299,7 @@ def chart_levers(el: dict) -> str:
     rows.sort(key=lambda r: r[1])
     fig, ax = plt.subplots(figsize=(12, 0.45 * len(rows) + 1.6))
     y = range(len(rows))
-    ax.barh([i + 0.2 for i in y], [r[1] for r in rows], 0.38, color=SCALE_COLORS["Kreis 4"], label="Kreis 4", zorder=3)
+    ax.barh([i + 0.2 for i in y], [r[1] for r in rows], 0.38, color=SCALE_COLORS["Kreis 7"], label="Kreis 7", zorder=3)
     ax.barh([i - 0.2 for i in y], [r[2] for r in rows], 0.38, color=SCALE_COLORS["Ganz Zürich"], label="Ganz Zürich",
             zorder=3)
     ax.set_yticks(list(y), [f"{r[0]}  ({r[3]})" for r in rows], fontsize=9.5)
@@ -420,11 +430,11 @@ def chart_start_time(curves: dict, base_t: float) -> str:
                 color=PRO, weight="bold", fontsize=11)
         ax.set_xticks([t for t in ts if t == int(t)], [hhmm(t) for t in ts if t == int(t)])
         ax.set_xlim(min(ts) - 0.125, max(ts) + 0.125)
-        ax.set_ylim(0, max(r["road"] for r in rows) * 1.15)
+        ax.set_ylim(0, max(r["road"] for rs in curves.values() for r in rs) * 1.15)
         ax.set_title(scale, loc="left")
         ax.set_xlabel("Frühester Ladebeginn am Distributionshub")
     axes[0].set_ylabel("CHF pro EUP")
-    axes[0].legend(frameon=False, loc="upper left", fontsize=9)
+    axes[0].legend(frameon=False, loc="lower left", fontsize=9)
     fig.suptitle("Ab wann lohnt sich CST nicht mehr? Kosten je EUP nach Startzeit am Hub", color=NAVY,
                  fontsize=15, weight="bold", x=0.01, ha="left")
     fig.subplots_adjust(bottom=0.17)
@@ -650,8 +660,12 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
         else:
             road_line = [road_today] * len(ok)
         ax.axhline(road_today, color=ROAD, lw=2.6, zorder=3, label="LKW heute")
-        ax.text(0.99, road_today + 4, f"LKW heute {chf(road_today, 0)} CHF/EUP", transform=ax.get_yaxis_transform(),
-                ha="right", va="bottom", color=ROAD, weight="bold", fontsize=10)
+        if key == "__eup_factor":
+            ax.text(0.99, road_today - 4, f"LKW heute {chf(road_today, 0)} CHF/EUP", transform=ax.get_yaxis_transform(),
+                    ha="right", va="top", color=ROAD, weight="bold", fontsize=10)
+        else:
+            ax.text(0.01, road_today + 4, f"LKW heute {chf(road_today, 0)} CHF/EUP", transform=ax.get_yaxis_transform(),
+                    ha="left", va="bottom", color=ROAD, weight="bold", fontsize=10)
         ax.plot(xs, hub, "o-", color=CST, lw=2.6, ms=3.5, zorder=4, label="CST-Kette ohne Hauptlauf")
         ax.fill_between(xs, hub, road_line, where=[h <= r for h, r in zip(hub, road_line)], color=PRO, alpha=0.15,
                         interpolate=True, label="Margin (CST günstiger)", zorder=2)
@@ -675,7 +689,7 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
             if knee:
                 ax.axvspan(knee["x"], max(xs) * 1.05, color=GRID, alpha=0.6, zorder=1)
                 ax.annotate(f"ab ~{chf(knee['x'], 1)} EUP je Kunde:\nweniger als 2 CHF/EUP Ersparnis\n"
-                            f"pro zusätzliche Palette", (knee["x"], knee["hub"]), xytext=(knee["x"] * 0.9, 215),
+                            f"pro zusätzliche Palette", (knee["x"], knee["hub"]), xytext=(knee["x"] * 0.9, road_today * 0.7),
                             fontsize=9, color=INK, arrowprops=dict(arrowstyle="->", color=INK))
             small = ok[0]
             ax.annotate(f"wenig Menge: CST {chf(small['hub'], 0)},\nLKW {chf(small['road'], 0)} CHF/EUP",
@@ -707,7 +721,7 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9, bbox_to_anchor=(0.5, 0.06))
     titles = {
-        "stop_time_min": "Stoppzeit: jede Minute beim Kunden kostet, ab ~50 min ist der LKW günstiger",
+        "stop_time_min": "Stoppzeit: jede Minute beim Kunden kostet, und ab wann der LKW günstiger ist",
         "load_time_lm": "Beladen am Hub: schneller ist besser, zu langsam kippt das Frühfenster",
         "__eup_factor": "Paletten je Kunde: mehr Menge senkt die CST-Kosten, hilft aber vor allem dem LKW",
     }
@@ -725,11 +739,11 @@ def chart_sweep(curves: dict, base_x: dict, key: str) -> str:
 # ---------------------------------------------------------------- page and numbers
 def findings(sw: dict, po: dict, el: dict) -> list[dict]:
     out = []
-    for a, b in zip(sw["Kreis 4"], sw["Ganz Zürich"]):
+    for a, b in zip(sw["Kreis 7"], sw["Ganz Zürich"]):
         out.append({"label": a["label"], "d_k4": delta(a["x"], a["base"]), "d_zh": delta(b["x"], b["base"])})
-    for a, b in zip(po["Kreis 4"], po["Ganz Zürich"]):
+    for a, b in zip(po["Kreis 7"], po["Ganz Zürich"]):
         out.append({"label": a["label"], "d_k4": delta(a["x"], a["base"]), "d_zh": delta(b["x"], b["base"])})
-    for (key, label), a, b in zip(A.ELASTIC, el["Kreis 4"], el["Ganz Zürich"]):
+    for (key, label), a, b in zip(A.ELASTIC, el["Kreis 7"], el["Ganz Zürich"]):
         out.append({"label": f"{label} +20 %", "d_k4": delta(a["high"], a["base"]),
                     "d_zh": delta(b["high"], b["base"])})
     return out
@@ -749,7 +763,7 @@ def write_numbers(data: dict) -> None:
                                          encoding="utf-8")
     k = data["kpis"]
     lines = ["# Kennzahlen (generiert mit `python -m pitch.build_pitch`, nicht von Hand ändern)", "",
-             "| Kennzahl | Kreis 4 | Ganz Zürich |", "|---|---:|---:|"]
+             "| Kennzahl | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
     for key, label, d in (("eup_day", "EUP/Tag", 1), ("customers", "Kunden", 0), ("road", "Strasse CHF/EUP", 2),
                           ("hub", "CST-Kette ohne Hauptlauf CHF/EUP", 2), ("x_max", "X max CHF/EUP", 2),
                           ("wtp", "+ Zahlungsbereitschaft CHF/EUP", 2), ("extras", "+ Zusatzerträge CHF/EUP", 2),
@@ -758,18 +772,18 @@ def write_numbers(data: dict) -> None:
                           ("road_tours", "Touren Strasse/Tag", 0), ("heavy_road_tours", "Schwere LKW-Fahrten/Tag", 0),
                           ("road_co2", "CO₂e Strasse kg/Tag", 0), ("hub_co2", "CO₂e CST letzte Meile kg/Tag", 1),
                           ("hub_lead", "Durchlaufzeit CST h", 2), ("road_lead", "Durchlaufzeit Strasse h", 2)):
-        lines.append(f"| {label} | {chf(k['Kreis 4'][key], d)} | {chf(k['Ganz Zürich'][key], d)} |")
-    lines += ["", "## Pro und Contra (ΔX max CHF/EUP)", "", "| Änderung | Kreis 4 | Ganz Zürich |", "|---|---:|---:|"]
+        lines.append(f"| {label} | {chf(k['Kreis 7'][key], d)} | {chf(k['Ganz Zürich'][key], d)} |")
+    lines += ["", "## Pro und Contra (ΔX max CHF/EUP)", "", "| Änderung | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
     for f in sorted(data["findings"], key=lambda f: -(f["d_k4"] or 0)):
         lines.append(f"| {f['label']} | {chf(f['d_k4'], 2)} | {chf(f['d_zh'], 2)} |")
-    lines += ["", "## Politische Hebel (ΔX max CHF/EUP)", "", "| Massnahme | Begründung | Kreis 4 | Ganz Zürich |",
+    lines += ["", "## Politische Hebel (ΔX max CHF/EUP)", "", "| Massnahme | Begründung | Kreis 7 | Ganz Zürich |",
               "|---|---|---:|---:|"]
-    for a, b in zip(data["policy"]["Kreis 4"], data["policy"]["Ganz Zürich"]):
+    for a, b in zip(data["policy"]["Kreis 7"], data["policy"]["Ganz Zürich"]):
         lines.append(f"| {a['label']} | {a['why']} | {chf(delta(a['x'], a['base']))} | {chf(delta(b['x'], b['base']))} |")
     lines += ["", "## Versender auf denselben Adressen (X max CHF/EUP)", "",
-              "| Versender | Kreis 4 getrennt | Kreis 4 Strasse gebündelt | Zürich getrennt | Zürich Strasse gebündelt |",
+              "| Versender | Kreis 7 getrennt | Kreis 7 Strasse gebündelt | Zürich getrennt | Zürich Strasse gebündelt |",
               "|---:|---:|---:|---:|---:|"]
-    for a, b in zip(data["shippers"]["Kreis 4"], data["shippers"]["Ganz Zürich"]):
+    for a, b in zip(data["shippers"]["Kreis 7"], data["shippers"]["Ganz Zürich"]):
         lines.append(f"| {a['n']} | {chf(a['x_separate'])} | {chf(a['x_pooled'])} | {chf(b['x_separate'])} | "
                      f"{chf(b['x_pooled'])} |")
     lines += ["", "## Kreise einzeln", "", "| Kreis | Kunden | EUP/Tag | Strasse | CST | X max |",
@@ -789,13 +803,13 @@ def write_numbers(data: dict) -> None:
             lines.append(f"| {'unbegrenzt' if lim['limit'] == 0 else chf(lim['limit'], 0) + ' m²'} | "
                          f"{' + '.join(lim['hubs'])} | {chf(lim['hub'])} | {chf(lim['x_max'])} |")
     if "start_time" in data:
-        lines += ["", "## Ladebeginn am Distributionshub (X max CHF/EUP)", "", "| Start | Kreis 4 | Ganz Zürich |",
+        lines += ["", "## Ladebeginn am Distributionshub (X max CHF/EUP)", "", "| Start | Kreis 7 | Ganz Zürich |",
                   "|---|---:|---:|"]
-        for a, b in zip(data["start_time"]["Kreis 4"], data["start_time"]["Ganz Zürich"]):
+        for a, b in zip(data["start_time"]["Kreis 7"], data["start_time"]["Ganz Zürich"]):
             fmt = lambda r: chf(r["x_max"]) if r["feasible"] else "nicht lieferfähig"
             lines.append(f"| {hhmm(a['t'])} | {fmt(a)} | {fmt(b)} |")
-        lines += ["", "## Einkommen je EUP (CHF/EUP)", "", "| Quelle | Kreis 4 | Ganz Zürich |", "|---|---:|---:|"]
-        a, b = data["income"]["Kreis 4"], data["income"]["Ganz Zürich"]
+        lines += ["", "## Einkommen je EUP (CHF/EUP)", "", "| Quelle | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
+        a, b = data["income"]["Kreis 7"], data["income"]["Ganz Zürich"]
         for label, key in (("Deckt die CST-Kette", "chain"), ("Kostenvorsprung zum LKW (X max)", "edge")):
             lines.append(f"| {label} | {chf(a[key])} | {chf(b[key])} |")
         for grp in ("services", "extras"):
@@ -813,18 +827,18 @@ def write_numbers(data: dict) -> None:
 
 
 def write_page(images: dict, k: dict) -> None:
-    a, b = k["Kreis 4"], k["Ganz Zürich"]
+    a, b = k["Kreis 7"], k["Ganz Zürich"]
     cards = "\n".join(
         f'<section class="card"><h2>{title}</h2><p>{text}</p><img src="{images[key]}" alt="{title}"></section>'
         for key, title, text in (
-            ("kpis", "Das Ergebnis auf einen Blick", "Spielraum für den Hauptlauf in Kreis 4 und in ganz Zürich."),
-            ("wf_k4", "Woher der Spielraum kommt · Kreis 4", "Strassenkosten minus jede Position der CST-Kette."),
+            ("kpis", "Das Ergebnis auf einen Blick", "Spielraum für den Hauptlauf in Kreis 7 und in ganz Zürich."),
+            ("wf_k4", "Woher der Spielraum kommt · Kreis 7", "Strassenkosten minus jede Position der CST-Kette."),
             ("wf_zh", "Woher der Spielraum kommt · ganz Zürich", "Gleiche Rechnung für die ganze Stadt."),
             ("pros", "Pro und Contra", "Alle Erkenntnisse mit ihrem Effekt auf X max."),
-            ("imp_k4", "Impact der Variablen · Kreis 4", "±20 % je Variable."),
+            ("imp_k4", "Impact der Variablen · Kreis 7", "±20 % je Variable."),
             ("imp_zh", "Impact der Variablen · ganz Zürich", "±20 % je Variable."),
             ("levers", "Was maximieren", "Die Hebel nach Wirkung, mit günstiger Richtung."),
-            ("scale", "Skaleneffekt", "Kreis 4 gegen ganz Zürich."),
+            ("scale", "Skaleneffekt", "Kreis 7 gegen ganz Zürich."),
             ("districts", "Alle Kreise einzeln", "Wo CST am meisten Spielraum hat."),
             ("volume", "Mehr Kunden", "X max über der Teilnahme."),
             ("shippers", "Bündelung mehrerer Versender", "Der grösste Hebel und sein grösstes Risiko."),
@@ -861,7 +875,7 @@ def write_page(images: dict, k: dict) -> None:
 <p>Alle Zahlen kommen direkt aus dem Modell (Härkingen → Distributionshub, Vollkosten, Startwerte).
 Details und Begründungen: README.md, alle Werte: KENNZAHLEN.md.</p>
 <div class="hero">
- <div class="tile"><b>{chf(a['x_max'], 0)}</b><span>CHF/EUP X max · Kreis 4</span></div>
+ <div class="tile"><b>{chf(a['x_max'], 0)}</b><span>CHF/EUP X max · Kreis 7</span></div>
  <div class="tile"><b>{chf(b['x_max'], 0)}</b><span>CHF/EUP X max · ganz Zürich</span></div>
  <div class="tile"><b>{chf(b['x_total'], 0)}</b><span>CHF/EUP inkl. Erträgen · ganz Zürich</span></div>
  <div class="tile"><b>{chf(b['x_per_year'] / 1e6, 1)} Mio.</b><span>CHF/Jahr Budget Hauptlauf · ganz Zürich</span></div>
@@ -907,10 +921,10 @@ def main() -> None:
 
     images = {
         "kpis": chart_kpis(kp),
-        "wf_k4": chart_waterfall("Kreis 4", kp["Kreis 4"]),
+        "wf_k4": chart_waterfall("Kreis 7", kp["Kreis 7"]),
         "wf_zh": chart_waterfall("Ganz Zürich", kp["Ganz Zürich"]),
         "pros": chart_pros_cons(found),
-        "imp_k4": chart_tornado("Kreis 4", el["Kreis 4"]),
+        "imp_k4": chart_tornado("Kreis 7", el["Kreis 7"]),
         "imp_zh": chart_tornado("Ganz Zürich", el["Ganz Zürich"]),
         "scale": chart_scale_compare(kp),
         "districts": chart_districts(districts, kp["Ganz Zürich"]),
