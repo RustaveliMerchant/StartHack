@@ -1,0 +1,1202 @@
+{
+  "start_date": "2026-11-28",
+  "end_date": "2026-12-04",
+  "timezone": "Europe/Zurich",
+  "source": {
+    "name": "Stadt Zürich · DAV MIV-Verkehrszählung",
+    "url": "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "csv_urls": [
+      "https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031/download/sid_dav_verkehrszaehlung_miv_OD2031_2026.csv"
+    ]
+  },
+  "motorway_proxy": "A1L Schwamendingen",
+  "stations": {
+    "Z001M001": {
+      "name": "Seestrasse (Strandbad Wollishofen)",
+      "direction": "auswärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z001M002": {
+      "name": "Seestrasse (Strandbad Wollishofen)",
+      "direction": "einwärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z002M001": {
+      "name": "Albisstrasse (Widmerstrasse)",
+      "direction": "auswärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z002M002": {
+      "name": "Albisstrasse (Widmerstrasse)",
+      "direction": "einwärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z003M001": {
+      "name": "Sood-/Leimbachstrasse",
+      "direction": "auswärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z003M002": {
+      "name": "Sood-/Leimbachstrasse",
+      "direction": "einwärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z004M001": {
+      "name": "Birmensdorferstrasse (Triemli)",
+      "direction": "auswärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z004M002": {
+      "name": "Birmensdorferstrasse (Triemli)",
+      "direction": "einwärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z005M001": {
+      "name": "Albisriederstrasse (Lyrenweg)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z005M002": {
+      "name": "Albisriederstrasse (Lyrenweg)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z006M001": {
+      "name": "Badenerstrasse (Hermetschloobrücke)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z006M002": {
+      "name": "Badenerstrasse (Hermetschloobrücke)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z008M001": {
+      "name": "Limmattalstrasse (Frankentalerstrasse)",
+      "direction": "auswärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z008M002": {
+      "name": "Limmattalstrasse (Frankentalerstrasse)",
+      "direction": "einwärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z009M001": {
+      "name": "Regensdorferstrasse (Frankentalerstrasse)",
+      "direction": "auswärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z009M002": {
+      "name": "Regensdorferstrasse (Frankentalerstrasse)",
+      "direction": "einwärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z010M001": {
+      "name": "Wehntalerstrasse (Zehntenhausplatz)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z010M002": {
+      "name": "Wehntalerstrasse (Zehntenhausplatz)",
+      "direction": "einwärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z011M001": {
+      "name": "Glattalstrasse (Kolbenackerstrasse)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z011M002": {
+      "name": "Glattalstrasse (Kolbenackerstrasse)",
+      "direction": "einwärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z012M001": {
+      "name": "Schaffhauserstrasse (Glatttalstrasse)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z012M002": {
+      "name": "Schaffhauserstrasse (Glatttalstrasse)",
+      "direction": "einwärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z013M001": {
+      "name": "Thurgauerstrasse (Schärenmoosstrasse)",
+      "direction": "einwärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z013M002": {
+      "name": "Thurgauerstrasse (Schärenmoosstrasse)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z014M001": {
+      "name": "Weststrasse (Ueberlandstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z014M002": {
+      "name": "Weststrasse (Ueberlandstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z015M001": {
+      "name": "Neue Winterthurerstrasse (Ueberlandstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z015M002": {
+      "name": "Neue Winterthurerstrasse (Ueberlandstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z016M003": {
+      "name": "Ueberlandstrasse (Neue Winterthurerstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z016M004": {
+      "name": "Ueberlandstrasse (Neue Winterthurerstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z017M001": {
+      "name": "Dübendorfstrasse (Altwiesenstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z017M002": {
+      "name": "Dübendorfstrasse (Altwiesenstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z018M001": {
+      "name": "Tobelhof-/Dreiwiesenstrasse",
+      "direction": "auswärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z018M002": {
+      "name": "Tobelhof-/Dreiwiesenstrasse",
+      "direction": "einwärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z019M001": {
+      "name": "Witikonerstrasse (Katzenschwanzstrasse)",
+      "direction": "auswärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z019M002": {
+      "name": "Witikonerstrasse (Katzenschwanzstrasse)",
+      "direction": "einwärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z020M001": {
+      "name": "Forchstrasse (Witellikerstrasse)",
+      "direction": "auswärts",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z020M002": {
+      "name": "Forchstrasse (Witellikerstrasse)",
+      "direction": "einwärts",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z021M001": {
+      "name": "Bellerivestrasse (Bahnhof Tiefenbrunnen)",
+      "direction": "auswärts",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z021M002": {
+      "name": "Bellerivestrasse (Bahnhof Tiefenbrunnen)",
+      "direction": "einwärts",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z022M001": {
+      "name": "Allmendstrasse (Brunau)",
+      "direction": "auswärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z022M002": {
+      "name": "Allmendstrasse (Brunau)",
+      "direction": "einwärts",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z024M001": {
+      "name": "Autobahn A1 (Auschluss Schwamendingen)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "motorway"
+    },
+    "Z024M002": {
+      "name": "Autobahn A1 (Auschluss Schwamendingen)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "motorway"
+    },
+    "Z025M001": {
+      "name": "Europabrücke (Winzerstrasse)",
+      "direction": "Höngg",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z025M002": {
+      "name": "Europabrücke (Winzerstrasse)",
+      "direction": "Altstetten",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z026M001": {
+      "name": "Rosengartenstrasse (Röschibachstrasse)",
+      "direction": "Bucheggplatz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z026M002": {
+      "name": "Rosengartenstrasse",
+      "direction": "Hardplatz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z027M001": {
+      "name": "Wipkingerbrücke",
+      "direction": "Wipkingerplatz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z027M003": {
+      "name": "Wipkingerbrücke",
+      "direction": "Escher Wyss Platz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z028M001": {
+      "name": "Kornhausbrücke",
+      "direction": "Nord",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z028M002": {
+      "name": "Kornhausbrücke",
+      "direction": "Limmatplatz",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z029M001": {
+      "name": "Walchebrücke",
+      "direction": "Walcheplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z029M002": {
+      "name": "Walchebrücke",
+      "direction": "Bahnhof",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z030M001": {
+      "name": "Rudolf Brun-Brücke",
+      "direction": "Bahnhofquai",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z030M002": {
+      "name": "Rudolf Brun-Brücke",
+      "direction": "Mühlegasse",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z031M001": {
+      "name": "Quaibrücke",
+      "direction": "Bürkliplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z031M002": {
+      "name": "Quaibrücke",
+      "direction": "Bellevue",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z032M001": {
+      "name": "Binzmühlestrasse (Thurgauerstrasse)",
+      "direction": "Oerlikon",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z032M002": {
+      "name": "Binzmühlestrasse (Thurgauerstrasse)",
+      "direction": "Schwamendingen",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z033M001": {
+      "name": "Milchbucktunnel (Südportal)",
+      "direction": "auswärts",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z033M002": {
+      "name": "Milchbucktunnel (Südportal)",
+      "direction": "einwärts",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z034M001": {
+      "name": "Emil Klöti-Strasse (Gsteigstrasse)",
+      "direction": "Bucheggplatz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z034M002": {
+      "name": "Emil Klöti-Strasse (Gsteigstrasse)",
+      "direction": "Affoltern",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z035M001": {
+      "name": "Gutstrasse (Burstwiesenstrasse)",
+      "direction": "Hubertus",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z035M002": {
+      "name": "Gutstrasse (Burstwiesenstrasse)",
+      "direction": "Birmensdorferstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z036M001": {
+      "name": "Schweighofstrasse (Hägelerweg)",
+      "direction": "Birmensdorferstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z036M002": {
+      "name": "Schweighofstrasse (Hägelerweg)",
+      "direction": "Albisgütli",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z037M001": {
+      "name": "Bergstrasse (Schneckenmannstrasse)",
+      "direction": "Klusplatz",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z037M002": {
+      "name": "Bergstrasse (Schneckenmannstrasse)",
+      "direction": "Vorderberg",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z038M001": {
+      "name": "Rosengartenstrasse (Nordstrasse)",
+      "direction": "Bucheggplatz",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z038M002": {
+      "name": "Rosengartenstrasse (Nordstrasse)",
+      "direction": "Hardbrücke",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z039M004": {
+      "name": "Hardbrücke (SBB PJZ)",
+      "direction": "Albisriederplatz und Hohlstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z040M001": {
+      "name": "Seebahnstrasse (Kalkbreitestrasse)",
+      "direction": "Hohlstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z040M002": {
+      "name": "Seebahnstrasse (Kalkbreitestrasse)",
+      "direction": "Birmensdorferstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z041M001": {
+      "name": "Gessnerallee (Usteribrücke)",
+      "direction": "Selnau",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z041M002": {
+      "name": "Gessnerallee (Usteribrücke)",
+      "direction": "Löwenplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z042M002": {
+      "name": "Limmatquai (Rudolf-Brun-Brücke)",
+      "direction": "Rudolf-Brun-Brücke",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z043M001": {
+      "name": "Seilergraben (Mühlegasse)",
+      "direction": "Heimplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z043M002": {
+      "name": "Seilergraben (Mühlegasse)",
+      "direction": "Central und Mühlegasse",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z044M001": {
+      "name": "Uraniastrasse (Bahnhofstrasse)",
+      "direction": "Sihlporte",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z044M002": {
+      "name": "Uraniastrasse (Bahnhofstrasse)",
+      "direction": "Brudolf-Brun-Brücke",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z046M001": {
+      "name": "Zeltweg (Merkurstrasse)",
+      "direction": "Kreuzplatz",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z046M002": {
+      "name": "Zeltweg (Merkurstrasse)",
+      "direction": "Heimplatz",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z047M001": {
+      "name": "Hottingerstrasse (Freiestrasse)",
+      "direction": "Klusplatz",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z047M002": {
+      "name": "Hottingerstrasse (Freiestrasse)",
+      "direction": "Heimplatz",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z048M001": {
+      "name": "Rämistrasse (Stadelhoferstrasse)",
+      "direction": "Heimplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z048M002": {
+      "name": "Rämistrasse (Stadelhoferstrasse)",
+      "direction": "Bellevue",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z049M001": {
+      "name": "Bahnhofbrücke",
+      "direction": "Central",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z049M002": {
+      "name": "Bahnhofbrücke",
+      "direction": "Bahnhof",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z050M001": {
+      "name": "Europabrücke (Max Högger- und Würzgrabenstrasse)",
+      "direction": "Höngg",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z050M002": {
+      "name": "Europabrücke (Max Högger- und Würzgrabenstrasse)",
+      "direction": "Altstetten",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z051M001": {
+      "name": "Seebacherstrasse (Binzmühlestrasse)",
+      "direction": "Seebach",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z051M002": {
+      "name": "Seebacherstrasse (Binzmühlestrasse)",
+      "direction": "Affoltern",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z052M001": {
+      "name": "Hirschwiesentunnel",
+      "direction": "Winterthur",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z052M002": {
+      "name": "Hirschwiesentunnel",
+      "direction": "Hardbrücke",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z053M001": {
+      "name": "Birchstrasse (Eichraintunnel)",
+      "direction": "Autobahn",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z053M002": {
+      "name": "Birchstrasse (Eichraintunnel)",
+      "direction": "Glatttalstrasse",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z054M001": {
+      "name": "Rämistrasse (Kantonsschul- und Zürichbergstrasse)",
+      "direction": "Universität",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z054M002": {
+      "name": "Rämistrasse (Kantonsschul- und Zürichbergstrasse)",
+      "direction": "Heimplatz",
+      "district": 1,
+      "axis": "city"
+    },
+    "Z057M001": {
+      "name": "Stockerstrasse (Dreikönigstrasse)",
+      "direction": "Stauffacherplatz",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z057M002": {
+      "name": "Stockerstrasse (Dreikönigstrasse)",
+      "direction": "See",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z058M001": {
+      "name": "Stampfenbachstrasse (Wasserwerkstrasse)",
+      "direction": "Schaffhauserplatz",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z058M002": {
+      "name": "Stampfenbachstrasse (Wasserwerkstrasse)",
+      "direction": "Hauptbahnhof",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z059M001": {
+      "name": "Neumühlequai (Sanität)",
+      "direction": "Milchbucktunnel",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z059M002": {
+      "name": "Neumühlequai (Sanität)",
+      "direction": "Central",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z061M001": {
+      "name": "Duttweiler Brücke",
+      "direction": "Hohlstrasse",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z061M002": {
+      "name": "Duttweiler Brücke",
+      "direction": "Pfingstweidstrasse",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z063M001": {
+      "name": "Albisriederstrasse (Hubertus)",
+      "direction": "Hubertus",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z063M002": {
+      "name": "Albisriederstrasse (Hubertus)",
+      "direction": "Albisriederplatz",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z064M003": {
+      "name": "Gutstrasse (Hubertus)",
+      "direction": "Hubertus",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z064M004": {
+      "name": "Gutstrasse (Hubertus)",
+      "direction": "Birmensdorferstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z065M001": {
+      "name": "Hardturmstrasse (Fischerweg)",
+      "direction": "auswärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z065M002": {
+      "name": "Hardturmstrasse (Fischerweg)",
+      "direction": "einwärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z066M001": {
+      "name": "Stauffacherstrasse (Feldstrasse)",
+      "direction": "Helvetiaplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z066M002": {
+      "name": "Stauffacherstrasse (Feldstrasse)",
+      "direction": "Seebahnstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z067M001": {
+      "name": "Manessestrasse (Stauffacherquai)",
+      "direction": "A3 und Schimmelstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z068M001": {
+      "name": "Schimmelstrasse (Werdstrasse)",
+      "direction": "Manessestrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z068M002": {
+      "name": "Schimmelstrasse (Werdstrasse)",
+      "direction": "Bahnhof Wiedikon",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z069M001": {
+      "name": "Seebahnstrasse (Stauffacherstrasse)",
+      "direction": "Hohlstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z069M002": {
+      "name": "Seebahnstrasse (Stauffacherstrasse)",
+      "direction": "Badenerstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z070M001": {
+      "name": "Hohlstrasse (Erismannstrasse)",
+      "direction": "Hardplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z070M002": {
+      "name": "Hohlstrasse (Erismannstrasse)",
+      "direction": "Seebahnstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z071M001": {
+      "name": "Badenerstrasse (Zypressenstrasse)",
+      "direction": "Albisriederplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z071M002": {
+      "name": "Badenerstrasse (Zypressenstrasse)",
+      "direction": "Seebahnstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z072M001": {
+      "name": "Manessestrasse (Weststrasse)",
+      "direction": "auswärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z072M002": {
+      "name": "Manessestrasse (Weststrasse)",
+      "direction": "einwärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z073M001": {
+      "name": "Stauffacherbrücke",
+      "direction": "See",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z073M002": {
+      "name": "Stauffacherbrücke",
+      "direction": "Stauffacher",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z074M002": {
+      "name": "Stauffacherquai (Stauffacherbrücke)",
+      "direction": "Hauptbahnhof",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z075M001": {
+      "name": "Stauffacherstrasse (Stauffacherbrücke)",
+      "direction": "See",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z075M003": {
+      "name": "Stauffacherstrasse (Stauffacherbrücke)",
+      "direction": "Stauffacher",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z076M001": {
+      "name": "Pfingstweidstrasse (Sportweg)",
+      "direction": "auswärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z076M002": {
+      "name": "Pfingstweidstrasse (Sportweg)",
+      "direction": "einwärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z078M001": {
+      "name": "Birmensdorferstrasse (Wasserschöpfi)",
+      "direction": "auswärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z078M002": {
+      "name": "Birmensdorferstrasse (Wasserschöpfi)",
+      "direction": "einwärts",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z081M001": {
+      "name": "Pfingstweidstrasse (Welti Furrer Ausfahrt)",
+      "direction": "auswärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z081M002": {
+      "name": "Pfingstweidstrasse (Welti Furrer Ausfahrt)",
+      "direction": "Hardbrücke",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z082M001": {
+      "name": "Hardbrücke (Hardstrasse)",
+      "direction": "Bucheggplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z082M002": {
+      "name": "Hardbrücke (Hardstrasse)",
+      "direction": "Albissriederplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z083M001": {
+      "name": "Hardbrücke Rampen (Hohlstrasse)",
+      "direction": "Bucheggplatz",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z083M003": {
+      "name": "Hardbrücke Rampen (Hohlstrasse)",
+      "direction": "Hohlstrasse",
+      "district": 4,
+      "axis": "city"
+    },
+    "Z084M001": {
+      "name": "Angererstrasse Tunnelstrasse (Ulmbergtunnel)",
+      "direction": "Sihlhölzli",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z084M002": {
+      "name": "Angererstrasse Tunnelstrasse (Ulmbergtunnel)",
+      "direction": "Bleicherweg",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z085M003": {
+      "name": "Alfred-Escher-Strasse (Ulmbergtunnel)",
+      "direction": "Sihlhölzli",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z085M004": {
+      "name": "Alfred-Escher-Strasse (Ulmbergtunnel)",
+      "direction": "See",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z086M003": {
+      "name": "Binzmuehlestrasse (Seebacherstrasse)",
+      "direction": "Affoltern",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z086M004": {
+      "name": "Binzmuehlestrasse (Seebacherstrasse)",
+      "direction": "Oerlikon",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z087M001": {
+      "name": "Wehntalerstrasse (Nordheimstrasse)",
+      "direction": "Affoltern",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z087M002": {
+      "name": "Wehntalerstrasse (Nordheimstrasse)",
+      "direction": "einwärts",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z089M001": {
+      "name": "Wallisellenstrasse (Saatlenstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z089M002": {
+      "name": "Wallisellenstrasse (Saatlenstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z090M001": {
+      "name": "Winterthurerstrasse (Luchswiesenstrasse)",
+      "direction": "auswärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z090M002": {
+      "name": "Winterthurerstrasse (Luchswiesenstrasse)",
+      "direction": "einwärts",
+      "district": 12,
+      "axis": "city"
+    },
+    "Z091M001": {
+      "name": "Dreikönigstrasse (Genferstrasse)",
+      "direction": "Talstrasse",
+      "district": 2,
+      "axis": "city"
+    },
+    "Z092M001": {
+      "name": "Am Wasser (Hardeggstrasse)",
+      "direction": "auswärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z092M002": {
+      "name": "Am Wasser (Hardeggstrasse)",
+      "direction": "einwärts",
+      "district": 10,
+      "axis": "city"
+    },
+    "Z093M001": {
+      "name": "Hardturmstrasse (Bernoullihäuser)",
+      "direction": "auswärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z093M002": {
+      "name": "Hardturmstrasse (Bernoullihäuser)",
+      "direction": "einwärts",
+      "district": 5,
+      "axis": "city"
+    },
+    "Z095M001": {
+      "name": "Schwamendingerstrasse (Dörflistrasse)",
+      "direction": "Schwamendingen",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z095M002": {
+      "name": "Schwamendingerstrasse (Dörflistrasse)",
+      "direction": "Oerlikon",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z096M003": {
+      "name": "Katzenschwanzstrasse (Witikonerstrasse)",
+      "direction": "auswärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z096M004": {
+      "name": "Katzenschwanzstrasse (Witikonerstrasse)",
+      "direction": "einwärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z097M001": {
+      "name": "Hofwiesenstrasse (Brunnenhofweg)",
+      "direction": "Oerlikon",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z097M002": {
+      "name": "Hofwiesenstrasse (Brunnenhofweg)",
+      "direction": "Bucheggplatz",
+      "district": 6,
+      "axis": "city"
+    },
+    "Z098M001": {
+      "name": "Letzigraben (Hubertus)",
+      "direction": "Letzigrund",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z098M002": {
+      "name": "Letzigraben (Hubertus)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z099M001": {
+      "name": "Albisriederstrasse (Freilagerstrasse)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z099M002": {
+      "name": "Albisriederstrasse (Freilagerstrasse)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z100M002": {
+      "name": "Rautistrasse (Luggwegstrasse)",
+      "direction": "Albisriederstrasse",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z101M005": {
+      "name": "Altstetterstrasse (Algirstrasse)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z101M006": {
+      "name": "Altstetterstrasse (Algirstrasse)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z102M001": {
+      "name": "Badenerstrasse (Farbhof)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z102M002": {
+      "name": "Badenerstrasse (Farbhof)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z103M001": {
+      "name": "Hohlstrasse (Farbhof)",
+      "direction": "auswärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z103M002": {
+      "name": "Hohlstrasse (Farbhof)",
+      "direction": "einwärts",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z104M001": {
+      "name": "Bändliweg (Bändlistrasse)",
+      "direction": "Altstetten",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z104M002": {
+      "name": "Bändliweg (Bändlistrasse)",
+      "direction": "Höngg/Europabrücke",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z105M001": {
+      "name": "Lenggstrasse (Lengghalde)",
+      "direction": "Südstrasse",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z105M002": {
+      "name": "Lenggstrasse (Lengghalde)",
+      "direction": "Forchstrasse",
+      "district": 8,
+      "axis": "city"
+    },
+    "Z106M001": {
+      "name": "Zürichbergstrasse (Dreiwiesenstrasse)",
+      "direction": "Zoo",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z106M002": {
+      "name": "Zürichbergstrasse (Dreiwiesenstrasse)",
+      "direction": "einwärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z107M003": {
+      "name": "Dreiwiesenstrasse (Tobelhofstrasse)",
+      "direction": "auswärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z107M004": {
+      "name": "Dreiwiesenstrasse (Tobelhofstrasse)",
+      "direction": "Zoo",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z108M005": {
+      "name": "Tobelhofstrasse (Dreiwiesenstrasse)",
+      "direction": "auswärts",
+      "district": 7,
+      "axis": "city"
+    },
+    "Z109M002": {
+      "name": "Manessestrasse - Schimmelstrasse",
+      "direction": "Schimmelstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z109M003": {
+      "name": "Manessestrasse - Schimmelstrasse",
+      "direction": "Schimmelstrasse",
+      "district": 3,
+      "axis": "city"
+    },
+    "Z111M001": {
+      "name": "Hagenholzstrasse (Riedgrabenweg)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z111M002": {
+      "name": "Hagenholzstrasse (Riedgrabenweg)",
+      "direction": "einwärts (ohne Busse)",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z112M001": {
+      "name": "Schauenbergstrasse (Lerchenhalde)",
+      "direction": "Zehntenhausplatz",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z112M002": {
+      "name": "Schauenbergstrasse (Lerchenhalde)",
+      "direction": "Hönggerberg",
+      "district": 11,
+      "axis": "city"
+    },
+    "Z113M003": {
+      "name": "Max-Högger-Strasse (Europabrücke)",
+      "direction": "Bahnhof Altstetten Nord",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z113M004": {
+      "name": "Max-Högger-Strasse (Europabrücke)",
+      "direction": "Altstetten",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z114M005": {
+      "name": "Würzgrabenstrasse (Europabrücke)",
+      "direction": "Höngg",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z114M006": {
+      "name": "Würzgrabenstrasse (Europabrücke)",
+      "direction": "Aargauerstrasse",
+      "district": 9,
+      "axis": "city"
+    },
+    "Z118M003": {
+      "name": "Dörflistrasse (Berninaplatz)",
+      "direction": "auswärts",
+      "district": 11,
+      "axis": "city"
+    }
+  },
+  "days": {
+    "2026-11-28": {"motorway": [1442.0, 947.0, 706.0, 592.0, 596.0, 764.0, 1016.0, 1375.0, 2059.0, 2312.0, 2459.0, 2575.0, 2714.0, 2720.0, 2768.0, 2799.0, 2805.0, 2862.0, 2879.0, 2564.0, 2345.0, 2052.0, 2416.0, 2390.0], "citywide": [140.0, 103.0, 76.5, 58.5, 56.5, 58.5, 88.5, 115.0, 191.5, 266.0, 319.5, 353.5, 370.0, 359.0, 367.0, 376.0, 390.5, 368.5, 332.5, 302.5, 270.5, 241.0, 244.0, 206.0], "districts": {"1": [293.0, 231.0, 204.0, 149.0, 125.0, 109.0, 126.0, 153.0, 252.0, 368.0, 438.0, 481.0, 513.0, 483.0, 473.0, 467.0, 498.0, 525.0, 516.0, 515.0, 508.0, 547.0, 535.0, 551.0], "2": [121.0, 83.0, 63.0, 55.0, 50.0, 47.0, 74.0, 111.0, 202.0, 324.0, 329.0, 400.0, 395.0, 421.0, 432.0, 420.0, 442.0, 430.0, 388.0, 306.0, 246.0, 226.0, 244.0, 244.0], "3": [122.0, 106.0, 74.0, 59.0, 58.0, 54.0, 134.0, 126.0, 265.0, 325.0, 387.0, 404.0, 362.0, 391.0, 361.0, 379.0, 348.0, 366.0, 336.0, 341.0, 274.0, 218.0, 209.0, 206.0], "4": [215.0, 159.0, 140.5, 106.0, 114.5, 107.5, 143.0, 187.0, 299.0, 364.0, 399.5, 351.5, 374.5, 327.5, 327.5, 327.0, 370.0, 376.5, 348.5, 318.5, 365.0, 304.0, 315.0, 304.5], "5": [283.0, 241.5, 174.5, 144.5, 133.5, 133.5, 131.5, 175.5, 262.0, 330.5, 417.5, 420.0, 457.5, 468.5, 469.0, 507.5, 553.5, 598.5, 464.0, 407.0, 510.5, 356.0, 355.5, 346.0], "6": [299.5, 232.0, 165.0, 147.0, 138.5, 148.5, 168.0, 177.0, 270.0, 336.0, 413.0, 433.5, 458.5, 436.0, 448.0, 468.0, 517.5, 537.5, 471.5, 438.0, 422.5, 458.5, 497.5, 485.0], "7": [60.0, 26.0, 18.0, 13.0, 13.0, 15.0, 43.0, 68.0, 121.0, 204.0, 230.0, 229.0, 251.0, 246.0, 245.0, 264.0, 267.0, 257.0, 187.0, 150.0, 124.0, 113.0, 108.0, 111.0], "8": [182.0, 145.0, 108.5, 72.5, 63.0, 74.5, 148.5, 196.5, 268.0, 400.5, 492.5, 548.0, 533.0, 546.5, 575.0, 580.5, 578.5, 574.0, 513.5, 370.0, 323.5, 316.0, 297.0, 259.5], "9": [85.0, 54.0, 40.0, 35.0, 30.0, 28.0, 48.0, 70.0, 129.0, 168.0, 207.0, 236.0, 231.0, 242.0, 257.0, 266.0, 253.0, 247.0, 237.0, 190.0, 155.0, 99.0, 111.0, 90.0], "10": [138.0, 102.5, 66.0, 59.5, 58.0, 67.5, 99.0, 122.0, 191.0, 274.0, 333.5, 383.5, 385.5, 358.0, 391.5, 403.5, 426.5, 440.0, 364.0, 338.5, 247.0, 216.5, 216.0, 177.5], "11": [109.0, 79.0, 48.0, 40.0, 41.0, 40.0, 63.0, 109.0, 175.0, 236.0, 296.0, 327.0, 337.0, 350.0, 336.0, 325.0, 311.0, 345.0, 297.0, 232.0, 202.0, 176.0, 171.0, 145.0], "12": [84.5, 67.5, 44.0, 37.5, 32.5, 34.5, 59.5, 83.0, 145.0, 236.0, 270.0, 308.5, 331.5, 350.5, 343.0, 334.0, 339.5, 329.5, 296.5, 258.5, 217.5, 164.0, 140.0, 148.0]}},
+    "2026-11-29": {"motorway": [1844.0, 1205.0, 877.0, 725.0, 648.0, 661.0, 666.0, 734.0, 1169.0, 1739.0, 2111.0, 2453.0, 2666.0, 2806.0, 2729.0, 2966.0, 2825.0, 2869.0, 2937.0, 2611.0, 2501.0, 1772.0, 1280.0, 705.0], "citywide": [161.0, 125.5, 88.0, 72.5, 58.5, 50.5, 57.5, 64.0, 99.5, 159.5, 223.0, 268.5, 285.0, 327.5, 326.0, 346.0, 359.5, 343.5, 327.0, 250.0, 224.0, 168.5, 107.0, 62.5], "districts": {"1": [437.0, 344.0, 238.0, 208.0, 155.0, 110.0, 103.0, 99.0, 150.0, 255.0, 346.0, 395.0, 435.0, 470.0, 534.0, 478.0, 449.0, 416.0, 550.0, 534.0, 436.0, 316.0, 209.0, 120.0], "2": [190.0, 97.0, 82.0, 57.0, 42.0, 43.0, 51.0, 64.0, 103.0, 183.0, 253.0, 302.0, 355.0, 360.0, 360.0, 398.0, 416.0, 419.0, 348.0, 261.0, 219.0, 151.0, 105.0, 59.0], "3": [146.0, 116.0, 86.0, 64.0, 58.0, 51.0, 90.0, 82.0, 110.0, 209.0, 327.0, 378.0, 359.0, 379.0, 377.0, 366.0, 344.0, 332.0, 338.0, 258.0, 211.0, 196.0, 135.0, 77.0], "4": [257.5, 211.0, 157.5, 121.5, 117.0, 100.0, 104.0, 120.5, 174.0, 262.5, 357.0, 372.5, 349.0, 344.0, 338.5, 327.5, 376.0, 343.5, 336.5, 324.0, 343.0, 283.5, 208.5, 119.0], "5": [309.0, 245.5, 191.0, 146.5, 135.0, 105.5, 81.0, 96.5, 123.5, 205.0, 254.5, 335.0, 357.0, 382.5, 406.5, 415.0, 484.5, 492.5, 467.0, 407.5, 329.5, 258.0, 195.0, 110.0], "6": [355.0, 266.0, 205.0, 166.5, 153.0, 148.0, 129.0, 109.5, 151.5, 254.5, 297.0, 381.0, 384.0, 406.0, 457.5, 444.5, 493.5, 462.5, 556.5, 491.0, 452.5, 328.0, 229.0, 133.5], "7": [75.0, 31.0, 24.0, 15.0, 16.0, 12.0, 28.0, 37.0, 64.0, 132.0, 166.0, 168.0, 180.0, 205.0, 201.0, 216.0, 233.0, 223.0, 195.0, 147.0, 136.0, 90.0, 62.0, 39.0], "8": [197.5, 143.5, 125.0, 83.0, 78.5, 59.0, 92.5, 123.5, 175.5, 240.5, 361.0, 439.5, 463.0, 525.5, 560.5, 576.0, 569.0, 597.5, 480.5, 385.0, 327.5, 274.5, 178.0, 92.5], "9": [69.0, 56.0, 47.0, 41.0, 31.0, 20.0, 28.0, 34.0, 58.0, 90.0, 138.0, 161.0, 166.0, 186.0, 203.0, 234.0, 258.0, 233.0, 188.0, 133.0, 105.0, 86.0, 57.0, 33.0], "10": [130.5, 109.5, 71.5, 61.5, 59.0, 43.5, 61.5, 63.0, 96.0, 154.5, 233.5, 263.0, 268.0, 328.0, 322.0, 346.5, 427.5, 400.5, 312.0, 248.5, 201.0, 166.0, 99.5, 65.0], "11": [112.0, 63.0, 53.0, 38.0, 43.0, 35.0, 42.0, 51.0, 76.0, 124.0, 166.0, 207.0, 225.0, 238.0, 221.0, 262.0, 314.0, 361.0, 262.0, 216.0, 266.0, 176.0, 101.0, 57.0], "12": [94.5, 84.5, 59.0, 44.5, 41.0, 25.5, 37.0, 42.0, 65.5, 134.5, 178.5, 230.0, 236.0, 231.5, 257.0, 296.0, 288.5, 307.0, 279.5, 186.0, 161.5, 117.5, 71.5, 40.0]}},
+    "2026-11-30": {"motorway": [321.0, 216.0, 145.0, 200.0, 509.0, 1908.0, 3451.0, 2873.0, 2694.0, 2603.0, 2499.0, 2449.0, 2555.0, 2663.0, 2642.0, 3300.0, 3959.0, 3796.0, 2887.0, 2078.0, 1731.0, 1390.0, 1076.0, 785.0], "citywide": [35.0, 24.0, 14.5, 14.5, 29.5, 100.0, 281.5, 376.0, 385.0, 326.5, 313.5, 341.5, 334.0, 338.0, 349.5, 384.0, 449.0, 462.5, 365.0, 272.0, 197.5, 160.0, 128.0, 76.0], "districts": {"1": [73.0, 46.0, 28.0, 26.0, 53.0, 144.0, 404.0, 519.0, 494.0, 497.0, 544.0, 527.0, 443.0, 483.0, 520.0, 556.0, 587.0, 565.0, 550.0, 427.0, 343.0, 240.0, 223.0, 132.0], "2": [31.0, 18.0, 11.0, 11.0, 23.0, 74.0, 307.0, 321.0, 377.0, 334.0, 318.0, 378.0, 352.0, 355.0, 381.0, 431.0, 475.0, 483.0, 395.0, 279.0, 179.0, 141.0, 115.0, 59.0], "3": [50.0, 26.0, 16.0, 15.0, 37.0, 115.0, 411.0, 391.0, 398.0, 305.0, 333.0, 333.0, 313.0, 364.0, 353.0, 379.0, 404.0, 379.0, 394.0, 268.0, 188.0, 183.0, 127.0, 94.0], "4": [78.5, 37.0, 34.5, 32.0, 56.5, 188.5, 305.0, 381.0, 401.5, 350.0, 350.0, 346.0, 350.0, 348.5, 331.5, 374.5, 401.0, 388.0, 281.0, 311.0, 265.5, 243.5, 202.0, 121.0], "5": [61.0, 39.5, 40.0, 53.5, 81.0, 213.5, 383.5, 453.5, 492.5, 404.5, 421.5, 448.0, 441.5, 436.0, 461.5, 492.5, 444.0, 468.5, 457.5, 331.0, 281.0, 229.0, 179.0, 114.5], "6": [67.5, 59.5, 31.5, 37.0, 51.5, 163.5, 460.0, 605.0, 602.5, 417.0, 445.0, 455.0, 422.5, 433.0, 463.0, 539.0, 579.0, 565.0, 482.0, 387.5, 322.0, 203.5, 136.0, 112.5], "7": [14.0, 6.0, 4.0, 6.0, 10.0, 31.0, 163.0, 265.0, 313.0, 210.0, 204.0, 236.0, 213.0, 219.0, 218.0, 309.0, 344.0, 396.0, 283.0, 170.0, 123.0, 95.0, 86.0, 44.0], "8": [43.5, 20.5, 12.0, 17.5, 38.5, 132.0, 384.5, 563.5, 547.5, 534.5, 585.0, 596.0, 569.5, 621.5, 656.0, 634.5, 596.5, 633.0, 547.5, 402.5, 275.5, 230.5, 181.0, 117.5], "9": [20.0, 11.0, 6.0, 10.0, 20.0, 67.0, 193.0, 197.0, 236.0, 218.0, 191.0, 200.0, 187.0, 209.0, 213.0, 271.0, 320.0, 346.0, 249.0, 156.0, 120.0, 97.0, 59.0, 40.0], "10": [35.0, 20.5, 11.5, 17.5, 33.0, 112.0, 388.5, 559.5, 547.5, 358.0, 333.0, 348.0, 353.5, 342.0, 357.0, 406.0, 532.0, 552.0, 375.0, 281.5, 226.0, 175.5, 145.5, 79.5], "11": [41.0, 24.0, 13.0, 9.0, 33.0, 108.0, 283.0, 386.0, 385.0, 323.0, 294.0, 307.0, 285.0, 320.0, 334.0, 410.0, 482.0, 532.0, 394.0, 276.0, 220.0, 160.0, 186.0, 118.0], "12": [26.0, 16.5, 11.5, 9.5, 18.0, 70.0, 222.0, 329.0, 284.5, 215.5, 248.5, 290.5, 284.0, 286.0, 281.5, 308.5, 369.0, 378.5, 285.0, 237.0, 167.0, 110.0, 103.5, 60.0]}},
+    "2026-12-01": {"motorway": [309.0, 196.0, 138.0, 191.0, 509.0, 1890.0, 3585.0, 2838.0, 2769.0, 2697.0, 2542.0, 2626.0, 2451.0, 2612.0, 2701.0, 3372.0, 3988.0, 3955.0, 3134.0, 2195.0, 1783.0, 1215.0, 1084.0, 564.0], "citywide": [38.0, 26.0, 16.0, 18.0, 31.5, 101.5, 294.5, 387.0, 389.0, 332.0, 330.0, 353.0, 323.5, 347.5, 366.5, 394.0, 456.5, 463.0, 384.0, 282.0, 217.0, 187.5, 160.0, 91.5], "districts": {"1": [77.0, 50.0, 36.0, 27.0, 51.0, 141.0, 413.0, 566.0, 493.0, 502.0, 537.0, 529.0, 523.0, 493.0, 510.0, 580.0, 572.0, 569.0, 558.0, 469.0, 372.0, 320.0, 309.0, 184.0], "2": [35.0, 21.0, 11.0, 10.0, 23.0, 70.0, 308.0, 338.0, 409.0, 355.0, 355.0, 379.0, 388.0, 383.0, 407.0, 449.0, 511.0, 499.0, 452.0, 301.0, 216.0, 175.0, 139.0, 76.0], "3": [35.0, 29.0, 19.0, 14.0, 33.0, 135.0, 387.0, 373.0, 366.0, 378.0, 340.0, 345.0, 326.0, 358.0, 357.0, 397.0, 388.0, 391.0, 345.0, 287.0, 217.0, 189.0, 176.0, 90.0], "4": [65.5, 46.0, 33.5, 28.5, 55.5, 183.0, 381.5, 422.0, 376.0, 356.5, 367.0, 370.5, 338.0, 336.0, 364.0, 397.5, 414.0, 396.5, 408.0, 322.0, 281.5, 240.5, 242.0, 132.0], "5": [66.0, 41.5, 40.5, 59.0, 95.0, 239.5, 403.0, 472.5, 467.5, 443.5, 416.5, 460.0, 415.5, 429.0, 471.5, 524.5, 464.0, 471.5, 484.5, 324.0, 308.0, 255.0, 220.5, 119.0], "6": [58.0, 43.0, 30.0, 44.5, 56.5, 160.5, 457.5, 630.5, 573.5, 428.0, 448.5, 440.0, 418.0, 428.5, 466.5, 536.0, 553.0, 563.0, 514.0, 395.0, 347.0, 286.5, 274.0, 150.0], "7": [12.0, null, 5.0, 4.0, 10.0, 30.0, 169.0, 311.0, 349.0, 278.0, 228.0, 239.0, 199.0, 227.0, 240.0, 303.0, 350.0, 351.0, 286.0, 206.0, 129.0, 129.0, 108.0, 51.0], "8": [42.5, 35.5, 13.0, 11.5, 38.0, 132.5, 405.0, 589.5, 539.5, 523.0, 598.5, 595.5, 587.0, 649.0, 685.0, 622.5, 622.5, 606.0, 637.5, 405.0, 268.0, 244.0, 217.5, 129.5], "9": [19.0, 11.0, 10.0, 10.0, 21.0, 60.0, 183.0, 236.0, 232.0, 209.0, 194.0, 205.0, 196.0, 210.0, 205.0, 285.0, 341.0, 346.0, 275.0, 174.0, 110.0, 101.0, 83.0, 49.0], "10": [40.0, 27.0, 19.5, 23.0, 38.0, 122.0, 394.5, 558.5, 575.5, 390.0, 341.5, 347.0, 316.5, 354.0, 380.0, 401.0, 558.0, 594.5, 415.5, 277.5, 230.5, 182.0, 173.5, 85.5], "11": [40.0, 26.0, 15.0, 15.0, 29.0, 109.0, 310.0, 392.0, 419.0, 301.0, 291.0, 308.0, 302.0, 295.0, 369.0, 382.0, 520.0, 533.0, 373.0, 262.0, 212.0, 203.0, 175.0, 119.0], "12": [26.0, 17.5, 13.0, 11.0, 20.5, 68.0, 215.0, 344.0, 296.0, 252.5, 261.5, 264.5, 272.5, 294.5, 299.5, 335.0, 335.0, 386.0, 323.5, 222.5, 169.0, 173.0, 154.0, 80.5]}},
+    "2026-12-02": {"motorway": [270.0, 151.0, 169.0, 196.0, 518.0, 1884.0, 3598.0, 2854.0, 2695.0, 2745.0, 2466.0, 2669.0, 2703.0, 2784.0, 2872.0, 3388.0, 4043.0, 3958.0, 3137.0, 2255.0, 1902.0, 1770.0, 1602.0, 941.0], "citywide": [45.0, 31.0, 20.0, 19.0, 33.0, 101.5, 298.0, 388.0, 374.5, 329.0, 322.0, 355.5, 340.0, 371.5, 379.5, 396.5, 462.5, 465.5, 392.0, 287.0, 215.0, 186.5, 160.0, 101.0], "districts": {"1": [85.0, 58.0, 47.0, 36.0, 55.0, 152.0, 435.0, 534.0, 497.0, 455.0, 558.0, 539.0, 543.0, 535.0, 582.0, 554.0, 571.0, 523.0, 558.0, 487.0, 384.0, 338.0, 308.0, 203.0], "2": [39.0, 26.0, 17.0, 16.0, 28.0, 75.0, 298.0, 361.0, 394.0, 329.0, 352.0, 385.0, 415.0, 414.0, 412.0, 421.0, 514.0, 509.0, 474.0, 327.0, 220.0, 178.0, 143.0, 95.0], "3": [46.0, 25.0, 21.0, 20.0, 29.0, 136.0, 405.0, 402.0, 419.0, 364.0, 306.0, 349.0, 333.0, 368.0, 353.0, 346.0, 383.0, 388.0, 386.0, 293.0, 207.0, 193.0, 173.0, 105.0], "4": [81.0, 49.0, 37.0, 37.5, 55.5, 195.5, 400.5, 419.0, 404.5, 363.0, 333.5, 353.5, 369.0, 359.0, 341.5, 419.0, 399.5, 401.0, 404.0, 321.5, 275.5, 245.0, 235.0, 147.5], "5": [59.0, 38.5, 35.0, 59.0, 98.5, 198.0, 400.5, 466.0, 407.5, 438.5, 425.0, 472.0, 467.0, 481.0, 451.5, 490.5, 453.5, 465.5, 468.5, 354.0, 296.0, 247.5, 220.5, 161.5], "6": [81.5, 49.5, 42.0, 42.5, 65.0, 156.5, 467.0, 624.0, 580.5, 418.0, 433.5, 465.5, 446.0, 454.0, 529.5, 534.0, 549.5, 553.0, 515.5, 421.0, 344.5, 340.5, 313.5, 158.5], "7": [10.0, 9.0, 5.0, 5.0, 9.0, 30.0, 170.0, 301.0, 319.0, 224.0, 210.0, 283.0, 241.0, 259.0, 274.0, 303.0, 386.0, 342.0, 284.0, 187.0, 137.0, 117.0, 104.0, 59.0], "8": [60.0, 32.5, 18.0, 17.0, 40.0, 127.0, 400.5, 523.5, 548.5, 519.5, 562.5, 635.0, 619.5, 669.5, 669.5, 645.5, 663.0, 649.0, 640.5, 437.5, 275.0, 265.5, 233.5, 140.5], "9": [16.0, 13.0, 7.0, 11.0, 20.0, 64.0, 195.0, 241.0, 235.0, 197.0, 207.0, 232.0, 202.0, 228.0, 229.0, 270.0, 332.0, 346.0, 273.0, 169.0, 117.0, 106.0, 71.0, 39.0], "10": [38.0, 31.5, 17.5, 18.0, 39.0, 120.0, 396.5, 578.0, 538.0, 391.0, 319.5, 357.5, 333.0, 382.5, 384.0, 414.5, 549.0, 579.0, 422.5, 294.5, 225.0, 190.0, 158.5, 87.0], "11": [51.0, 31.0, 21.0, 16.0, 42.0, 119.0, 307.0, 369.0, 370.0, 312.0, 285.0, 310.0, 306.0, 310.0, 358.0, 424.0, 510.0, 492.0, 391.0, 266.0, 225.0, 161.0, 174.0, 118.0], "12": [33.5, 22.0, 18.0, 17.0, 26.5, 70.5, 211.5, 341.0, 301.5, 241.5, 282.0, 277.5, 285.0, 310.5, 299.5, 323.5, 357.0, 383.0, 309.0, 234.5, 168.0, 120.0, 97.5, 67.5]}},
+    "2026-12-03": {"motorway": [432.0, 297.0, 167.0, 256.0, 504.0, 1841.0, 3429.0, 2946.0, 2745.0, 2713.0, 2692.0, 2661.0, 2509.0, 2610.0, 2795.0, 3315.0, 4098.0, 3832.0, 3288.0, 2322.0, 1945.0, 2569.0, 2670.0, 1684.0], "citywide": [49.5, 30.5, 24.0, 20.5, 35.5, 96.0, 284.0, 375.5, 382.0, 328.5, 325.0, 351.5, 332.5, 351.5, 369.0, 399.5, 467.0, 454.0, 398.5, 281.0, 223.0, 193.0, 175.0, 116.0], "districts": {"1": [115.0, 69.0, 44.0, 38.0, 58.0, 147.0, 417.0, 495.0, 469.0, 529.0, 548.0, 502.0, 463.0, 532.0, 564.0, 598.0, 598.0, 625.0, 597.0, 536.0, 442.0, 383.0, 421.0, 283.0], "2": [48.0, 31.0, 15.0, 15.0, 30.0, 75.0, 275.0, 320.0, 346.0, 344.0, 376.0, 390.0, 373.0, 359.0, 413.0, 450.0, 487.0, 498.0, 445.0, 287.0, 228.0, 196.0, 168.0, 121.0], "3": [53.0, 21.5, 18.0, 19.0, 29.0, 115.0, 396.0, 370.0, 393.0, 342.0, 267.0, 352.0, 332.0, 364.0, 353.0, 352.0, 371.0, 411.0, 366.0, 275.0, 230.0, 207.0, 185.0, 124.0], "4": [82.0, 32.0, 40.0, 44.5, 67.5, 187.0, 389.0, 390.0, 409.5, 345.5, 384.0, 369.0, 368.5, 343.5, 364.5, 391.0, 402.0, 417.5, 394.5, 338.0, 298.0, 258.5, 250.0, 166.5], "5": [86.0, 51.0, 44.0, 63.5, 96.0, 202.0, 394.0, 476.0, 455.5, 423.0, 438.5, 448.5, 457.0, 478.0, 486.5, 489.0, 461.0, 475.0, 463.0, 338.0, 297.5, 276.0, 236.0, 166.0], "6": [102.5, 67.5, 51.0, 48.5, 58.5, 156.0, 487.5, 615.5, 604.0, 451.5, 429.5, 486.5, 426.0, 440.0, 495.5, 562.5, 562.5, 556.0, 492.0, 444.0, 371.0, 340.0, 319.5, 226.0], "7": [18.0, 7.0, 6.0, 3.0, 9.0, 33.0, 164.0, 302.0, 320.0, 285.0, 222.0, 236.0, 246.0, 213.0, 255.0, 311.0, 377.0, 340.0, 296.0, 181.0, 138.0, 139.0, 127.0, 72.0], "8": [68.5, 31.0, 29.5, 19.0, 35.0, 138.5, 381.5, 536.0, 621.5, 530.0, 559.5, 603.0, 604.5, 647.5, 645.0, 630.5, 653.5, 637.5, 695.5, 429.0, 293.0, 278.5, 270.0, 178.5], "9": [25.0, 16.0, 9.0, 11.0, 21.0, 57.0, 194.0, 227.0, 239.0, 210.0, 199.0, 196.0, 190.0, 205.0, 219.0, 269.0, 317.0, 320.0, 259.0, 162.0, 138.0, 106.0, 90.0, 48.0], "10": [41.0, 24.5, 19.5, 22.5, 41.0, 107.0, 390.5, 600.5, 572.0, 399.0, 313.0, 348.0, 318.0, 377.0, 361.0, 417.0, 571.5, 588.5, 410.5, 281.0, 216.5, 194.5, 181.5, 101.5], "11": [49.0, 29.0, 18.0, 17.0, 30.0, 99.0, 289.0, 391.0, 409.0, 278.0, 317.0, 332.0, 298.0, 328.0, 351.0, 404.0, 501.0, 519.0, 389.0, 270.0, 220.0, 189.0, 163.0, 124.0], "12": [32.0, 19.5, 16.5, 12.5, 20.0, 72.0, 212.5, 339.5, 304.5, 264.5, 256.0, 296.5, 267.5, 289.0, 294.5, 319.0, 362.0, 400.5, 294.5, 227.0, 197.5, 145.5, 116.0, 70.0]}},
+    "2026-12-04": {"motorway": [784.0, 550.0, 380.0, 462.0, 579.0, 1812.0, 3432.0, 2928.0, 2759.0, 2875.0, 2680.0, 2757.0, 2759.0, 2812.0, 3080.0, 3538.0, 3883.0, 3611.0, 2810.0, 2240.0, 2221.0, 1895.0, 2245.0, 2169.0], "citywide": [63.5, 50.0, 33.5, 30.0, 40.5, 103.0, 267.5, 353.0, 350.0, 316.5, 360.0, 369.0, 363.0, 372.0, 389.0, 420.5, 456.5, 425.5, 393.0, 290.0, 236.5, 206.5, 216.0, 193.0], "districts": {"1": [167.0, 145.0, 98.0, 73.0, 84.0, 155.0, 411.0, 501.0, 522.0, 551.0, 559.0, 551.0, 543.0, 546.0, 572.0, 554.0, 589.0, 570.0, 564.0, 505.0, 490.0, 417.0, 480.0, 483.0], "2": [58.0, 42.0, 34.0, 29.0, 33.0, 82.0, 234.0, 316.0, 348.0, 316.0, 368.0, 409.0, 393.0, 416.0, 470.0, 489.0, 489.0, 501.0, 423.0, 298.0, 235.0, 213.0, 228.0, 217.0], "3": [64.0, 50.0, 29.0, 33.0, 38.0, 126.0, 384.0, 423.0, 371.0, 355.0, 363.0, 369.0, 380.0, 366.0, 344.0, 384.0, 405.0, 458.0, 347.0, 262.0, 184.0, 218.0, 204.0, 500.0], "4": [101.0, 78.0, 61.0, 58.0, 79.0, 183.5, 356.0, 388.5, 403.0, 346.5, 351.0, 398.0, 374.5, 341.5, 388.0, 411.5, 402.5, 352.5, 380.0, 298.0, 391.0, 312.0, 392.0, 298.5], "5": [100.0, 80.0, 64.0, 69.5, 107.0, 207.5, 353.5, 433.0, 408.5, 401.0, 445.5, 490.5, 499.5, 493.5, 527.0, 477.5, 446.5, 475.0, 493.0, 355.5, 346.0, 297.5, 322.5, 326.5], "6": [138.0, 118.5, 77.0, 63.0, 88.0, 171.5, 396.5, 559.5, 505.0, 393.0, 470.0, 476.0, 454.5, 476.0, 539.5, 553.0, 570.5, 543.5, 488.5, 433.0, 415.5, 363.5, 429.0, 420.0], "7": [23.0, 9.0, 8.0, 5.0, 8.0, 31.0, 155.0, 267.0, 275.0, 243.0, 243.0, 265.0, 255.0, 242.0, 305.0, 301.0, 358.0, 337.0, 283.0, 187.0, 137.0, 112.0, 113.0, 94.0], "8": [108.0, 56.5, 41.5, 29.0, 42.0, 128.5, 376.5, 556.0, 556.0, 542.0, 582.5, 626.0, 648.0, 658.0, 661.0, 648.0, 606.0, 688.5, 621.0, 437.0, 319.5, 279.5, 315.5, 248.5], "9": [24.0, 19.0, 9.0, 10.0, 24.0, 69.0, 197.0, 216.0, 203.0, 189.0, 202.0, 237.0, 223.0, 221.0, 245.0, 299.0, 331.0, 333.0, 239.0, 162.0, 126.0, 107.0, 114.0, 89.0], "10": [56.0, 43.0, 25.5, 24.5, 48.0, 112.0, 386.0, 505.5, 456.5, 358.0, 361.5, 367.0, 354.0, 401.0, 413.0, 479.0, 573.5, 522.0, 399.0, 287.5, 233.5, 197.5, 219.0, 190.5], "11": [69.0, 45.0, 27.0, 20.0, 38.0, 118.0, 271.0, 333.0, 316.0, 309.0, 304.0, 340.0, 323.0, 325.0, 357.0, 461.0, 477.0, 423.0, 355.0, 268.0, 224.0, 179.0, 200.0, 166.0], "12": [44.0, 37.5, 28.5, 19.5, 26.5, 72.5, 204.5, 267.5, 254.0, 248.5, 266.5, 335.0, 305.5, 294.5, 326.5, 343.5, 374.0, 374.0, 310.5, 232.0, 174.0, 143.0, 131.0, 108.5]}}
+  }
+}

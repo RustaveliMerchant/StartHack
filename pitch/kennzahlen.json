@@ -1,0 +1,3618 @@
+{
+ "kpis": {
+  "Kreis 7": {
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 14.908,
+   "customers": 18,
+   "eup_day": 15.6,
+   "road": 232.224,
+   "hub": 95.841,
+   "x_max": 136.382,
+   "road_day": 3622.691,
+   "hub_day": 1495.124,
+   "wtp": 4.982,
+   "extras": 6.545,
+   "x_total": 147.909,
+   "hub_tours": 8,
+   "road_tours": 7,
+   "heavy_road_tours": 7,
+   "hub_km": 95.888,
+   "road_km": 31.534,
+   "hub_co2": 0.408,
+   "road_co2": 875.197,
+   "hub_lead": 4.182,
+   "road_lead": 4.575,
+   "hub_vehicles": 7,
+   "stops": 20,
+   "funicular_share": 0.0,
+   "road_items": {
+    "Fahrzeug: Fahrt & Stunden": 215.022,
+    "Treibstoffkorrektur Diesel": 17.202
+   },
+   "hub_items": {
+    "Letzte Meile: Fahrt & Stunden": 73.542,
+    "DH: CST-Behälter entladen": 3.001,
+    "DH: Kommissionieren und letzte Meile beladen": 5.697,
+    "Off-Hours-Zuschlag DH-Personal": 1.41,
+    "Hubfläche": 12.191
+   },
+   "x_per_year": 553167.393
+  },
+  "Ganz Zürich": {
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 91.206,
+   "customers": 499,
+   "eup_day": 348.0,
+   "road": 165.012,
+   "hub": 55.707,
+   "x_max": 109.305,
+   "road_day": 57424.08,
+   "hub_day": 19386.084,
+   "wtp": 5.956,
+   "extras": 3.709,
+   "x_total": 118.97,
+   "hub_tours": 131,
+   "road_tours": 76,
+   "heavy_road_tours": 76,
+   "hub_km": 531.241,
+   "road_km": 424.51,
+   "hub_co2": 2.258,
+   "road_co2": 12948.452,
+   "hub_lead": 5.34,
+   "road_lead": 5.599,
+   "hub_vehicles": 63,
+   "stops": 519,
+   "funicular_share": 0.009,
+   "road_items": {
+    "Fahrzeug: Fahrt & Stunden": 152.789,
+    "Treibstoffkorrektur Diesel": 12.223
+   },
+   "hub_items": {
+    "Letzte Meile: Fahrt & Stunden": 40.204,
+    "DH: CST-Behälter entladen": 3.039,
+    "DH: Kommissionieren und letzte Meile beladen": 5.697,
+    "Off-Hours-Zuschlag DH-Personal": 0.908,
+    "Hubfläche": 5.859
+   },
+   "x_per_year": 9889879.0
+  }
+ },
+ "elasticities": {
+  "Kreis 7": [
+   {
+    "key": "eup_restaurant",
+    "label": "Paletten je Restaurant",
+    "low": 143.136,
+    "high": 130.225,
+    "base": 136.382
+   },
+   {
+    "key": "eup_grocer",
+    "label": "Paletten je Laden",
+    "low": 167.448,
+    "high": 111.761,
+    "base": 136.382
+   },
+   {
+    "key": "share_restaurants",
+    "label": "Teilnahme Restaurants",
+    "low": 136.746,
+    "high": 130.804,
+    "base": 136.382
+   },
+   {
+    "key": "share_grocers",
+    "label": "Teilnahme Läden",
+    "low": 140.447,
+    "high": 124.576,
+    "base": 136.382
+   },
+   {
+    "key": "overlap",
+    "label": "Doppelkunden (beide Grosshändler)",
+    "low": 136.053,
+    "high": 136.382,
+    "base": 136.382
+   },
+   {
+    "key": "road_fill",
+    "label": "Auslastung LKW (geteilte Anfahrt)",
+    "low": 136.382,
+    "high": 136.382,
+    "base": 136.382
+   },
+   {
+    "key": "v_motorway",
+    "label": "Tempo LKW Autobahn",
+    "low": 269.365,
+    "high": 94.31,
+    "base": 136.382
+   },
+   {
+    "key": "road_detour",
+    "label": "Umwegfaktor Strasse",
+    "low": 136.382,
+    "high": 136.382,
+    "base": 136.382
+   },
+   {
+    "key": "congestion_factor",
+    "label": "Stau Zufahrt",
+    "low": 136.382,
+    "high": 230.644,
+    "base": 136.382
+   },
+   {
+    "key": "road_stop_time_min",
+    "label": "Stoppzeit LKW",
+    "low": 109.761,
+    "high": 164.376,
+    "base": 136.382
+   },
+   {
+    "key": "stop_time_min",
+    "label": "Stoppzeit letzte Meile",
+    "low": 140.143,
+    "high": 132.622,
+    "base": 136.382
+   },
+   {
+    "key": "road_v_city",
+    "label": "Stadttempo LKW",
+    "low": 154.929,
+    "high": 124.937,
+    "base": 136.382
+   },
+   {
+    "key": "v_city",
+    "label": "Stadttempo letzte Meile",
+    "low": 124.271,
+    "high": 142.554,
+    "base": 136.382
+   },
+   {
+    "key": "cap_eup_van",
+    "label": "Kapazität E-Lieferwagen",
+    "low": 136.382,
+    "high": 136.382,
+    "base": 136.382
+   },
+   {
+    "key": "handling_level",
+    "label": "Umschlagkosten (Spanne)",
+    "low": 136.855,
+    "high": 135.91,
+    "base": 136.382
+   },
+   {
+    "key": "rent_level",
+    "label": "Hubmiete (Spanne)",
+    "low": 136.894,
+    "high": 135.728,
+    "base": 136.382
+   },
+   {
+    "key": "m2_per_eup",
+    "label": "Fläche je Palette",
+    "low": 136.698,
+    "high": 136.067,
+    "base": 136.382
+   },
+   {
+    "key": "wage_year",
+    "label": "Lohn Hubpersonal",
+    "low": 136.956,
+    "high": 135.809,
+    "base": 136.382
+   },
+   {
+    "key": "dwell_h",
+    "label": "Pufferzeit im Hub",
+    "low": 136.382,
+    "high": 136.382,
+    "base": 136.382
+   },
+   {
+    "key": "load_time_lm",
+    "label": "Beladen am Hub",
+    "low": 138.816,
+    "high": 133.949,
+    "base": 136.382
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "key": "eup_restaurant",
+    "label": "Paletten je Restaurant",
+    "low": 120.515,
+    "high": 100.203,
+    "base": 109.305
+   },
+   {
+    "key": "eup_grocer",
+    "label": "Paletten je Laden",
+    "low": 123.252,
+    "high": 95.463,
+    "base": 109.305
+   },
+   {
+    "key": "share_restaurants",
+    "label": "Teilnahme Restaurants",
+    "low": 112.72,
+    "high": 106.262,
+    "base": 109.305
+   },
+   {
+    "key": "share_grocers",
+    "label": "Teilnahme Läden",
+    "low": 107.913,
+    "high": 108.401,
+    "base": 109.305
+   },
+   {
+    "key": "overlap",
+    "label": "Doppelkunden (beide Grosshändler)",
+    "low": 109.091,
+    "high": 109.483,
+    "base": 109.305
+   },
+   {
+    "key": "road_fill",
+    "label": "Auslastung LKW (geteilte Anfahrt)",
+    "low": 110.379,
+    "high": 109.305,
+    "base": 109.305
+   },
+   {
+    "key": "v_motorway",
+    "label": "Tempo LKW Autobahn",
+    "low": 176.797,
+    "high": 85.456,
+    "base": 109.305
+   },
+   {
+    "key": "road_detour",
+    "label": "Umwegfaktor Strasse",
+    "low": 109.305,
+    "high": 109.305,
+    "base": 109.305
+   },
+   {
+    "key": "congestion_factor",
+    "label": "Stau Zufahrt",
+    "low": 109.305,
+    "high": 159.165,
+    "base": 109.305
+   },
+   {
+    "key": "road_stop_time_min",
+    "label": "Stoppzeit LKW",
+    "low": 86.394,
+    "high": 132.243,
+    "base": 109.305
+   },
+   {
+    "key": "stop_time_min",
+    "label": "Stoppzeit letzte Meile",
+    "low": 113.506,
+    "high": 105.415,
+    "base": 109.305
+   },
+   {
+    "key": "road_v_city",
+    "label": "Stadttempo LKW",
+    "low": 117.776,
+    "high": 103.682,
+    "base": 109.305
+   },
+   {
+    "key": "v_city",
+    "label": "Stadttempo letzte Meile",
+    "low": 107.231,
+    "high": 110.716,
+    "base": 109.305
+   },
+   {
+    "key": "cap_eup_van",
+    "label": "Kapazität E-Lieferwagen",
+    "low": 107.875,
+    "high": 109.622,
+    "base": 109.305
+   },
+   {
+    "key": "handling_level",
+    "label": "Umschlagkosten (Spanne)",
+    "low": 109.765,
+    "high": 108.844,
+    "base": 109.305
+   },
+   {
+    "key": "rent_level",
+    "label": "Hubmiete (Spanne)",
+    "low": 109.55,
+    "high": 108.99,
+    "base": 109.305
+   },
+   {
+    "key": "m2_per_eup",
+    "label": "Fläche je Palette",
+    "low": 109.62,
+    "high": 108.989,
+    "base": 109.305
+   },
+   {
+    "key": "wage_year",
+    "label": "Lohn Hubpersonal",
+    "low": 109.827,
+    "high": 108.782,
+    "base": 109.305
+   },
+   {
+    "key": "dwell_h",
+    "label": "Pufferzeit im Hub",
+    "low": 109.305,
+    "high": 109.305,
+    "base": 109.305
+   },
+   {
+    "key": "load_time_lm",
+    "label": "Beladen am Hub",
+    "low": 111.055,
+    "high": 107.598,
+    "base": 109.305
+   }
+  ]
+ },
+ "switches": {
+  "Kreis 7": [
+   {
+    "label": "Bündelung aus",
+    "x": 132.062,
+    "base": 136.382
+   },
+   {
+    "label": "Keine Doppelkunden (Überlappung 0 %)",
+    "x": 136.909,
+    "base": 136.382
+   },
+   {
+    "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+    "x": 214.939,
+    "base": 136.382
+   },
+   {
+    "label": "Marktpreise statt Vollkosten",
+    "x": 146.229,
+    "base": 136.382
+   },
+   {
+    "label": "E-LKW 18 t statt E-Lieferwagen",
+    "x": 127.986,
+    "base": 136.382
+   },
+   {
+    "label": "E-Cargo-Bike statt E-Lieferwagen",
+    "x": 74.719,
+    "base": 136.382
+   },
+   {
+    "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+    "x": 132.101,
+    "base": 136.382
+   },
+   {
+    "label": "3. Umschlag am Hub",
+    "x": 129.98,
+    "base": 136.382
+   },
+   {
+    "label": "Neubau statt Miete",
+    "x": 139.275,
+    "base": 136.382
+   },
+   {
+    "label": "Gesetzliche Pausen aus",
+    "x": 136.382,
+    "base": 136.382
+   },
+   {
+    "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+    "x": 127.496,
+    "base": 136.382
+   },
+   {
+    "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+    "x": 47.854,
+    "base": 136.382
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Bündelung aus",
+    "x": 105.074,
+    "base": 109.305
+   },
+   {
+    "label": "Keine Doppelkunden (Überlappung 0 %)",
+    "x": 107.603,
+    "base": 109.305
+   },
+   {
+    "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+    "x": 112.856,
+    "base": 109.305
+   },
+   {
+    "label": "Marktpreise statt Vollkosten",
+    "x": 116.546,
+    "base": 109.305
+   },
+   {
+    "label": "E-LKW 18 t statt E-Lieferwagen",
+    "x": 103.863,
+    "base": 109.305
+   },
+   {
+    "label": "E-Cargo-Bike statt E-Lieferwagen",
+    "x": 90.439,
+    "base": 109.305
+   },
+   {
+    "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+    "x": 107.004,
+    "base": 109.305
+   },
+   {
+    "label": "3. Umschlag am Hub",
+    "x": 103.154,
+    "base": 109.305
+   },
+   {
+    "label": "Neubau statt Miete",
+    "x": 110.695,
+    "base": 109.305
+   },
+   {
+    "label": "Gesetzliche Pausen aus",
+    "x": 108.961,
+    "base": 109.305
+   },
+   {
+    "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+    "x": 99.732,
+    "base": 109.305
+   },
+   {
+    "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+    "x": 57.887,
+    "base": 109.305
+   }
+  ]
+ },
+ "policy": {
+  "Kreis 7": [
+   {
+    "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+    "why": "Stadt verlangt Anlieferung vor dem Morgenverkehr",
+    "x": null,
+    "base": 136.382,
+    "road": 53.186,
+    "hub": 96.947
+   },
+   {
+    "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+    "why": "Verkehrsberuhigte Quartiere, Begegnungszonen",
+    "x": 97.913,
+    "base": 136.382,
+    "road": 193.754,
+    "hub": 95.841
+   },
+   {
+    "label": "Mehr Stau auf der Zufahrt (+30 %)",
+    "why": "Kapazitätsabbau / Temporeduktion auf Hauptachsen",
+    "x": 319.39,
+    "base": 136.382,
+    "road": 415.232,
+    "hub": 95.841
+   },
+   {
+    "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+    "why": "Fahrleistungsabhängige Abgabe für schwere Diesel-LKW",
+    "x": 150.22,
+    "base": 136.382,
+    "road": 246.061,
+    "hub": 95.841
+   },
+   {
+    "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+    "why": "Stadt reserviert Ladezonen für emissionsfreie Fahrzeuge",
+    "x": 142.024,
+    "base": 136.382,
+    "road": 232.224,
+    "hub": 90.2
+   },
+   {
+    "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+    "why": "Abbau von Parkplätzen und Ladezonen für schwere Fahrzeuge",
+    "x": 177.669,
+    "base": 136.382,
+    "road": 273.51,
+    "hub": 95.841
+   },
+   {
+    "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+    "why": "Areal der Stadt oder der SBB, z. B. ehemaliger Güterbahnhof",
+    "x": 138.464,
+    "base": 136.382,
+    "road": 232.224,
+    "hub": 93.76
+   },
+   {
+    "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+    "why": "Nachtzustellung für emissionsfreie Fahrzeuge erlauben",
+    "x": 136.382,
+    "base": 136.382,
+    "road": 232.224,
+    "hub": 95.841
+   },
+   {
+    "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+    "why": "Lockerung für schwere LKW senkt den CST-Vorteil",
+    "x": 54.363,
+    "base": 136.382,
+    "road": 150.205,
+    "hub": 95.841
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+    "why": "Stadt verlangt Anlieferung vor dem Morgenverkehr",
+    "x": 234.815,
+    "base": 109.305,
+    "road": 294.005,
+    "hub": 59.19
+   },
+   {
+    "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+    "why": "Verkehrsberuhigte Quartiere, Begegnungszonen",
+    "x": 109.122,
+    "base": 109.305,
+    "road": 164.829,
+    "hub": 55.707
+   },
+   {
+    "label": "Mehr Stau auf der Zufahrt (+30 %)",
+    "why": "Kapazitätsabbau / Temporeduktion auf Hauptachsen",
+    "x": 198.687,
+    "base": 109.305,
+    "road": 254.394,
+    "hub": 55.707
+   },
+   {
+    "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+    "why": "Fahrleistungsabhängige Abgabe für schwere Diesel-LKW",
+    "x": 118.482,
+    "base": 109.305,
+    "road": 174.189,
+    "hub": 55.707
+   },
+   {
+    "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+    "why": "Stadt reserviert Ladezonen für emissionsfreie Fahrzeuge",
+    "x": 115.483,
+    "base": 109.305,
+    "road": 165.012,
+    "hub": 49.529
+   },
+   {
+    "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+    "why": "Abbau von Parkplätzen und Ladezonen für schwere Fahrzeuge",
+    "x": 143.599,
+    "base": 109.305,
+    "road": 199.306,
+    "hub": 55.707
+   },
+   {
+    "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+    "why": "Areal der Stadt oder der SBB, z. B. ehemaliger Güterbahnhof",
+    "x": 110.305,
+    "base": 109.305,
+    "road": 165.012,
+    "hub": 54.707
+   },
+   {
+    "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+    "why": "Nachtzustellung für emissionsfreie Fahrzeuge erlauben",
+    "x": 109.305,
+    "base": 109.305,
+    "road": 165.012,
+    "hub": 55.707
+   },
+   {
+    "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+    "why": "Lockerung für schwere LKW senkt den CST-Vorteil",
+    "x": 66.718,
+    "base": 109.305,
+    "road": 122.426,
+    "hub": 55.707
+   }
+  ]
+ },
+ "package": {
+  "Kreis 7": [
+   {
+    "label": "Heute (Startwerte)",
+    "x": 136.382
+   },
+   {
+    "label": "Ladezonen für E-Lieferwagen",
+    "x": 142.024
+   },
+   {
+    "label": "+ Mobility Pricing Diesel-LKW",
+    "x": 155.861
+   },
+   {
+    "label": "+ weniger Parkraum für LKW",
+    "x": 199.545
+   },
+   {
+    "label": "+ Lieferfenster bis 06:30",
+    "x": null
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "label": "Heute (Startwerte)",
+    "x": 109.305
+   },
+   {
+    "label": "Ladezonen für E-Lieferwagen",
+    "x": 115.483
+   },
+   {
+    "label": "+ Mobility Pricing Diesel-LKW",
+    "x": 124.66
+   },
+   {
+    "label": "+ weniger Parkraum für LKW",
+    "x": 160.804
+   },
+   {
+    "label": "+ Lieferfenster bis 06:30",
+    "x": 323.748
+   }
+  ]
+ },
+ "shippers": {
+  "Kreis 7": [
+   {
+    "n": 1,
+    "eup_day": 15.6,
+    "x_separate": 127.496,
+    "x_pooled": 127.496,
+    "hub": 95.841,
+    "road_separate": 223.337,
+    "road_pooled": 223.337
+   },
+   {
+    "n": 2,
+    "eup_day": 31.2,
+    "x_separate": 146.979,
+    "x_pooled": 46.246,
+    "hub": 76.358,
+    "road_separate": 223.337,
+    "road_pooled": 122.604
+   },
+   {
+    "n": 3,
+    "eup_day": 46.8,
+    "x_separate": 161.105,
+    "x_pooled": 29.883,
+    "hub": 62.233,
+    "road_separate": 223.337,
+    "road_pooled": 92.115
+   },
+   {
+    "n": 4,
+    "eup_day": 62.4,
+    "x_separate": 161.595,
+    "x_pooled": 16.199,
+    "hub": 61.742,
+    "road_separate": 223.337,
+    "road_pooled": 77.941
+   },
+   {
+    "n": 5,
+    "eup_day": 78.0,
+    "x_separate": 164.445,
+    "x_pooled": 9.992,
+    "hub": 58.892,
+    "road_separate": 223.337,
+    "road_pooled": 68.884
+   },
+   {
+    "n": 6,
+    "eup_day": 93.6,
+    "x_separate": 165.962,
+    "x_pooled": 5.453,
+    "hub": 57.375,
+    "road_separate": 223.337,
+    "road_pooled": 62.828
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "n": 1,
+    "eup_day": 348.0,
+    "x_separate": 99.565,
+    "x_pooled": 99.565,
+    "hub": 55.873,
+    "road_separate": 155.439,
+    "road_pooled": 155.439
+   },
+   {
+    "n": 2,
+    "eup_day": 696.0,
+    "x_separate": 114.492,
+    "x_pooled": 45.506,
+    "hub": 40.947,
+    "road_separate": 155.439,
+    "road_pooled": 86.453
+   },
+   {
+    "n": 3,
+    "eup_day": 1044.0,
+    "x_separate": 119.194,
+    "x_pooled": 32.135,
+    "hub": 36.245,
+    "road_separate": 155.439,
+    "road_pooled": 68.38
+   },
+   {
+    "n": 4,
+    "eup_day": 1392.0,
+    "x_separate": 121.4,
+    "x_pooled": 25.516,
+    "hub": 34.039,
+    "road_separate": 155.439,
+    "road_pooled": 59.555
+   },
+   {
+    "n": 5,
+    "eup_day": 1740.0,
+    "x_separate": 122.998,
+    "x_pooled": 21.803,
+    "hub": 32.441,
+    "road_separate": 155.439,
+    "road_pooled": 54.244
+   },
+   {
+    "n": 6,
+    "eup_day": 2088.0,
+    "x_separate": 124.344,
+    "x_pooled": 19.52,
+    "hub": 31.095,
+    "road_separate": 155.439,
+    "road_pooled": 50.615
+   }
+  ]
+ },
+ "volume": {
+  "Kreis 7": [
+   {
+    "share": 10,
+    "eup_day": 3.6,
+    "x_max": 154.666,
+    "road": 301.734,
+    "hub": 147.068
+   },
+   {
+    "share": 20,
+    "eup_day": 5.8,
+    "x_max": 142.131,
+    "road": 276.423,
+    "hub": 134.292
+   },
+   {
+    "share": 30,
+    "eup_day": 7.6,
+    "x_max": 146.3,
+    "road": 258.8,
+    "hub": 112.499
+   },
+   {
+    "share": 45,
+    "eup_day": 15.6,
+    "x_max": 125.066,
+    "road": 218.783,
+    "hub": 93.716
+   },
+   {
+    "share": 60,
+    "eup_day": 22.8,
+    "x_max": 115.358,
+    "road": 205.905,
+    "hub": 90.547
+   },
+   {
+    "share": 80,
+    "eup_day": 33.4,
+    "x_max": 105.631,
+    "road": 189.108,
+    "hub": 83.477
+   },
+   {
+    "share": 100,
+    "eup_day": 42.6,
+    "x_max": 102.481,
+    "road": 187.843,
+    "hub": 85.362
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "share": 10,
+    "eup_day": 79.0,
+    "x_max": 129.231,
+    "road": 198.836,
+    "hub": 69.604
+   },
+   {
+    "share": 20,
+    "eup_day": 157.0,
+    "x_max": 113.422,
+    "road": 177.324,
+    "hub": 63.902
+   },
+   {
+    "share": 30,
+    "eup_day": 238.0,
+    "x_max": 105.676,
+    "road": 167.508,
+    "hub": 61.832
+   },
+   {
+    "share": 45,
+    "eup_day": 369.4,
+    "x_max": 99.894,
+    "road": 156.992,
+    "hub": 57.098
+   },
+   {
+    "share": 60,
+    "eup_day": 482.8,
+    "x_max": 98.213,
+    "road": 154.37,
+    "hub": 56.157
+   },
+   {
+    "share": 80,
+    "eup_day": 634.6,
+    "x_max": 94.922,
+    "road": 150.328,
+    "hub": 55.406
+   },
+   {
+    "share": 100,
+    "eup_day": 803.2,
+    "x_max": 92.38,
+    "road": 147.214,
+    "hub": 54.834
+   }
+  ]
+ },
+ "districts": [
+  {
+   "district": 1,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 1.787,
+   "customers": 83,
+   "eup_day": 48.2,
+   "road": 145.955,
+   "hub": 61.874,
+   "x_max": 84.081,
+   "road_day": 7035.037,
+   "hub_day": 2982.351,
+   "wtp": 6.815,
+   "extras": 3.369,
+   "x_total": 94.265,
+   "hub_tours": 19,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 92.591,
+   "road_km": 22.324,
+   "hub_co2": 0.394,
+   "road_co2": 1530.374,
+   "hub_lead": 5.398,
+   "road_lead": 5.468,
+   "hub_vehicles": 10,
+   "stops": 86,
+   "funicular_share": 0.001,
+   "x_per_year": 1053698.282
+  },
+  {
+   "district": 2,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 10.986,
+   "customers": 34,
+   "eup_day": 25.2,
+   "road": 191.469,
+   "hub": 66.62,
+   "x_max": 124.849,
+   "road_day": 4825.022,
+   "hub_day": 1678.823,
+   "wtp": 5.72,
+   "extras": 5.619,
+   "x_total": 136.188,
+   "hub_tours": 10,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 71.448,
+   "road_km": 38.594,
+   "hub_co2": 0.304,
+   "road_co2": 1122.527,
+   "hub_lead": 4.763,
+   "road_lead": 4.965,
+   "hub_vehicles": 8,
+   "stops": 35,
+   "funicular_share": 0.001,
+   "x_per_year": 818011.655
+  },
+  {
+   "district": 3,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 8.587,
+   "customers": 50,
+   "eup_day": 33.8,
+   "road": 165.757,
+   "hub": 62.427,
+   "x_max": 103.33,
+   "road_day": 5602.595,
+   "hub_day": 2110.033,
+   "wtp": 6.12,
+   "extras": 3.943,
+   "x_total": 113.393,
+   "hub_tours": 14,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 67.073,
+   "road_km": 40.676,
+   "hub_co2": 0.285,
+   "road_co2": 1255.077,
+   "hub_lead": 5.202,
+   "road_lead": 5.387,
+   "hub_vehicles": 8,
+   "stops": 55,
+   "funicular_share": 0.001,
+   "x_per_year": 908066.205
+  },
+  {
+   "district": 4,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 2.881,
+   "customers": 78,
+   "eup_day": 52.8,
+   "road": 137.334,
+   "hub": 51.594,
+   "x_max": 85.74,
+   "road_day": 7251.232,
+   "hub_day": 2724.149,
+   "wtp": 6.087,
+   "extras": 3.876,
+   "x_total": 95.703,
+   "hub_tours": 21,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 38.57,
+   "road_km": 30.134,
+   "hub_co2": 0.164,
+   "road_co2": 1568.277,
+   "hub_lead": 5.535,
+   "road_lead": 5.701,
+   "hub_vehicles": 10,
+   "stops": 82,
+   "funicular_share": 0.001,
+   "x_per_year": 1177041.447
+  },
+  {
+   "district": 5,
+   "dh": "Kreis 5 – Hardbrücke / Pfingstweid",
+   "area_km2": 1.982,
+   "customers": 50,
+   "eup_day": 34.4,
+   "road": 137.54,
+   "hub": 55.064,
+   "x_max": 82.475,
+   "road_day": 4731.36,
+   "hub_day": 1894.215,
+   "wtp": 6.014,
+   "extras": 3.098,
+   "x_total": 91.587,
+   "hub_tours": 14,
+   "road_tours": 8,
+   "heavy_road_tours": 8,
+   "hub_km": 42.821,
+   "road_km": 19.914,
+   "hub_co2": 0.182,
+   "road_co2": 1026.608,
+   "hub_lead": 5.164,
+   "road_lead": 5.31,
+   "hub_vehicles": 7,
+   "stops": 53,
+   "funicular_share": 0.001,
+   "x_per_year": 737657.802
+  },
+  {
+   "district": 6,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 5.064,
+   "customers": 30,
+   "eup_day": 22.0,
+   "road": 159.789,
+   "hub": 67.231,
+   "x_max": 92.558,
+   "road_day": 3515.349,
+   "hub_day": 1479.083,
+   "wtp": 5.712,
+   "extras": 3.88,
+   "x_total": 102.15,
+   "hub_tours": 10,
+   "road_tours": 6,
+   "heavy_road_tours": 6,
+   "hub_km": 63.366,
+   "road_km": 24.91,
+   "hub_co2": 0.269,
+   "road_co2": 793.23,
+   "hub_lead": 4.945,
+   "road_lead": 5.193,
+   "hub_vehicles": 6,
+   "stops": 31,
+   "funicular_share": 0.001,
+   "x_per_year": 529429.181
+  },
+  {
+   "district": 7,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 14.908,
+   "customers": 18,
+   "eup_day": 15.6,
+   "road": 232.224,
+   "hub": 95.841,
+   "x_max": 136.382,
+   "road_day": 3622.691,
+   "hub_day": 1495.124,
+   "wtp": 4.982,
+   "extras": 6.545,
+   "x_total": 147.909,
+   "hub_tours": 8,
+   "road_tours": 7,
+   "heavy_road_tours": 7,
+   "hub_km": 95.888,
+   "road_km": 31.534,
+   "hub_co2": 0.408,
+   "road_co2": 875.197,
+   "hub_lead": 4.182,
+   "road_lead": 4.575,
+   "hub_vehicles": 7,
+   "stops": 20,
+   "funicular_share": 0.0,
+   "x_per_year": 553167.393
+  },
+  {
+   "district": 8,
+   "dh": "Kreis 3 – Binz",
+   "area_km2": 4.771,
+   "customers": 34,
+   "eup_day": 27.4,
+   "road": 176.925,
+   "hub": 76.602,
+   "x_max": 100.324,
+   "road_day": 4847.755,
+   "hub_day": 2098.885,
+   "wtp": 5.399,
+   "extras": 5.009,
+   "x_total": 110.731,
+   "hub_tours": 12,
+   "road_tours": 9,
+   "heavy_road_tours": 9,
+   "hub_km": 104.831,
+   "road_km": 25.488,
+   "hub_co2": 0.446,
+   "road_co2": 1128.186,
+   "hub_lead": 4.468,
+   "road_lead": 4.763,
+   "hub_vehicles": 10,
+   "stops": 37,
+   "funicular_share": 0.001,
+   "x_per_year": 714706.192
+  },
+  {
+   "district": 9,
+   "dh": "Kreis 9 – Herdern",
+   "area_km2": 11.969,
+   "customers": 28,
+   "eup_day": 20.0,
+   "road": 162.145,
+   "hub": 60.917,
+   "x_max": 101.228,
+   "road_day": 3242.894,
+   "hub_day": 1218.332,
+   "wtp": 5.912,
+   "extras": 4.8,
+   "x_total": 111.941,
+   "hub_tours": 8,
+   "road_tours": 7,
+   "heavy_road_tours": 7,
+   "hub_km": 48.524,
+   "road_km": 37.553,
+   "hub_co2": 0.206,
+   "road_co2": 700.575,
+   "hub_lead": 5.162,
+   "road_lead": 5.242,
+   "hub_vehicles": 6,
+   "stops": 30,
+   "funicular_share": 0.001,
+   "x_per_year": 526385.965
+  },
+  {
+   "district": 10,
+   "dh": "Zürich-West – Hardturm",
+   "area_km2": 9.02,
+   "customers": 23,
+   "eup_day": 17.0,
+   "road": 188.85,
+   "hub": 67.702,
+   "x_max": 121.148,
+   "road_day": 3210.455,
+   "hub_day": 1150.936,
+   "wtp": 5.653,
+   "extras": 4.679,
+   "x_total": 131.48,
+   "hub_tours": 8,
+   "road_tours": 6,
+   "heavy_road_tours": 6,
+   "hub_km": 43.818,
+   "road_km": 25.52,
+   "hub_co2": 0.186,
+   "road_co2": 733.668,
+   "hub_lead": 4.603,
+   "road_lead": 4.883,
+   "hub_vehicles": 5,
+   "stops": 26,
+   "funicular_share": 0.0,
+   "x_per_year": 535474.784
+  },
+  {
+   "district": 11,
+   "dh": "Zürich-West – Hardturm",
+   "area_km2": 13.33,
+   "customers": 58,
+   "eup_day": 41.4,
+   "road": 163.925,
+   "hub": 74.768,
+   "x_max": 89.157,
+   "road_day": 6786.493,
+   "hub_day": 3095.384,
+   "wtp": 5.891,
+   "extras": 3.704,
+   "x_total": 98.752,
+   "hub_tours": 16,
+   "road_tours": 11,
+   "heavy_road_tours": 11,
+   "hub_km": 189.259,
+   "road_km": 56.247,
+   "hub_co2": 0.804,
+   "road_co2": 1519.666,
+   "hub_lead": 5.204,
+   "road_lead": 5.341,
+   "hub_vehicles": 12,
+   "stops": 60,
+   "funicular_share": 0.001,
+   "x_per_year": 959688.251
+  },
+  {
+   "district": 12,
+   "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
+   "area_km2": 5.922,
+   "customers": 13,
+   "eup_day": 10.2,
+   "road": 200.106,
+   "hub": 111.296,
+   "x_max": 88.81,
+   "road_day": 2041.083,
+   "hub_day": 1135.221,
+   "wtp": 5.438,
+   "extras": 5.522,
+   "x_total": 99.77,
+   "hub_tours": 6,
+   "road_tours": 5,
+   "heavy_road_tours": 5,
+   "hub_km": 88.73,
+   "road_km": 18.076,
+   "hub_co2": 0.377,
+   "road_co2": 479.633,
+   "hub_lead": 4.815,
+   "road_lead": 4.881,
+   "hub_vehicles": 5,
+   "stops": 13,
+   "funicular_share": 0.0,
+   "x_per_year": 235524.245
+  }
+ ],
+ "findings": [
+  {
+   "label": "Bündelung aus",
+   "d_k4": -4.32,
+   "d_zh": -4.231
+  },
+  {
+   "label": "Keine Doppelkunden (Überlappung 0 %)",
+   "d_k4": 0.527,
+   "d_zh": -1.702
+  },
+  {
+   "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
+   "d_k4": 78.556,
+   "d_zh": 3.552
+  },
+  {
+   "label": "Marktpreise statt Vollkosten",
+   "d_k4": 9.847,
+   "d_zh": 7.241
+  },
+  {
+   "label": "E-LKW 18 t statt E-Lieferwagen",
+   "d_k4": -8.397,
+   "d_zh": -5.441
+  },
+  {
+   "label": "E-Cargo-Bike statt E-Lieferwagen",
+   "d_k4": -61.663,
+   "d_zh": -18.865
+  },
+  {
+   "label": "Diesel-Lieferwagen statt E-Lieferwagen",
+   "d_k4": -4.282,
+   "d_zh": -2.3
+  },
+  {
+   "label": "3. Umschlag am Hub",
+   "d_k4": -6.402,
+   "d_zh": -6.151
+  },
+  {
+   "label": "Neubau statt Miete",
+   "d_k4": 2.892,
+   "d_zh": 1.39
+  },
+  {
+   "label": "Gesetzliche Pausen aus",
+   "d_k4": 0.0,
+   "d_zh": -0.343
+  },
+  {
+   "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
+   "d_k4": -8.887,
+   "d_zh": -9.573
+  },
+  {
+   "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
+   "d_k4": -88.529,
+   "d_zh": -51.418
+  },
+  {
+   "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
+   "d_k4": null,
+   "d_zh": 125.511
+  },
+  {
+   "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
+   "d_k4": -38.47,
+   "d_zh": -0.182
+  },
+  {
+   "label": "Mehr Stau auf der Zufahrt (+30 %)",
+   "d_k4": 183.008,
+   "d_zh": 89.382
+  },
+  {
+   "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
+   "d_k4": 13.838,
+   "d_zh": 9.177
+  },
+  {
+   "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
+   "d_k4": 5.641,
+   "d_zh": 6.178
+  },
+  {
+   "label": "Parkplatzsuche LKW (+3 min je Stopp)",
+   "d_k4": 41.287,
+   "d_zh": 34.295
+  },
+  {
+   "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
+   "d_k4": 2.081,
+   "d_zh": 1.0
+  },
+  {
+   "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
+   "d_k4": -82.019,
+   "d_zh": -42.586
+  },
+  {
+   "label": "Paletten je Restaurant +20 %",
+   "d_k4": -6.158,
+   "d_zh": -9.102
+  },
+  {
+   "label": "Paletten je Laden +20 %",
+   "d_k4": -24.621,
+   "d_zh": -13.841
+  },
+  {
+   "label": "Teilnahme Restaurants +20 %",
+   "d_k4": -5.579,
+   "d_zh": -3.043
+  },
+  {
+   "label": "Teilnahme Läden +20 %",
+   "d_k4": -11.807,
+   "d_zh": -0.903
+  },
+  {
+   "label": "Doppelkunden (beide Grosshändler) +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.178
+  },
+  {
+   "label": "Auslastung LKW (geteilte Anfahrt) +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Tempo LKW Autobahn +20 %",
+   "d_k4": -42.072,
+   "d_zh": -23.848
+  },
+  {
+   "label": "Umwegfaktor Strasse +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Stau Zufahrt +20 %",
+   "d_k4": 94.261,
+   "d_zh": 49.86
+  },
+  {
+   "label": "Stoppzeit LKW +20 %",
+   "d_k4": 27.993,
+   "d_zh": 22.938
+  },
+  {
+   "label": "Stoppzeit letzte Meile +20 %",
+   "d_k4": -3.761,
+   "d_zh": -3.889
+  },
+  {
+   "label": "Stadttempo LKW +20 %",
+   "d_k4": -11.445,
+   "d_zh": -5.622
+  },
+  {
+   "label": "Stadttempo letzte Meile +20 %",
+   "d_k4": 6.172,
+   "d_zh": 1.412
+  },
+  {
+   "label": "Kapazität E-Lieferwagen +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.317
+  },
+  {
+   "label": "Umschlagkosten (Spanne) +20 %",
+   "d_k4": -0.473,
+   "d_zh": -0.46
+  },
+  {
+   "label": "Hubmiete (Spanne) +20 %",
+   "d_k4": -0.654,
+   "d_zh": -0.314
+  },
+  {
+   "label": "Fläche je Palette +20 %",
+   "d_k4": -0.315,
+   "d_zh": -0.315
+  },
+  {
+   "label": "Lohn Hubpersonal +20 %",
+   "d_k4": -0.573,
+   "d_zh": -0.523
+  },
+  {
+   "label": "Pufferzeit im Hub +20 %",
+   "d_k4": 0.0,
+   "d_zh": 0.0
+  },
+  {
+   "label": "Beladen am Hub +20 %",
+   "d_k4": -2.433,
+   "d_zh": -1.706
+  }
+ ],
+ "dh": {
+  "Kreis 7": "Kreis 4 – Lagerstrasse / Gleisfeld",
+  "Ganz Zürich": "Kreis 4 – Lagerstrasse / Gleisfeld"
+ },
+ "retail": {
+  "stores": 243,
+  "eup_day": 2796.672,
+  "inputs": {
+   "population": 448664,
+   "present_extra": 10,
+   "kg_person_day": 2.0,
+   "chain_share": 85,
+   "kg_per_eup": 350,
+   "delivery_days": 6,
+   "early_share": 50,
+   "day_share": 20,
+   "hub_fixed_chf_day": 1500,
+   "max_area_m2": 0
+  },
+  "chains": {
+   "Denner": {
+    "stores": 43,
+    "eup": 336.166
+   },
+   "Spar": {
+    "stores": 12,
+    "eup": 79.049
+   },
+   "Coop": {
+    "stores": 94,
+    "eup": 1227.341
+   },
+   "avec": {
+    "stores": 10,
+    "eup": 41.605
+   },
+   "Aldi": {
+    "stores": 13,
+    "eup": 216.345
+   },
+   "Migros": {
+    "stores": 60,
+    "eup": 696.464
+   },
+   "Lidl": {
+    "stores": 9,
+    "eup": 149.777
+   },
+   "Manor": {
+    "stores": 1,
+    "eup": 24.963
+   },
+   "Globus": {
+    "stores": 1,
+    "eup": 24.963
+   }
+  },
+  "road": 47.948,
+  "hub": 25.886,
+  "x_max": 22.062,
+  "budget_day": 61700.888,
+  "budget_year": 16042230.858,
+  "road_co2": 32556.806,
+  "hub_co2": 11.904,
+  "road_tours": 199,
+  "hub_tours": 188,
+  "area_m2": [
+   10663.345
+  ],
+  "vehicles": [
+   169
+  ],
+  "per_count": {
+   "1": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld"
+    ],
+    "hub": 25.886,
+    "x_max": 22.062,
+    "feasible": true
+   },
+   "2": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Urdorf (CST-Korridor)"
+    ],
+    "hub": 26.169,
+    "x_max": 21.78,
+    "feasible": true
+   },
+   "3": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 9 – Herdern",
+     "Kreis 9 – Altstetten Vulkanstrasse"
+    ],
+    "hub": 27.553,
+    "x_max": 20.395,
+    "feasible": true
+   },
+   "4": {
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm",
+     "Schlieren – Industrie"
+    ],
+    "hub": 28.313,
+    "x_max": 19.635,
+    "feasible": true
+   }
+  },
+  "limits": [
+   {
+    "limit": 0,
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld"
+    ],
+    "hub": 25.886,
+    "x_max": 22.062,
+    "areas": [
+     10663.345
+    ],
+    "eups": [
+     2796.672
+    ]
+   },
+   {
+    "limit": 6000,
+    "hubs": [
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm"
+    ],
+    "hub": 27.537,
+    "x_max": 20.411,
+    "areas": [
+     5230.966,
+     5522.378
+    ],
+    "eups": [
+     1355.483,
+     1441.189
+    ]
+   },
+   {
+    "limit": 4000,
+    "hubs": [
+     "Kreis 4 – Lagerstrasse / Gleisfeld",
+     "Kreis 5 – Hardbrücke / Pfingstweid",
+     "Kreis 3 – Binz",
+     "Zürich-West – Hardturm"
+    ],
+    "hub": 28.694,
+    "x_max": 19.254,
+    "areas": [
+     3820.372,
+     2068.395,
+     2049.956,
+     2634.621
+    ],
+    "eups": [
+     995.186,
+     539.198,
+     574.978,
+     687.311
+    ]
+   }
+  ]
+ },
+ "start_time": {
+  "Kreis 7": [
+   {
+    "t": 3.0,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 3.25,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 3.5,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 3.75,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 4.0,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 4.25,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 4.5,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 4.75,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 5.0,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 5.25,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 5.5,
+    "x_max": 136.382,
+    "road": 232.224,
+    "hub": 95.841,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 5.75,
+    "x_max": 138.207,
+    "road": 232.224,
+    "hub": 94.017,
+    "feasible": true,
+    "hub_vehicles": 7
+   },
+   {
+    "t": 6.0,
+    "x_max": 125.756,
+    "road": 232.224,
+    "hub": 106.468,
+    "feasible": true,
+    "hub_vehicles": 9
+   },
+   {
+    "t": 6.25,
+    "x_max": null,
+    "road": 232.224,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 6.5,
+    "x_max": null,
+    "road": 232.224,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 6.75,
+    "x_max": null,
+    "road": 232.224,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 7.0,
+    "x_max": null,
+    "road": 232.224,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "t": 3.0,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.25,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.5,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 3.75,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.0,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.25,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.5,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 4.75,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 5.0,
+    "x_max": 109.305,
+    "road": 165.012,
+    "hub": 55.707,
+    "feasible": true,
+    "hub_vehicles": 63
+   },
+   {
+    "t": 5.25,
+    "x_max": 107.062,
+    "road": 165.012,
+    "hub": 57.95,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 5.5,
+    "x_max": 107.062,
+    "road": 165.012,
+    "hub": 57.95,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 5.75,
+    "x_max": 107.062,
+    "road": 165.012,
+    "hub": 57.95,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 6.0,
+    "x_max": 107.062,
+    "road": 165.012,
+    "hub": 57.95,
+    "feasible": true,
+    "hub_vehicles": 96
+   },
+   {
+    "t": 6.25,
+    "x_max": 104.19,
+    "road": 165.012,
+    "hub": 60.822,
+    "feasible": true,
+    "hub_vehicles": 115
+   },
+   {
+    "t": 6.5,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 6.75,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   },
+   {
+    "t": 7.0,
+    "x_max": null,
+    "road": 165.012,
+    "hub": null,
+    "feasible": false,
+    "hub_vehicles": null
+   }
+  ]
+ },
+ "income": {
+  "Kreis 7": {
+   "chain": 95.841,
+   "edge": 136.382,
+   "road": 232.224,
+   "services": {
+    "Enge Zeitfenster": 4.207,
+    "Emissionsfreie Lieferung": 0.0,
+    "Nacht-/Frühlieferung (vor 07:00)": 0.726,
+    "Verzicht auf Lager in der Stadt": 0.049
+   },
+   "extras": {
+    "Retouren": 2.762,
+    "Leergut- und Ladungsträgermanagement": 2.266,
+    "Vermietung von Hubflächen": 1.516,
+    "Dienstleistungen für Gemeinden": 0.0
+   },
+   "benefit": 4.982,
+   "eup_day": 15.6,
+   "days": 260.0
+  },
+  "Ganz Zürich": {
+   "chain": 55.707,
+   "edge": 109.305,
+   "road": 165.012,
+   "services": {
+    "Enge Zeitfenster": 5.038,
+    "Emissionsfreie Lieferung": 0.0,
+    "Nacht-/Frühlieferung (vor 07:00)": 0.869,
+    "Verzicht auf Lager in der Stadt": 0.049
+   },
+   "extras": {
+    "Retouren": 1.927,
+    "Leergut- und Ladungsträgermanagement": 1.612,
+    "Vermietung von Hubflächen": 0.17,
+    "Dienstleistungen für Gemeinden": 0.0
+   },
+   "benefit": 5.956,
+   "eup_day": 348.0,
+   "days": 260.0
+  }
+ },
+ "volume_totals": {
+  "Kreis 7": [
+   {
+    "share": 10,
+    "eup_day": 3.6,
+    "x_max": 154.666,
+    "x_total": 171.474,
+    "road": 301.734,
+    "hub": 147.068,
+    "revenue_year": 282422.826,
+    "budget_year": 144767.468,
+    "budget_total_year": 160499.418
+   },
+   {
+    "share": 20,
+    "eup_day": 5.8,
+    "x_max": 142.131,
+    "x_total": 157.544,
+    "road": 276.423,
+    "hub": 134.292,
+    "revenue_year": 416845.934,
+    "budget_year": 214334.105,
+    "budget_total_year": 237575.748
+   },
+   {
+    "share": 30,
+    "eup_day": 7.6,
+    "x_max": 146.3,
+    "x_total": 160.698,
+    "road": 258.8,
+    "hub": 112.499,
+    "revenue_year": 511387.86,
+    "budget_year": 289089.731,
+    "budget_total_year": 317538.665
+   },
+   {
+    "share": 45,
+    "eup_day": 15.6,
+    "x_max": 125.066,
+    "x_total": 137.544,
+    "road": 218.783,
+    "hub": 93.716,
+    "revenue_year": 887382.637,
+    "budget_year": 507268.905,
+    "budget_total_year": 557877.538
+   },
+   {
+    "share": 60,
+    "eup_day": 22.8,
+    "x_max": 115.358,
+    "x_total": 129.113,
+    "road": 205.905,
+    "hub": 90.547,
+    "revenue_year": 1220606.933,
+    "budget_year": 683842.218,
+    "budget_total_year": 765379.795
+   },
+   {
+    "share": 80,
+    "eup_day": 33.4,
+    "x_max": 105.631,
+    "x_total": 118.913,
+    "road": 189.108,
+    "hub": 83.477,
+    "revenue_year": 1642210.005,
+    "budget_year": 917299.349,
+    "budget_total_year": 1032639.923
+   },
+   {
+    "share": 100,
+    "eup_day": 42.6,
+    "x_max": 102.481,
+    "x_total": 115.234,
+    "road": 187.843,
+    "hub": 85.362,
+    "revenue_year": 2080548.299,
+    "budget_year": 1135079.303,
+    "budget_total_year": 1276335.917
+   }
+  ],
+  "Ganz Zürich": [
+   {
+    "share": 10,
+    "eup_day": 79.0,
+    "x_max": 129.231,
+    "x_total": 143.117,
+    "road": 198.836,
+    "hub": 69.604,
+    "revenue_year": 4084082.73,
+    "budget_year": 2654410.198,
+    "budget_total_year": 2939632.764
+   },
+   {
+    "share": 20,
+    "eup_day": 157.0,
+    "x_max": 113.422,
+    "x_total": 125.166,
+    "road": 177.324,
+    "hub": 63.902,
+    "revenue_year": 7238383.94,
+    "budget_year": 4629896.005,
+    "budget_total_year": 5109256.022
+   },
+   {
+    "share": 30,
+    "eup_day": 238.0,
+    "x_max": 105.676,
+    "x_total": 116.782,
+    "road": 167.508,
+    "hub": 61.832,
+    "revenue_year": 10365389.095,
+    "budget_year": 6539243.335,
+    "budget_total_year": 7226471.05
+   },
+   {
+    "share": 45,
+    "eup_day": 369.4,
+    "x_max": 99.894,
+    "x_total": 110.622,
+    "road": 156.992,
+    "hub": 57.098,
+    "revenue_year": 15078123.344,
+    "budget_year": 9594178.735,
+    "budget_total_year": 10624627.297
+   },
+   {
+    "share": 60,
+    "eup_day": 482.8,
+    "x_max": 98.213,
+    "x_total": 108.702,
+    "road": 154.37,
+    "hub": 56.157,
+    "revenue_year": 19377763.603,
+    "budget_year": 12328515.138,
+    "budget_total_year": 13645129.712
+   },
+   {
+    "share": 80,
+    "eup_day": 634.6,
+    "x_max": 94.922,
+    "x_total": 105.28,
+    "road": 150.328,
+    "hub": 55.406,
+    "revenue_year": 24803512.295,
+    "budget_year": 15661774.286,
+    "budget_total_year": 17370741.551
+   },
+   {
+    "share": 100,
+    "eup_day": 803.2,
+    "x_max": 92.38,
+    "x_total": 102.624,
+    "road": 147.214,
+    "hub": 54.834,
+    "revenue_year": 30743029.435,
+    "budget_year": 19291999.772,
+    "budget_total_year": 21431179.466
+   }
+  ]
+ },
+ "variable_sweeps": {
+  "stop_time_min": {
+   "Kreis 7": [
+    {
+     "v": 1,
+     "x": 1,
+     "hub": 75.134,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 2,
+     "x": 2,
+     "hub": 76.69,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 3,
+     "x": 3,
+     "hub": 82.679,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 4,
+     "x": 4,
+     "hub": 84.559,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 5,
+     "x": 5,
+     "hub": 86.44,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 6,
+     "x": 6,
+     "hub": 88.32,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 7,
+     "x": 7,
+     "hub": 90.2,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 8,
+     "x": 8,
+     "hub": 92.081,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 9,
+     "x": 9,
+     "hub": 93.961,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 10,
+     "x": 10,
+     "hub": 95.841,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 11,
+     "x": 11,
+     "hub": 97.722,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 12,
+     "x": 12,
+     "hub": 99.602,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 13,
+     "x": 13,
+     "hub": 104.18,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 14,
+     "x": 14,
+     "hub": 106.06,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 15,
+     "x": 15,
+     "hub": 107.94,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 16,
+     "x": 16,
+     "hub": 109.821,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 17,
+     "x": 17,
+     "hub": 111.701,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 18,
+     "x": 18,
+     "hub": 113.581,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 19,
+     "x": 19,
+     "hub": 115.462,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 20,
+     "x": 20,
+     "hub": 117.342,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 21,
+     "x": 21,
+     "hub": 119.222,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 22,
+     "x": 22,
+     "hub": 121.103,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 23,
+     "x": 23,
+     "hub": 122.983,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 24,
+     "x": 24,
+     "hub": 124.863,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 25,
+     "x": 25,
+     "hub": 126.744,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 26,
+     "x": 26,
+     "hub": 128.606,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 27,
+     "x": 27,
+     "hub": 130.081,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 28,
+     "x": 28,
+     "hub": 131.556,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 29,
+     "x": 29,
+     "hub": 133.03,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 30,
+     "x": 30,
+     "hub": 134.505,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 31,
+     "x": 31,
+     "hub": 135.98,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 32,
+     "x": 32,
+     "hub": 137.455,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 33,
+     "x": 33,
+     "hub": 138.93,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 34,
+     "x": 34,
+     "hub": 150.225,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 35,
+     "x": 35,
+     "hub": 151.699,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 36,
+     "x": 36,
+     "hub": 153.174,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 37,
+     "x": 37,
+     "hub": 154.649,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 38,
+     "x": 38,
+     "hub": 156.124,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 39,
+     "x": 39,
+     "hub": 157.599,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 40,
+     "x": 40,
+     "hub": 159.073,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 41,
+     "x": 41,
+     "hub": 160.548,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 42,
+     "x": 42,
+     "hub": 171.843,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 43,
+     "x": 43,
+     "hub": 173.318,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 44,
+     "x": 44,
+     "hub": 174.793,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 45,
+     "x": 45,
+     "hub": 182.844,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 46,
+     "x": 46,
+     "hub": 184.319,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 47,
+     "x": 47,
+     "hub": 185.794,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 48,
+     "x": 48,
+     "hub": 187.269,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 49,
+     "x": 49,
+     "hub": 188.743,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 50,
+     "x": 50,
+     "hub": 200.038,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 51,
+     "x": 51,
+     "hub": 201.513,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 52,
+     "x": 52,
+     "hub": 202.988,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 53,
+     "x": 53,
+     "hub": 204.463,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 54,
+     "x": 54,
+     "hub": 205.938,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 55,
+     "x": 55,
+     "hub": 207.412,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 56,
+     "x": 56,
+     "hub": 208.887,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 57,
+     "x": 57,
+     "hub": 210.362,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 58,
+     "x": 58,
+     "hub": 221.657,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 59,
+     "x": 59,
+     "hub": 223.132,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 60,
+     "x": 60,
+     "hub": 224.607,
+     "road": 232.224,
+     "feasible": true
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 1,
+     "x": 1,
+     "hub": 35.621,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 2,
+     "x": 2,
+     "hub": 37.597,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 3,
+     "x": 3,
+     "hub": 40.111,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 4,
+     "x": 4,
+     "hub": 42.755,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 5,
+     "x": 5,
+     "hub": 44.93,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 6,
+     "x": 6,
+     "hub": 46.776,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 7,
+     "x": 7,
+     "hub": 49.529,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 8,
+     "x": 8,
+     "hub": 51.506,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 9,
+     "x": 9,
+     "hub": 53.73,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 10,
+     "x": 10,
+     "hub": 55.707,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 11,
+     "x": 11,
+     "hub": 57.64,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 12,
+     "x": 12,
+     "hub": 59.596,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 13,
+     "x": 13,
+     "hub": 66.262,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 14,
+     "x": 14,
+     "hub": 68.239,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 15,
+     "x": 15,
+     "hub": 70.216,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 16,
+     "x": 16,
+     "hub": 72.192,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 17,
+     "x": 17,
+     "hub": 74.566,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 18,
+     "x": 18,
+     "hub": 76.543,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 19,
+     "x": 19,
+     "hub": 78.598,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 20,
+     "x": 20,
+     "hub": 80.575,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 21,
+     "x": 21,
+     "hub": 82.552,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 22,
+     "x": 22,
+     "hub": 84.529,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 23,
+     "x": 23,
+     "hub": 86.505,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 24,
+     "x": 24,
+     "hub": 88.482,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 25,
+     "x": 25,
+     "hub": 90.459,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 26,
+     "x": 26,
+     "hub": 92.435,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 27,
+     "x": 27,
+     "hub": 94.412,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 28,
+     "x": 28,
+     "hub": 96.389,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 29,
+     "x": 29,
+     "hub": 98.366,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 30,
+     "x": 30,
+     "hub": 100.342,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 31,
+     "x": 31,
+     "hub": 102.319,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 32,
+     "x": 32,
+     "hub": 104.296,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 33,
+     "x": 33,
+     "hub": 106.604,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 34,
+     "x": 34,
+     "hub": 108.746,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 35,
+     "x": 35,
+     "hub": 110.888,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 36,
+     "x": 36,
+     "hub": 113.196,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 37,
+     "x": 37,
+     "hub": 115.334,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 38,
+     "x": 38,
+     "hub": 117.381,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 39,
+     "x": 39,
+     "hub": 119.932,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 40,
+     "x": 40,
+     "hub": 122.891,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 41,
+     "x": 41,
+     "hub": 125.607,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 42,
+     "x": 42,
+     "hub": 128.158,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 43,
+     "x": 43,
+     "hub": 130.539,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 44,
+     "x": 44,
+     "hub": 133.09,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 45,
+     "x": 45,
+     "hub": 135.492,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 46,
+     "x": 46,
+     "hub": 138.208,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 47,
+     "x": 47,
+     "hub": 140.424,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 48,
+     "x": 48,
+     "hub": 143.326,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 49,
+     "x": 49,
+     "hub": 145.542,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 50,
+     "x": 50,
+     "hub": 148.258,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 51,
+     "x": 51,
+     "hub": 150.66,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 52,
+     "x": 52,
+     "hub": 153.211,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 53,
+     "x": 53,
+     "hub": 155.927,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 54,
+     "x": 54,
+     "hub": 158.329,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 55,
+     "x": 55,
+     "hub": 161.045,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 56,
+     "x": 56,
+     "hub": 163.261,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 57,
+     "x": 57,
+     "hub": 165.812,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 58,
+     "x": 58,
+     "hub": 168.379,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 59,
+     "x": 59,
+     "hub": 170.93,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 60,
+     "x": 60,
+     "hub": 173.311,
+     "road": 165.012,
+     "feasible": true
+    }
+   ]
+  },
+  "load_time_lm": {
+   "Kreis 7": [
+    {
+     "v": 0.0,
+     "x": 0.0,
+     "hub": 83.674,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.083,
+     "x": 4.998,
+     "hub": 87.728,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.167,
+     "x": 10.002,
+     "hub": 91.787,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.25,
+     "x": 15.0,
+     "hub": 95.841,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.333,
+     "x": 19.998,
+     "hub": 99.895,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.417,
+     "x": 25.002,
+     "hub": 103.954,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 30.0,
+     "hub": 108.008,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.583,
+     "x": 34.998,
+     "hub": 115.497,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.667,
+     "x": 40.002,
+     "hub": 119.74,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 45.0,
+     "hub": 123.979,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.833,
+     "x": 49.998,
+     "hub": 128.217,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 0.917,
+     "x": 55.002,
+     "hub": 131.557,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 60.0,
+     "hub": 134.874,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.083,
+     "x": 64.998,
+     "hub": 138.191,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.167,
+     "x": 70.002,
+     "hub": 155.388,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 75.0,
+     "hub": 173.318,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.333,
+     "x": 79.998,
+     "hub": 191.985,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.417,
+     "x": 85.002,
+     "hub": 226.377,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 90.0,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 1.583,
+     "x": 94.998,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 1.667,
+     "x": 100.002,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 1.75,
+     "x": 105.0,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 1.833,
+     "x": 109.998,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 1.917,
+     "x": 115.002,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    },
+    {
+     "v": 2.0,
+     "x": 120.0,
+     "hub": null,
+     "road": 232.224,
+     "feasible": false
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 0.0,
+     "x": 0.0,
+     "hub": 45.917,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.083,
+     "x": 4.998,
+     "hub": 49.872,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.167,
+     "x": 10.002,
+     "hub": 52.791,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.25,
+     "x": 15.0,
+     "hub": 55.707,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.333,
+     "x": 19.998,
+     "hub": 58.536,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.417,
+     "x": 25.002,
+     "hub": 63.742,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 30.0,
+     "hub": 66.658,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.583,
+     "x": 34.998,
+     "hub": 69.574,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.667,
+     "x": 40.002,
+     "hub": 72.493,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 45.0,
+     "hub": 79.075,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.833,
+     "x": 49.998,
+     "hub": 82.197,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 0.917,
+     "x": 55.002,
+     "hub": 85.323,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 60.0,
+     "hub": 88.843,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.083,
+     "x": 64.998,
+     "hub": 91.965,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.167,
+     "x": 70.002,
+     "hub": 95.091,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 75.0,
+     "hub": 98.214,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.333,
+     "x": 79.998,
+     "hub": 101.293,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.417,
+     "x": 85.002,
+     "hub": 107.271,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 90.0,
+     "hub": 117.522,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.583,
+     "x": 94.998,
+     "hub": 131.798,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.667,
+     "x": 100.002,
+     "hub": 153.48,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 105.0,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 1.833,
+     "x": 109.998,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 1.917,
+     "x": 115.002,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    },
+    {
+     "v": 2.0,
+     "x": 120.0,
+     "hub": null,
+     "road": 165.012,
+     "feasible": false
+    }
+   ]
+  },
+  "__eup_factor": {
+   "Kreis 7": [
+    {
+     "v": 0.25,
+     "x": 0.217,
+     "hub": 244.194,
+     "road": 868.678,
+     "feasible": true
+    },
+    {
+     "v": 0.3,
+     "x": 0.26,
+     "hub": 205.256,
+     "road": 727.251,
+     "feasible": true
+    },
+    {
+     "v": 0.4,
+     "x": 0.347,
+     "hub": 156.583,
+     "road": 550.464,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 0.433,
+     "hub": 143.83,
+     "road": 444.39,
+     "feasible": true
+    },
+    {
+     "v": 0.6,
+     "x": 0.52,
+     "hub": 121.738,
+     "road": 373.672,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 0.65,
+     "hub": 109.251,
+     "road": 302.951,
+     "feasible": true
+    },
+    {
+     "v": 0.9,
+     "x": 0.78,
+     "hub": 105.238,
+     "road": 255.8,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 0.867,
+     "hub": 95.841,
+     "road": 232.224,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 1.083,
+     "hub": 86.386,
+     "road": 189.782,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 1.3,
+     "hub": 79.142,
+     "road": 162.417,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 1.517,
+     "hub": 77.321,
+     "road": 142.099,
+     "feasible": true
+    },
+    {
+     "v": 2.0,
+     "x": 1.733,
+     "hub": 76.27,
+     "road": 127.218,
+     "feasible": true
+    },
+    {
+     "v": 2.5,
+     "x": 2.167,
+     "hub": 66.663,
+     "road": 106.762,
+     "feasible": true
+    },
+    {
+     "v": 3.0,
+     "x": 2.6,
+     "hub": 62.174,
+     "road": 93.49,
+     "feasible": true
+    },
+    {
+     "v": 3.5,
+     "x": 3.033,
+     "hub": 60.429,
+     "road": 84.774,
+     "feasible": true
+    },
+    {
+     "v": 4.0,
+     "x": 3.467,
+     "hub": 61.653,
+     "road": 78.594,
+     "feasible": true
+    },
+    {
+     "v": 5.0,
+     "x": 4.333,
+     "hub": 58.645,
+     "road": 68.192,
+     "feasible": true
+    },
+    {
+     "v": 6.0,
+     "x": 5.2,
+     "hub": 57.169,
+     "road": 63.522,
+     "feasible": true
+    },
+    {
+     "v": 8.0,
+     "x": 6.933,
+     "hub": 56.048,
+     "road": 57.027,
+     "feasible": true
+    },
+    {
+     "v": 10.0,
+     "x": 8.667,
+     "hub": 54.359,
+     "road": 51.73,
+     "feasible": true
+    },
+    {
+     "v": 14.0,
+     "x": 12.133,
+     "hub": 53.025,
+     "road": 50.134,
+     "feasible": true
+    },
+    {
+     "v": 20.0,
+     "x": 17.333,
+     "hub": null,
+     "road": 14.758,
+     "feasible": false
+    }
+   ],
+   "Ganz Zürich": [
+    {
+     "v": 0.25,
+     "x": 0.174,
+     "hub": 154.636,
+     "road": 616.881,
+     "feasible": true
+    },
+    {
+     "v": 0.3,
+     "x": 0.209,
+     "hub": 130.523,
+     "road": 516.398,
+     "feasible": true
+    },
+    {
+     "v": 0.4,
+     "x": 0.279,
+     "hub": 104.356,
+     "road": 390.793,
+     "feasible": true
+    },
+    {
+     "v": 0.5,
+     "x": 0.349,
+     "hub": 89.807,
+     "road": 315.585,
+     "feasible": true
+    },
+    {
+     "v": 0.6,
+     "x": 0.418,
+     "hub": 80.163,
+     "road": 265.445,
+     "feasible": true
+    },
+    {
+     "v": 0.75,
+     "x": 0.523,
+     "hub": 69.707,
+     "road": 215.152,
+     "feasible": true
+    },
+    {
+     "v": 0.9,
+     "x": 0.628,
+     "hub": 58.848,
+     "road": 181.708,
+     "feasible": true
+    },
+    {
+     "v": 1.0,
+     "x": 0.697,
+     "hub": 55.707,
+     "road": 165.012,
+     "feasible": true
+    },
+    {
+     "v": 1.25,
+     "x": 0.872,
+     "hub": 50.835,
+     "road": 135.536,
+     "feasible": true
+    },
+    {
+     "v": 1.5,
+     "x": 1.046,
+     "hub": 47.798,
+     "road": 115.858,
+     "feasible": true
+    },
+    {
+     "v": 1.75,
+     "x": 1.22,
+     "hub": 43.712,
+     "road": 102.151,
+     "feasible": true
+    },
+    {
+     "v": 2.0,
+     "x": 1.395,
+     "hub": 40.78,
+     "road": 92.644,
+     "feasible": true
+    },
+    {
+     "v": 2.5,
+     "x": 1.743,
+     "hub": 37.736,
+     "road": 78.854,
+     "feasible": true
+    },
+    {
+     "v": 3.0,
+     "x": 2.092,
+     "hub": 36.079,
+     "road": 69.52,
+     "feasible": true
+    },
+    {
+     "v": 3.5,
+     "x": 2.441,
+     "hub": 34.683,
+     "road": 64.583,
+     "feasible": true
+    },
+    {
+     "v": 4.0,
+     "x": 2.79,
+     "hub": 33.873,
+     "road": 60.41,
+     "feasible": true
+    },
+    {
+     "v": 5.0,
+     "x": 3.487,
+     "hub": 31.993,
+     "road": 54.928,
+     "feasible": true
+    },
+    {
+     "v": 6.0,
+     "x": 4.184,
+     "hub": 30.695,
+     "road": 51.459,
+     "feasible": true
+    },
+    {
+     "v": 8.0,
+     "x": 5.579,
+     "hub": 29.508,
+     "road": 46.422,
+     "feasible": true
+    },
+    {
+     "v": 10.0,
+     "x": 6.974,
+     "hub": 28.803,
+     "road": 45.428,
+     "feasible": true
+    },
+    {
+     "v": 14.0,
+     "x": 9.764,
+     "hub": 28.124,
+     "road": 44.199,
+     "feasible": true
+    },
+    {
+     "v": 20.0,
+     "x": 13.948,
+     "hub": 27.365,
+     "road": 43.439,
+     "feasible": true
+    }
+   ]
+  }
+ }
+}
