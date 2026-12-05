@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .cst_data import CSTData
+from .demand import WINDOW_LABELS
 
 
 @dataclass
@@ -39,6 +40,7 @@ class Param:
 GROUPS = [
     "Kostenbasis",
     "Szenario & Nachfrage",
+    "Warenweitergabe",
     "Zeitfenster",
     "Strasse (direkter LKW)",
     "Hauptlauf (Funicular)",
@@ -56,6 +58,19 @@ VEHICLE_LABELS = {
     "truck18_electric": "E-LKW 18 t",
     "cargo_bike": "E-Cargo-Bike",
 }
+
+TRANSFER_PARAMS = (
+    Param("transfer_share", "Kunden mit Abgabe", "Warenweitergabe", 0, "%", 0, 100, 1, "Annahme",
+          "Es gibt keine Abgabedaten. Das Szenario startet ohne Abgaben."),
+    Param("transfer_eup", "Menge je Abgabe", "Warenweitergabe", 0.25, "EUP", 0.05, 2.0, 0.05, "Annahme",
+          "Kleine Teilladung für Überbestände, Leergut oder Retouren. Gewicht nach Kundensegment."),
+    Param("transfer_forward_share", "Weitergabe an ein anderes Geschäft", "Warenweitergabe", 50,
+          "%", 0, 100, 1, "Annahme", "Szenariomix aus lokalen Weitergaben und Rückläufen an den Hub."),
+    Param("transfer_pickup_window", "Abholfenster", "Warenweitergabe", "morning", kind="select",
+          options=WINDOW_LABELS, note="Annahme zur Bereitstellung im Geschäft. Uhrzeiten unter Zeitfenster."),
+    Param("transfer_delivery_window", "Zustellfenster", "Warenweitergabe", "day", kind="select",
+          options=WINDOW_LABELS, note="Annahme zur Warenannahme beim Empfänger oder Distributionshub."),
+)
 
 ROUTING_PARAMS = {
     prm.key: prm for prm in (
@@ -262,7 +277,7 @@ def build_params(cst: CSTData) -> dict[str, Param]:
         Param("ef_electricity", "Strom-Mix ewz", "Emissionen", cst.ef_electricity_kwh, "kg CO2e/kWh",
               0.0, 0.5, 0.001, "CST", "ewz-Stromkennzeichnung 2022 (nur Betrieb)."),
     ]
-    return {p.key: p for p in P} | ROUTING_PARAMS
+    return {p.key: p for p in (*P, *TRANSFER_PARAMS)} | ROUTING_PARAMS
 
 
 def defaults(params: dict[str, Param]) -> dict[str, Any]:

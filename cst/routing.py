@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numpy as np
 from ortools.constraint_solver import pywrapcp, routing_enums_pb2
@@ -12,6 +13,9 @@ from ortools.constraint_solver import pywrapcp, routing_enums_pb2
 from .demand import Shipment, merge_by_customer
 from .geo import EARTH_R_KM, kreis4_area_km2
 from .model import Location, VehicleSpec, offhours_share, window_bounds
+
+if TYPE_CHECKING:
+    from .transfers import Transfer
 
 
 # Settings read by solve_vrptw, apart from its explicit keyword arguments.
@@ -50,10 +54,17 @@ class RoutingResult:
     local_km: float = 0.0
     stops: list[Shipment] = field(default_factory=list)
     solver_status: str = ""
+    transfer_stops: dict[str, tuple[int, int]] = field(default_factory=dict)
 
     @property
     def tours(self) -> int:
         return len(self.routes)
+
+    @property
+    def unserved_transfers(self) -> set[str]:
+        missing = set(self.unserved)
+        return {key for key, (pickup, delivery) in self.transfer_stops.items()
+                if pickup in missing or delivery in missing}
 
 
 def split_stops(stops: list[Shipment], veh: VehicleSpec | tuple[VehicleSpec, ...]) -> list[Shipment]:
@@ -97,37 +108,71 @@ def _solver_status(code: int) -> str:
                  if name.startswith("ROUTING_") and value == code), str(code))
 
 
+def _add_load_dimension(routing, mgr, name, amounts, capacities, n_deliveries, has_transfers):
+    if not has_transfers:
+        callback = routing.RegisterUnaryTransitVector(amounts)
+        routing.AddDimensionWithVehicleCapacity(callback, 0, capacities, True, name)
+        return
+
+    # Track actual onboard freight: outbound orders unload, transfer pickups add
+    # freight, and transfer deliveries unload. Each truck starts with just its
+    # assigned outbound orders, as determined by the second dimension.
+    outbound = amounts[:n_deliveries + 1] + [0] * (len(amounts) - n_deliveries - 1)
+    outbound_cb = routing.RegisterUnaryTransitVector(outbound)
+    routing.AddDimensionWithVehicleCapacity(outbound_cb, 0, capacities, True, name + "Outbound")
+    signed = [-amount for amount in outbound[:n_deliveries + 1]]
+    for pickup, delivery in zip(amounts[n_deliveries + 1::2], amounts[n_deliveries + 2::2]):
+        signed.extend((pickup, -delivery))
+    load_cb = routing.RegisterUnaryTransitVector(signed)
+    routing.AddDimensionWithVehicleCapacity(load_cb, 0, capacities, False, name)
+    load = routing.GetDimensionOrDie(name)
+    loaded_at_depot = routing.GetDimensionOrDie(name + "Outbound")
+    for slot in range(mgr.GetNumberOfVehicles()):
+        routing.solver().Add(load.CumulVar(routing.Start(slot)) == loaded_at_depot.CumulVar(routing.End(slot)))
+
+
 def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
                 veh: VehicleSpec | tuple[VehicleSpec, ...], p: dict,
                 *, depot_detour: float, depot_speed: float | None, earliest_dep: float, load_h: float,
-                time_limit_s: float = 8, max_tours: int | None = None) -> RoutingResult:
+                time_limit_s: float = 8, max_tours: int | None = None,
+                transfers: tuple[Transfer, ...] = ()) -> RoutingResult:
     """Plan tours with hard service-start windows and type-specific times and costs.
 
     Each solver vehicle represents one possible tour. With no depot speed
     override, depot legs use the speed of the assigned vehicle type.
     """
     res = RoutingResult(status="leer")
-    if not stops:
+    if not stops and not transfers:
         return res
 
     fleet = (veh,) if isinstance(veh, VehicleSpec) else veh
-    if not fleet:
-        res.stops = list(stops)
-        res.unserved = list(range(len(stops)))
-        res.status = "keine Fahrzeuge"
-        return res
-
-    res.stops = stops = split_stops(stops, fleet)
+    stops = split_stops(stops, fleet) if fleet else list(stops)
+    n_deliveries = len(stops)
+    depot_returns = []
+    for transfer in transfers:
+        pickup = len(stops)
+        res.transfer_stops[transfer.key] = (pickup, pickup + 1)
+        stops.extend((transfer.pickup, transfer.delivery))
+        if transfer.returns_to_depot:
+            depot_returns.append(pickup + 2)  # routing node index, including the depot
+    res.stops = stops
     n = len(stops)
     res.unserved = list(range(n))
+    if not fleet:
+        res.status = "keine Fahrzeuge"
+        return res
     if max_tours == 0:
         res.status = "keine Touren verfügbar"
         return res
 
     km = _distance_matrix(depot, stops, depot_detour, p["city_detour"])
+    depot_nodes = [0, *depot_returns]
+    km[depot_returns, :] = km[0, :]
+    km[:, depot_returns] = km[:, [0]]
     service = np.array([0] + [
-        math.ceil((p["stop_time_min"] + stop.kg / 1000 * p["unload_min_per_t"]) * 60 - 1e-9)
-        for stop in stops
+        math.ceil((stop.eup * p["handling_min_per_eup"] if node in depot_returns
+                   else p["stop_time_min"] + stop.kg / 1000 * p["unload_min_per_t"]) * 60 - 1e-9)
+        for node, stop in enumerate(stops, 1)
     ])
     load_seconds = math.ceil(load_h * SECONDS_PER_HOUR - 1e-9)
     shift_seconds = math.floor(p["max_shift_h"] * SECONDS_PER_HOUR) - load_seconds
@@ -146,10 +191,11 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     kg_caps = [math.floor(v.cap_kg * KG_SCALE + 1e-9) for v in fleet]
 
     # One tour per eligible load is enough even if no two stops can share a tour.
+    order_nodes = [*range(1, n_deliveries + 1), *range(n_deliveries + 1, n + 1, 2)]
     slot_types = []
     for t, (eup_cap, kg_cap) in enumerate(zip(eup_caps, kg_caps)):
         if departures[t] <= DAY_SECONDS:
-            eligible = sum(eup <= eup_cap and kg <= kg_cap for eup, kg in zip(eup_dem[1:], kg_dem[1:]))
+            eligible = sum(eup_dem[node] <= eup_cap and kg_dem[node] <= kg_cap for node in order_nodes)
             slots = eligible if max_tours is None else min(eligible, max_tours)
             slot_types.extend([t] * slots)
     if not slot_types:
@@ -166,8 +212,8 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
     for v in fleet:
         speed = depot_speed if depot_speed is not None else v.v_city
         seconds = km * SECONDS_PER_HOUR / v.v_city
-        seconds[0, :] = km[0, :] * SECONDS_PER_HOUR / speed
-        seconds[:, 0] = km[:, 0] * SECONDS_PER_HOUR / speed
+        seconds[depot_nodes, :] = km[depot_nodes, :] * SECONDS_PER_HOUR / speed
+        seconds[:, depot_nodes] = km[:, depot_nodes] * SECONDS_PER_HOUR / speed
         transit = np.ceil(seconds - 1e-9).astype(np.int64) + service[:, None]
         time_callbacks.append(routing.RegisterTransitMatrix(transit.tolist()))
         arc_cost = np.rint(km * v.var * 1_000_000).astype(np.int64)
@@ -189,10 +235,27 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         routing.AddVariableMaximizedByFinalizer(start)
         routing.AddVariableMinimizedByFinalizer(end)
 
-    eup_cb = routing.RegisterUnaryTransitVector(eup_dem)
-    kg_cb = routing.RegisterUnaryTransitVector(kg_dem)
-    routing.AddDimensionWithVehicleCapacity(eup_cb, 0, [eup_caps[t] for t in slot_types], True, "EUP")
-    routing.AddDimensionWithVehicleCapacity(kg_cb, 0, [kg_caps[t] for t in slot_types], True, "KG")
+    _add_load_dimension(routing, mgr, "EUP", eup_dem, [eup_caps[t] for t in slot_types],
+                        n_deliveries, bool(transfers))
+    _add_load_dimension(routing, mgr, "KG", kg_dem, [kg_caps[t] for t in slot_types],
+                        n_deliveries, bool(transfers))
+
+    dropoff_nodes = {delivery + 1 for _, delivery in res.transfer_stops.values()}
+    if transfers:
+        solver = routing.solver()
+        routing.AddConstantDimension(1, n + 1, True, "VisitOrder")
+        order = routing.GetDimensionOrDie("VisitOrder")
+        depot_dropoffs = [mgr.NodeToIndex(node) for node in depot_returns]
+        end_indices = [routing.End(slot) for slot in range(len(slot_types))]
+        for index in depot_dropoffs:
+            # A return can be followed by other unloads at the depot or the end
+            # of the tour. Include its own index for an unserved order.
+            routing.NextVar(index).SetValues(depot_dropoffs + end_indices)
+        for pickup, delivery in res.transfer_stops.values():
+            a, b = mgr.NodeToIndex(pickup + 1), mgr.NodeToIndex(delivery + 1)
+            routing.AddPickupAndDelivery(a, b)
+            solver.Add(routing.VehicleVar(a) == routing.VehicleVar(b))
+            solver.Add(order.CumulVar(a) + routing.ActiveVar(a) <= order.CumulVar(b))
 
     # Dropping one stop costs more than any complete plan within the horizon.
     max_arc_cost = max(v.var for v in fleet) * float(km.max())
@@ -203,7 +266,7 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         lo = max(0, math.ceil(a * SECONDS_PER_HOUR - 1e-9))
         hi = min(DAY_SECONDS, math.floor(b * SECONDS_PER_HOUR + 1e-9))
         index = mgr.NodeToIndex(node)
-        routing.AddDisjunction([index], drop_penalty)
+        routing.AddDisjunction([index], 0 if node in dropoff_nodes else drop_penalty)
         if lo > hi:
             # Empty intersection with the planning day: keep the load in the
             # result for reporting and deactivate the corresponding node.
@@ -237,11 +300,14 @@ def solve_vrptw(depot: tuple[float, float], stops: list[Shipment],
         end_h = solution.Value(tdim.CumulVar(index)) / SECONDS_PER_HOUR
         hours = end_h - start_h
         hours_rate = v.fix * (1 + p["offhours"] / 100 * offhours_share(start_h, end_h, p))
-        local_km = sum(float(km[a + 1, b + 1]) for a, b in zip(seq, seq[1:]))
-        tour_km = float(km[0, seq[0] + 1] + km[seq[-1] + 1, 0]) + local_km
+        arcs = [(a + 1, b + 1) for a, b in zip(seq, seq[1:])]
+        inner_km = sum(float(km[a, b]) for a, b in arcs)
+        local_km = sum(float(km[a, b]) for a, b in arcs if a not in depot_nodes and b not in depot_nodes)
+        tour_km = float(km[0, seq[0] + 1] + km[seq[-1] + 1, 0]) + inner_km
+        outbound = [stops[k] for k in seq if k < n_deliveries]
         res.routes.append(Route(
-            seq, tour_km, hours, start_h, end_h, sum(stops[k].eup for k in seq),
-            sum(stops[k].kg for k in seq), tour_km * v.var + hours * hours_rate, v.key, arrivals,
+            seq, tour_km, hours, start_h, end_h, sum(s.eup for s in outbound),
+            sum(s.kg for s in outbound), tour_km * v.var + hours * hours_rate, v.key, arrivals,
         ))
         served.update(seq)
         res.local_km += local_km
@@ -266,13 +332,17 @@ def shipment_groups(ships: list[Shipment], *, bundled: bool) -> dict[str, list[S
 
 
 def solve_hub_routes(p: dict, dh: Location, groups: dict[str, list[Shipment]],
-                     fleet: tuple[VehicleSpec, ...], time_limit_s: float, *, solve=solve_vrptw
+                     fleet: tuple[VehicleSpec, ...], time_limit_s: float, *, solve=solve_vrptw,
+                     transfers: list[Transfer] | tuple[Transfer, ...] = (),
                      ) -> dict[str, RoutingResult]:
-    return {
-        label: solve((dh.lat, dh.lon), stops, fleet, p, depot_detour=p["city_detour"], depot_speed=None,
-                     earliest_dep=p["ops_start"], load_h=p["load_time_lm"], time_limit_s=time_limit_s)
-        for label, stops in groups.items()
-    }
+    results = {}
+    for label, stops in groups.items():
+        orders = tuple(t for t in transfers if p["bundling"] or t.pickup.shipper == label)
+        kwargs = {"transfers": orders} if orders else {}
+        results[label] = solve((dh.lat, dh.lon), stops, fleet, p, depot_detour=p["city_detour"], depot_speed=None,
+                               earliest_dep=p["ops_start"], load_h=p["load_time_lm"], time_limit_s=time_limit_s,
+                               **kwargs)
+    return results
 
 
 def calibrate_k(p: dict, ships: list[Shipment], results: dict[str, RoutingResult], *,
@@ -286,7 +356,7 @@ def calibrate_k(p: dict, ships: list[Shipment], results: dict[str, RoutingResult
     groups = shipment_groups(ships, bundled=p["bundling"])
     if not groups:
         return None
-    if results.keys() != groups.keys() or any(not r.routes or r.unserved for r in results.values()):
+    if results.keys() != groups.keys() or any(not r.routes or r.unserved or r.transfer_stops for r in results.values()):
         return None
 
     area = kreis4_area_km2() if area_km2 is None else area_km2
