@@ -240,8 +240,7 @@ web/node_modules/
 web/.output/
 web/.wrangler/
 
-# CST material
-Overview CST.pdf
+# Local files
+/Overview*.pdf
 *.docx
-CST_PowerPoint_Template.pptx
-CST_START_Hack_Pitch.pptx
+/CST_*.pptx
