@@ -6,10 +6,10 @@
 | Kunden | 18 | 499 |
 | Strasse CHF/EUP | 232.22 | 165.01 |
 | CST-Kette ohne Hauptlauf CHF/EUP | 95.84 | 55.71 |
-| X max CHF/EUP | 136.38 | 109.30 |
+| Margin CHF/EUP | 136.38 | 109.30 |
 | + Zahlungsbereitschaft CHF/EUP | 4.98 | 5.96 |
 | + Zusatzerträge CHF/EUP | 6.54 | 3.71 |
-| X max inkl. Mehrerlös und Zusatzerträgen | 147.91 | 118.97 |
+| Margin inkl. Mehrerlös und Zusatzerträgen | 147.91 | 118.97 |
 | Budget Hauptlauf CHF/Jahr | 553'167 | 9'889'879 |
 | Touren CST/Tag | 8 | 131 |
 | Touren Strasse/Tag | 7 | 76 |
@@ -19,7 +19,7 @@
 | Durchlaufzeit CST h | 4.18 | 5.34 |
 | Durchlaufzeit Strasse h | 4.58 | 5.60 |
 
-## Pro und Contra (ΔX max CHF/EUP)
+## Pro und Contra (ΔMargin CHF/EUP)
 
 | Änderung | Kreis 7 | Ganz Zürich |
 |---|---:|---:|
@@ -65,7 +65,7 @@
 | Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00 | -82.02 | -42.59 |
 | Alle Empfänger akzeptieren ein gemeinsames Fenster | -88.53 | -51.42 |
 
-## Politische Hebel (ΔX max CHF/EUP)
+## Politische Hebel (ΔMargin CHF/EUP)
 
 | Massnahme | Begründung | Kreis 7 | Ganz Zürich |
 |---|---|---:|---:|
@@ -79,7 +79,7 @@
 | Frühfenster ab 04:00 für leise E-Fahrzeuge | Nachtzustellung für emissionsfreie Fahrzeuge erlauben | 0.00 | 0.00 |
 | Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00 | Lockerung für schwere LKW senkt den CST-Vorteil | -82.02 | -42.59 |
 
-## Versender auf denselben Adressen (X max CHF/EUP)
+## Versender auf denselben Adressen (Margin CHF/EUP)
 
 | Versender | Kreis 7 getrennt | Kreis 7 Strasse gebündelt | Zürich getrennt | Zürich Strasse gebündelt |
 |---:|---:|---:|---:|---:|
@@ -92,7 +92,7 @@
 
 ## Kreise einzeln
 
-| Kreis | Kunden | EUP/Tag | Strasse | CST | X max |
+| Kreis | Kunden | EUP/Tag | Strasse | CST | Margin |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 83 | 48.2 | 145.96 | 61.87 | 84.08 |
 | 2 | 34 | 25.2 | 191.47 | 66.62 | 124.85 |
@@ -115,18 +115,18 @@
 | EUP/Liefertag | 2'797 |
 | Strasse CHF/EUP | 47.95 |
 | CST-Kette ohne Hauptlauf CHF/EUP | 25.89 |
-| X max CHF/EUP | 22.06 |
+| Margin CHF/EUP | 22.06 |
 | Budget Hauptlauf CHF/Liefertag | 61'701 |
 | CO₂e Strasse kg/Tag | 32'557 |
 | CO₂e CST letzte Meile kg/Tag | 12 |
 
-| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | X max CHF/EUP |
+| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | Margin CHF/EUP |
 |---|---|---:|---:|
 | unbegrenzt | Kreis 4 – Lagerstrasse / Gleisfeld | 25.89 | 22.06 |
 | 6'000 m² | Kreis 3 – Binz + Zürich-West – Hardturm | 27.54 | 20.41 |
 | 4'000 m² | Kreis 4 – Lagerstrasse / Gleisfeld + Kreis 5 – Hardbrücke / Pfingstweid + Kreis 3 – Binz + Zürich-West – Hardturm | 28.69 | 19.25 |
 
-## Ladebeginn am Distributionshub (X max CHF/EUP)
+## Ladebeginn am Distributionshub (Margin CHF/EUP)
 
 | Start | Kreis 7 | Ganz Zürich |
 |---|---:|---:|
@@ -153,7 +153,7 @@
 | Quelle | Kreis 7 | Ganz Zürich |
 |---|---:|---:|
 | Deckt die CST-Kette | 95.84 | 55.71 |
-| Kostenvorsprung zum LKW (X max) | 136.38 | 109.30 |
+| Kostenvorsprung zum LKW (Margin) | 136.38 | 109.30 |
 | Enge Zeitfenster | 4.21 | 5.04 |
 | Emissionsfreie Lieferung | 0.00 | 0.00 |
 | Nacht-/Frühlieferung (vor 07:00) | 0.73 | 0.87 |
@@ -166,7 +166,7 @@
 
 ## Mehr Kunden: pro EUP gegen pro Jahr
 
-| Gebiet | Teilnahme | EUP/Tag | X max CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |
+| Gebiet | Teilnahme | EUP/Tag | Margin CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |
 |---|---:|---:|---:|---:|---:|
 | Kreis 7 | 10 % | 4 | 154.67 | 0.3 | 0.1 |
 | Kreis 7 | 20 % | 6 | 142.13 | 0.4 | 0.2 |

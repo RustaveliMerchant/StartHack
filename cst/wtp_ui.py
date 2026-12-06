@@ -88,7 +88,7 @@ def render_wtp_tab(p: dict, cst: CSTData, shipments: list[Shipment], x_max: floa
     revenue, threshold, benefit = st.columns(3)
     revenue.metric("Mehrerlös CHF/EUP", f"{result.revenue_chf_eup:.2f}",
                    help="Gewichtete Aufpreise beider Versender über das gesamte Sendungsvolumen.")
-    threshold.metric("X max inkl. Mehrerlös",
+    threshold.metric("Margin inkl. Mehrerlös",
                      "nicht lieferfähig" if result.x_max_with_revenue is None
                      else f"CHF {result.x_max_with_revenue:.2f}/EUP")
     benefit.metric("Empfänger-Nutzen CHF/EUP", f"{result.benefit_chf_eup:.2f}",
@@ -103,7 +103,7 @@ def render_wtp_tab(p: dict, cst: CSTData, shipments: list[Shipment], x_max: floa
     with st.expander("Formeln und Quellen je Zelle", expanded=True):
         st.latex(r"\text{Gewichteter Beitrag} = \text{CHF/EUP} \times \text{Akzeptanzanteil}"
                  r" \times \text{Volumenanteil des Segments}")
-        st.caption("X max inkl. Mehrerlös = X max + Summe der Versenderbeiträge. "
+        st.caption("Margin inkl. Mehrerlös = Margin + Summe der Versenderbeiträge. "
                    "Die Empfängerbeiträge bilden den separaten Nutzen-KPI.")
         numeric_columns = details.select_dtypes(include="number").columns
         st.dataframe(details, hide_index=True, width="stretch",

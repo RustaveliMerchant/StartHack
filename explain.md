@@ -23,9 +23,9 @@ Heute fährt ein LKW die Ware direkt vom Konsolidierungshub (KH) zu den Kunden i
 
 CST liefert **keine Kosten für den Hauptlauf** (Funicular). Deshalb berechnet der Prototyp nicht „was kostet die CST-Kette“, sondern:
 
-$$\boxed{X_{max} = c_{Strasse} - c_{Hub\ ohne\ Hauptlauf}}\qquad[\text{CHF pro Palette (EUP)}]$$
+$$\boxed{\text{Margin} = c_{Strasse} - c_{Hub\ ohne\ Hauptlauf}}\qquad[\text{CHF pro Palette (EUP)}]$$
 
-$X_{max}$ ist der **höchste Preis pro Palette, den der Hauptlauf kosten darf**, damit die CST-Kette gleich teuer ist wie der direkte LKW (Handbuch Regel 4). Ist $X_{max}$ positiv und gross, hat die letzte Meile viel Spielraum erwirtschaftet. Ist es negativ, verliert die Kette schon ohne Hauptlauf.
+$\text{Margin}$ ist der **höchste Preis pro Palette, den der Hauptlauf kosten darf**, damit die CST-Kette gleich teuer ist wie der direkte LKW (Handbuch Regel 4). Ist $\text{Margin}$ positiv und gross, hat die letzte Meile viel Spielraum erwirtschaftet. Ist es negativ, verliert die Kette schon ohne Hauptlauf.
 
 ```
 Strasse:  KH ──LKW (Autobahn, Nachtfahrverbot > 3,5 t)──► Touren in Kreis 4 ──► Kunde
@@ -59,7 +59,7 @@ flowchart TD
     SHIPS --> EV[evaluate: Strasse + Hub-Kette<br/>model.py]
     DH --> EV
     P --> EV
-    EV --> X[X_max, Kosten, Durchlaufzeit, CO2]
+    EV --> X[Margin, Kosten, Durchlaufzeit, CO2]
     X --> BAN[Vergleichsbanner + Fahrer<br/>baseline.py, drivers.py]
     X --> TABS[Tabs: Kosten, Karte, Sensitivität, Betrieb]
     SHIPS --> VRP[OR-Tools-Touren<br/>routing.py]
@@ -76,7 +76,7 @@ flowchart TD
 | `cst/params.py` | Register aller Variablen (`Param`): Standardwert, Bereich, Einheit, Quelle, Begründung. Daraus baut die App die Regler. |
 | `cst/static_params.py` | Legt fest, welche Werte direkt aus dem Excel kommen und **fix** sind (29 Werte), mit Blatt und Zelle. |
 | `cst/demand.py` | Erzeugt Kunden und Lieferungen aus OpenStreetMap plus den Nachfrage-Annahmen. |
-| `cst/model.py` | Das Kostenmodell: Touren (analytisch), Strasse, Hub-Kette, $X_{max}$, Sensitivität. |
+| `cst/model.py` | Das Kostenmodell: Touren (analytisch), Strasse, Hub-Kette, $\text{Margin}$, Sensitivität. |
 | `cst/location.py` | Bewertet 10 DH-Kandidaten und wählt den günstigsten im Ring um den KH. |
 | `cst/routing.py` | Echte Tourenplanung mit Google OR-Tools (CVRPTW) und Kalibrierung der Daganzo-Konstante. |
 | `cst/drivers.py` | Fahrerbedarf mit Fahrtenlimit. |
@@ -89,8 +89,8 @@ flowchart TD
 
 Ein Regler wirkt nie isoliert. Drei typische Ketten:
 
-- **Paletten pro Restaurant-Stopp ↑** → mehr EUP und kg pro Gruppe → mehr Touren wegen Kapazität ($m_{cap}$) → mehr Fahrzeugstunden. Gleichzeitig verteilen sich Anfahrt und Stoppzeit auf mehr Paletten → **CHF/EUP sinkt** in beiden Ketten, im Hub stärker, weil seine Anfahrt kurz ist. Umschlag und Fläche wachsen linear mit. Ergebnis: $X_{max}$ steigt meist.
-- **Ende Frühfenster früher (z. B. 06:30)** → der LKW darf erst ab 05:00 fahren (Nachtfahrverbot) und ist um 06:07 im Gebiet → noch weniger nutzbare Zeit $U$ → mehr Touren wegen Zeitfenster ($m_{win}$), jede mit voller Autobahnfahrt → **Strasse wird teurer**. Der E-Lieferwagen ab Hub darf früher los und ist kaum betroffen. $X_{max}$ steigt. Ist das Fenster gar nicht erreichbar, weicht der Versender auf Diesel-Lieferwagen aus (Hinweis in der App).
+- **Paletten pro Restaurant-Stopp ↑** → mehr EUP und kg pro Gruppe → mehr Touren wegen Kapazität ($m_{cap}$) → mehr Fahrzeugstunden. Gleichzeitig verteilen sich Anfahrt und Stoppzeit auf mehr Paletten → **CHF/EUP sinkt** in beiden Ketten, im Hub stärker, weil seine Anfahrt kurz ist. Umschlag und Fläche wachsen linear mit. Ergebnis: $\text{Margin}$ steigt meist.
+- **Ende Frühfenster früher (z. B. 06:30)** → der LKW darf erst ab 05:00 fahren (Nachtfahrverbot) und ist um 06:07 im Gebiet → noch weniger nutzbare Zeit $U$ → mehr Touren wegen Zeitfenster ($m_{win}$), jede mit voller Autobahnfahrt → **Strasse wird teurer**. Der E-Lieferwagen ab Hub darf früher los und ist kaum betroffen. $\text{Margin}$ steigt. Ist das Fenster gar nicht erreichbar, weicht der Versender auf Diesel-Lieferwagen aus (Hinweis in der App).
 - **Teilnahme Restaurants ↑** → mehr Stopps $n$ in derselben Fläche → Tourlänge wächst nur mit $\sqrt{n}$ (Daganzo), also sinkt die Strecke pro Stopp → Dichtevorteil. Zusätzlich wählt `location.py` eventuell einen anderen DH, weil sich der Kundenschwerpunkt verschiebt.
 
 ### 2.4 Strasse unabhängig von der CST-Kette (feat/independent-road)
@@ -398,9 +398,9 @@ Innenstadt-Hubs haben höhere Miete, aber eine kürzere letzte Meile. Die Tabell
 
 ### 4.8 Sensitivität
 
-- **Tornado:** Für 12 Treiber wird der Wert um ±20 % verändert (begrenzt auf den Reglerbereich) und $X_{max}$ neu gerechnet. Die Balken sind nach Spannweite sortiert.
-- **Break-even-Heatmap:** $X_{max}$ über Paletten pro Restaurant-Stopp × Teilnahme der Restaurants. Grün = Kette gewinnt, rot = Kette verliert.
-- **Bündelungseffekt:** $X_{max}$ für Überlappung 0/30/60/100 %, jeweils mit und ohne Bündelung.
+- **Tornado:** Für 12 Treiber wird der Wert um ±20 % verändert (begrenzt auf den Reglerbereich) und $\text{Margin}$ neu gerechnet. Die Balken sind nach Spannweite sortiert.
+- **Break-even-Heatmap:** $\text{Margin}$ über Paletten pro Restaurant-Stopp × Teilnahme der Restaurants. Grün = Kette gewinnt, rot = Kette verliert.
+- **Bündelungseffekt:** $\text{Margin}$ für Überlappung 0/30/60/100 %, jeweils mit und ohne Bündelung.
 
 ### 4.9 Tourenoptimierung mit OR-Tools (Tab „Touren“)
 
@@ -434,11 +434,11 @@ Für Strasse, Hub ohne Hauptlauf und Hub mit Hauptlauf-Preis $P$:
 
 $$c_{Hub+P} = c_{Hub} + P, \qquad \Delta = c_{Kette} - c_{Strasse}, \qquad \Delta\% = \frac{\Delta}{c_{Strasse}}$$
 
-jeweils pro EUP, pro Tag und pro Jahr (× Betriebstage), dazu Fahrer, Fahrzeuge, CO₂e und Durchlaufzeit. Break-even ist $P = X_{max}$.
+jeweils pro EUP, pro Tag und pro Jahr (× Betriebstage), dazu Fahrer, Fahrzeuge, CO₂e und Durchlaufzeit. Break-even ist $P = \text{Margin}$.
 
 ### 4.12 Destinationen (v1.1)
 
-Ausgewählte Kunden (OSM-IDs) filtern die Lieferungen. Ein Klick auf der Karte wird dem nächsten Kunden innerhalb von 40 m zugeordnet. Für die Auswahl plant OR-Tools wie in 4.9 ab dem gewählten DH. Mit dem Schalter „Nur ausgewählte Destinationen rechnen“ läuft das **ganze** Modell (Kosten, Hub-Wahl, $X_{max}$) nur mit der Auswahl.
+Ausgewählte Kunden (OSM-IDs) filtern die Lieferungen. Ein Klick auf der Karte wird dem nächsten Kunden innerhalb von 40 m zugeordnet. Für die Auswahl plant OR-Tools wie in 4.9 ab dem gewählten DH. Mit dem Schalter „Nur ausgewählte Destinationen rechnen“ läuft das **ganze** Modell (Kosten, Hub-Wahl, $\text{Margin}$) nur mit der Auswahl.
 
 ---
 
@@ -475,7 +475,7 @@ Hier sieht man den Kern des Cases: Wegen des Nachtfahrverbots kommt der LKW erst
 | | Off-Hours-Zuschlag Hub-Personal | 0,80 |
 | | Hubfläche | 6,06 |
 | | **Total** | **55,10** |
-| | **$X_{max}$ = 142,04 − 55,10** | **86,94** |
+| | **$\text{Margin}$ = 142,04 − 55,10** | **86,94** |
 
 Lesart: Bis zu **CHF 86.94 pro Palette** darf der Funicular kosten, dann ist die Kette gleich teuer wie der LKW. Wie robust dieser Wert ist, zeigt Kapitel 7.
 
@@ -539,7 +539,7 @@ Streamlit führt bei **jeder** Änderung das ganze Skript `app.py` von oben nach
 1. Jeder Regler speichert seinen Wert in `st.session_state["p_<key>"]`. Daraus und aus den festen CST-Werten entsteht das Dictionary `p`.
 2. `build_shipments(p)` erzeugt die Lieferungen neu (ggf. gefiltert auf die Destinationen-Auswahl).
 3. `evaluate_candidates` rechnet alle 10 DH-Kandidaten; der günstigste im Ring wird gewählt (oder der manuell gewählte).
-4. `evaluate` rechnet Strasse und Hub-Kette → $X_{max}$, Kennzahlen, Vergleichsbanner.
+4. `evaluate` rechnet Strasse und Hub-Kette → $\text{Margin}$, Kennzahlen, Vergleichsbanner.
 5. Alle Tabs werden mit den neuen Zahlen gezeichnet, inklusive Tornado und Heatmap (die das Modell intern viele Male mit veränderten Werten rechnen).
 
 Weil das analytische Modell nur aus Formeln besteht, dauert das Bruchteile einer Sekunde – die Jury sieht die Wirkung sofort (Handbuch: „Die Jury ändert eine Annahme und sieht die Wirkung“).
@@ -576,7 +576,7 @@ Weil das analytische Modell nur aus Formeln besteht, dauert das Bruchteile einer
 
 ## 7. Bekannte Schwächen und offene Punkte
 
-Ergebnis einer Prüfung der Rechnung im Standardszenario. ΔX = Änderung von $X_{max}$ (86,94), wenn man die Annahme anders setzt.
+Ergebnis einer Prüfung der Rechnung im Standardszenario. ΔX = Änderung von $\text{Margin}$ (86,94), wenn man die Annahme anders setzt.
 
 | # | Punkt | ΔX | Einordnung |
 |---|---|---|---|
@@ -585,14 +585,14 @@ Ergebnis einer Prüfung der Rechnung im Standardszenario. ΔX = Änderung von $X
 | 3 | **Umschlag am KH.** Das Handbuch-Diagramm zeigt +1 Umschlag am KH und +1 am DH; Regel 5 macht das Entladen des CST-Behälters zu einem eigenen Schritt. Streng gelesen 3 Schritte statt 2. | −6 | Mentorenfrage (Stefan Burlet). Schalter existiert. |
 | 4 | **Fahrer vs. Kosten.** Die Hub-Kette verrechnet 23,8 Fahrzeugstunden/Tag (≈ 2,6 Schichten), das Fahrtenlimit verlangt aber 11 Fahrer. Die Fahrerzahl fliesst nicht in die Kosten. 500 Fahrten/Jahr ≈ 2 Touren/Tag ist für Stadttouren von ≈ 1,1 h sehr restriktiv. Der Lohn ist der Lager-Median, kein Fahrerlohn. | nicht beziffert | Bedeutung des Limits klären; ggf. als Untergrenze in die Kosten. |
 | 5 | **Kleinere Effekte:** Hub-Anfahrt zum Schwerpunkt (0,32 km) statt Ø Distanz zu den Kunden (0,68 km): −1,8. Fläche zählt Fahrzeuge über alle Fenster (10) statt gleichzeitig (5): +2,2. Strasse wählt nicht je Fenster das günstigere Fahrzeug: −1,6. | ≈ 0 | Heben sich ungefähr auf. |
-| 6 | **Banner bei Hauptlauf-Preis 0:** zeigt „Hub ohne Hauptlauf … günstiger −61 %“. Das ist $X_{max}$, keine Ersparnis. | – | Darstellung; Preis einsetzen oder als Spielraum erklären. |
+| 6 | **Banner bei Hauptlauf-Preis 0:** zeigt „Hub ohne Hauptlauf … günstiger −61 %“. Das ist $\text{Margin}$, keine Ersparnis. | – | Darstellung; Preis einsetzen oder als Spielraum erklären. |
 | 7 | **Funicular-Anbindung:** Jeder DH gilt als ans Funicular angeschlossen; ein Strassentransfer von einer CST-Station ist nicht modelliert. | – | Bei Stadtrand-Hubs prüfen. |
 | 8 | **Emissionsfaktor LKW 18 t** ist ein Platzhalter. | – | mobitool-Wert eintragen. |
 
 | 9 | **Pausen in OR-Tools:** Die Tourenoptimierung (Tab „Touren“) begrenzt nur die Schichtdauer, Pausen plant sie nicht ein. Die analytische Rechnung (X) enthält die Pausen. | klein | Bei Touren über 5,5 h die OR-Tools-Pläne manuell prüfen. |
 | 10 | **Hub-Personal ab 02:30 am KH:** Nachtarbeit nach ArG: Bewilligungspflicht prüfen (Art. 17 ArG), 10 % Zeitzuschlag bei regelmässiger Nachtarbeit (Art. 17b ArG), medizinische Untersuchung nur bei belastender Tätigkeit (Art. 45 ArGV 1). Kosten über den Off-Hours-Zuschlag nur pauschal. | – | Im Betriebskonzept erwähnen. |
 
-**Robuste Aussage für den Pitch:** $X_{max}$ liegt je nach Annahme zur Anfahrtsteilung etwa zwischen **35 CHF/EUP** (LKW gut geteilt, kurze Strecke) und **120 CHF/EUP** (LKW fährt nur für Kreis 4). Der Standardwert 87 liegt am oberen Ende.
+**Robuste Aussage für den Pitch:** $\text{Margin}$ liegt je nach Annahme zur Anfahrtsteilung etwa zwischen **35 CHF/EUP** (LKW gut geteilt, kurze Strecke) und **120 CHF/EUP** (LKW fährt nur für Kreis 4). Der Standardwert 87 liegt am oberen Ende.
 
 ---
 
@@ -604,7 +604,7 @@ Ergebnis einer Prüfung der Rechnung im Standardszenario. ΔX = Änderung von $X
 | **KH** | Konsolidierungshub: Startpunkt beider Ketten (z. B. Härkingen). |
 | **DH** | Distributionshub in der Stadt, Startpunkt der letzten Meile. |
 | **Hauptlauf** | Strecke KH → DH mit dem Freight Funicular. Kosten unbekannt = $X$. |
-| **$X_{max}$** | Maximal zulässige Hauptlaufkosten pro EUP. |
+| **$\text{Margin}$** | Maximal zulässige Hauptlaufkosten pro EUP. |
 | **Letzte Meile** | Touren vom DH zu den Kunden. |
 | **Continuum Approximation** | Schätzung von Tourlängen mit Formeln statt einzelner Routen (Daganzo). |
 | **CVRPTW** | Capacitated Vehicle Routing Problem with Time Windows, gelöst mit OR-Tools. |

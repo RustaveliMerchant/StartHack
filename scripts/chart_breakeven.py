@@ -1,6 +1,6 @@
 """Chart «Wann lohnt sich der zusätzliche Umschlag?» (handbook business question «Break-even»).
 
-X max (the most the main haul may cost per pallet) for District 4 as one condition changes at a time:
+Margin (the most the main haul may cost per pallet) for District 4 as one condition changes at a time:
 pallets per stop, distance between stops, distance hub -> delivery area, daily volume.
 Model v1.6.1, CST cost rates. Output: docs/img/breakeven_kreis4.png
 
@@ -103,7 +103,7 @@ def main(example: float = 60.0) -> Path:
         ax.axvline(x0, color=GREY, lw=1, ls=":")
         y0 = base.x_max
         ax.plot([x0], [y0], marker="D", color=NAVY, ms=8, zorder=4)
-        ax.annotate(f"Kreis 4 heute\n{fmt.format(x0)} · X max {y0:.0f}", (x0, y0), xytext=off,
+        ax.annotate(f"Kreis 4 heute\n{fmt.format(x0)} · Margin {y0:.0f}", (x0, y0), xytext=off,
                     textcoords="offset points", fontsize=9.5, color=NAVY)
         for level, color in ((example, RED), (0, NAVY)):
             xc = crossing(xs, ys, level)
@@ -114,7 +114,7 @@ def main(example: float = 60.0) -> Path:
                             fontsize=10, color=color, fontweight="bold")
         ax.set_title(title, fontsize=12.5, fontweight="bold", color=NAVY, loc="left")
         ax.set_xlabel(xlabel, fontsize=10.5)
-        ax.set_ylabel("X max, CHF pro Palette", fontsize=10)
+        ax.set_ylabel("Margin, CHF pro Palette", fontsize=10)
         ax.grid(color="#f1f5f9")
         ax.set_ylim(min(-30, min(y for _, y in pts) - 10), max(y for _, y in pts) * 1.12)
         for side in ("top", "right"):
@@ -130,7 +130,7 @@ def main(example: float = 60.0) -> Path:
     fig.suptitle("Wann lohnt sich der zusätzliche Umschlag? Break-even in Kreis 4",
                  fontsize=17, fontweight="bold", color=NAVY, x=0.01, ha="left")
     fig.text(0.01, 0.012,
-             f"X max = so viel darf der Hauptlauf pro Palette kosten, damit CST nicht teurer ist als der LKW. "
+             f"Margin = so viel darf der Hauptlauf pro Palette kosten, damit CST nicht teurer ist als der LKW. "
              f"Über 0: Der Umschlag ist kompensiert. Rot gestrichelt: Beispiel-Hauptlauf {example:.0f} CHF/Palette "
              f"(Annahme, CST liefert keinen Wert).\nJe Feld wird nur eine Bedingung verändert, alles andere wie im "
              f"Grundfall. Modell v1.6.1, CST-Kostensätze, Vollkosten.", fontsize=9, color="#64748b")
@@ -139,7 +139,7 @@ def main(example: float = 60.0) -> Path:
     fig.savefig(out, facecolor="white")
     print(out)
     for (label, level), xc in found.items():
-        print(f"  {label:42} X max = {level:>4.0f}: {'–' if xc is None else round(xc, 2)}")
+        print(f"  {label:42} Margin = {level:>4.0f}: {'–' if xc is None else round(xc, 2)}")
     return out
 
 

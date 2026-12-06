@@ -89,7 +89,7 @@ def main() -> Path:
         ("Frühfenster", f"{early:.0f} Paletten vor 07:00\nCST {gain} min früher fertig"),
         ("Kühlware", f"{p['chilled_share']:.0f} % der Menge (Annahme)"),
         ("Hub", f"{dh.name.split('–')[-1].strip()}, {r.hub.extra['d_km']:.1f} km\nzu den Kunden"),
-        ("Ergebnis", f"X max {r.x_max:.0f} CHF pro Palette"),
+        ("Ergebnis", f"Margin {r.x_max:.0f} CHF pro Palette"),
     ]
     bx.text(0, 1.0, "Unser Szenario", fontsize=14, fontweight="bold", color=NAVY, va="top")
     y = 0.9

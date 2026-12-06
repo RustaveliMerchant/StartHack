@@ -1,7 +1,7 @@
 """Chart «Welcher Ladungsträger auf der letzten Meile?» (handbook business question «Load carriers»).
 
 Left: cost to transfer one unit out of the CST container (CST data sheet 4: unload rate per container,
-full-cost handling range, chilled surcharge). Right: X max for District 4 per last-mile carrier concept.
+full-cost handling range, chilled surcharge). Right: Margin for District 4 per last-mile carrier concept.
 Model v1.6.1, CST cost rates. Output: docs/img/ladungstraeger_kreis4.png
 
     PYTHONPATH=. python scripts/chart_ladungstraeger.py
@@ -76,17 +76,17 @@ def main() -> Path:
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
 
-    # right: X max per concept
+    # right: Margin per concept
     xs = [r.x_max if r.x_max is not None else 0.0 for _, r in results]
     colors = [NAVY] + [BLUE if x >= xs[0] - 1e-6 else LIGHT for x in xs[1:]]
     bx.barh(range(len(results)), xs, color=colors, height=0.6)
     for i, ((_, r), x) in enumerate(zip(results, xs)):
-        bx.text(x + 1, i, f"X max {x:.0f}  ·  CST {r.hub.per_eup:.0f} / LKW {r.road.per_eup:.0f} CHF", va="center",
+        bx.text(x + 1, i, f"Margin {x:.0f}  ·  CST {r.hub.per_eup:.0f} / LKW {r.road.per_eup:.0f} CHF", va="center",
                 fontsize=10, color=NAVY)
     bx.set_yticks(range(len(results)), [label for label, _ in results], fontsize=10)
     bx.invert_yaxis()
     bx.set_xlim(0, max(xs) * 1.75)
-    bx.set_xlabel("X max, CHF pro Palette", fontsize=10.5)
+    bx.set_xlabel("Margin, CHF pro Palette", fontsize=10.5)
     bx.set_title("Welches Konzept lässt am meisten Spielraum?", fontsize=12.5, fontweight="bold", color=NAVY,
                  loc="left")
     for side in ("top", "right"):
@@ -106,7 +106,7 @@ def main() -> Path:
     fig.savefig(out, facecolor="white")
     print(out)
     for label, r in results:
-        print(f"  {label.replace(chr(10), ' '):70} X max {r.x_max:.2f}  CST {r.hub.per_eup:.2f}  LKW {r.road.per_eup:.2f}")
+        print(f"  {label.replace(chr(10), ' '):70} Margin {r.x_max:.2f}  CST {r.hub.per_eup:.2f}  LKW {r.road.per_eup:.2f}")
     return out
 
 

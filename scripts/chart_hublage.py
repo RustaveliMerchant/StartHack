@@ -51,7 +51,7 @@ def main(scope: str = "zuerich") -> Path:
         ax.barh(i, d["lm"], color=c1, edgecolor="white")
         ax.barh(i, d["area"], left=d["lm"], color=c2, edgecolor="white")
         ax.barh(i, d["rest"], left=d["lm"] + d["area"], color="#e2e8f0", edgecolor="white")
-        x_txt = "X max " + (f"{d['x']:.0f}" if d["x"] is not None else "–")
+        x_txt = "Margin " + (f"{d['x']:.0f}" if d["x"] is not None else "–")
         ax.text(d["total"] + 1.5, i, f"{d['total']:.0f} CHF  ·  {x_txt}", va="center", fontsize=10,
                 color=NAVY, fontweight="bold" if d is best_in or d is best_edge else "normal")
     ax.axvline(road, color=GREY, ls="--", lw=1.2)

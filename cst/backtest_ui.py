@@ -136,15 +136,15 @@ def render_backtest_tab(p, cst, ch, dh, ships, main_haul_chf):
         time_column.plotly_chart(_histogram([r.saved_min for r in runs if r.saved_min is not None],
                                            "Zeitersparnis CST (min)"), width="stretch")
         cost_column.plotly_chart(_histogram([r.x_max for r in runs if r.x_max is not None],
-                                           "X max (CHF/EUP)"), width="stretch")
+                                           "Margin (CHF/EUP)"), width="stretch")
         p10, p50, p90 = summary.x_max_p10_p50_p90
-        cost_column.caption(f"X max P10 / Median / P90 · {p10:.2f} / {p50:.2f} / {p90:.2f} CHF/EUP")
+        cost_column.caption(f"Margin P10 / Median / P90 · {p10:.2f} / {p50:.2f} / {p90:.2f} CHF/EUP")
 
     with st.expander("Ergebnisse je Stunde"):
         rows = [{
             "Datum": r.day.strftime("%d.%m.%Y"), "KH bereit": f"{r.ready_h:02d}:00",
             "Lieferfähigkeit": _feasibility(r), "Strasse h": r.road_time_h, "CST h": r.cst_time_h,
             "Strasse CHF/EUP": r.road_chf_per_eup, "CST CHF/EUP": r.cst_chf_per_eup,
-            "X max CHF/EUP": r.x_max,
+            "Margin CHF/EUP": r.x_max,
         } for r in runs]
         st.dataframe(pd.DataFrame(rows).round(2), hide_index=True, width="stretch")

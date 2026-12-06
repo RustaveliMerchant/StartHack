@@ -5,7 +5,7 @@ windows, vehicles and cost rates) instead of the analytical formula. Hub handlin
 the analytical model in both cases, as in the app's tours tab. The solver stops after 200 solutions, so the
 result is reproducible.
 
-| Scope | k fit (model 0.75) | Tours CST | Tours truck | CST CHF/EUP | Truck CHF/EUP | X max |
+| Scope | k fit (model 0.75) | Tours CST | Tours truck | CST CHF/EUP | Truck CHF/EUP | Margin |
 |---|---:|---|---|---|---|---|
 | District 4 | 0.774 | 21 → 21 | 11 → 7 | 51.59 → 49.68 | 137.33 → 99.52 | **85.74 → 49.85** |
 | District 7 | 0.599 | 8 → 7 | 7 → 4 | 95.84 → 68.26 | 232.22 → 168.04 | **136.38 → 99.79** |
@@ -24,8 +24,8 @@ All stops are served in every run.
     the diesel correction, so this explains only part of the gap.
   - Within the early window (05:00–07:00, departure Härkingen 05:00) the analytical model sends 6 trucks;
     OR-Tools manages with 4.
-- **Consequence:** X max depends on how well today's trucks are planned. The analytical figure describes a
-  carrier that plans by window and shipper. Against fully optimised truck tours, X max is about 50 CHF/EUP in
+- **Consequence:** Margin depends on how well today's trucks are planned. The analytical figure describes a
+  carrier that plans by window and shipper. Against fully optimised truck tours, Margin is about 50 CHF/EUP in
   District 4 and 43 CHF/EUP for all of Zürich.
 
 The model and its default results are unchanged. Whether to report a range or recalibrate the truck model is a
@@ -34,7 +34,7 @@ team decision.
 ## Other checks in this round
 
 - **Rickenbach vs. Härkingen:** Rickenbach is closer to Zürich as the crow flies, but the road from Rickenbach
-  is 72.8 km instead of 69.7 km (no direct motorway access). The truck is therefore more expensive and X max
+  is 72.8 km instead of 69.7 km (no direct motorway access). The truck is therefore more expensive and Margin
   higher. Not an error.
 - **Retail map:** CartoDB tiles now require an API key; the map in the Grossverteiler tab uses OpenStreetMap
   tiles like the other tabs.

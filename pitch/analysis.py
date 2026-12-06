@@ -236,7 +236,7 @@ def per_district(s: Setup) -> list[dict]:
 
 
 def volume_curve(s: Setup, districts, shares=(10, 20, 30, 45, 60, 80, 100)) -> list[dict]:
-    """X max as the participation of restaurants and shops grows (same area)."""
+    """Margin as the participation of restaurants and shops grows (same area)."""
     p0 = scale_params(s, districts)
     dh = best_dh(s, p0)
     rows = []
@@ -302,7 +302,7 @@ START_TIMES = tuple(3.0 + 0.25 * i for i in range(17))  # 03:00 … 07:00
 
 
 def start_curve(s: Setup, p: dict, dh, key: str = "ops_start", times=START_TIMES) -> list[dict]:
-    """Cost of both chains and X max as the loading start at the distribution hub moves later."""
+    """Cost of both chains and Margin as the loading start at the distribution hub moves later."""
     rows = []
     for t in times:
         r = run(s, dict(p, **{key: t}), dh)

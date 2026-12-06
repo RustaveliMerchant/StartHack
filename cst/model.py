@@ -8,7 +8,7 @@ Chains (system boundary of the case, rule 3):
     CST   : CH --funicular (main haul, X CHF/EUP)--> distribution hub (DH)
             --handling--> last mile --> customers
 
-Result: max. allowable main-haul cost  X_max = c_road - c_hub   [CHF/EUP]
+Result: max. allowable main-haul cost  Margin = c_road - c_hub   [CHF/EUP]
 """
 
 from __future__ import annotations
@@ -708,7 +708,7 @@ def tornado(p: dict, cst: CSTData, ch: Location, dh: Location, delta: float = 0.
 
 def breakeven_grid(p: dict, cst: CSTData, ch: Location, dh: Location,
                    eup_values: list[float], share_values: list[float]) -> list[list[float | None]]:
-    """X_max over (EUP per restaurant stop) x (restaurant participation share)."""
+    """Margin over (EUP per restaurant stop) x (restaurant participation share)."""
     grid = []
     for share in share_values:
         row = []

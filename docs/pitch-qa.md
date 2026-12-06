@@ -1,14 +1,14 @@
 # Pitch Q&A: Antworten für kritische Fragen der Jury
 
 Backup für die Fragerunde. Zahlen aus Modell v1.6.1 mit CST-Kostensätzen (Grundfall, Vollkosten,
-260 Liefertage Mo–Fr). X max = so viel darf der Hauptlauf pro Palette kosten, damit CST nicht teurer ist
+260 Liefertage Mo–Fr). Margin = so viel darf der Hauptlauf pro Palette kosten, damit CST nicht teurer ist
 als der direkte LKW.
 
 | | Kreis 4 | Ganz Zürich |
 |---|---:|---:|
-| X max Grundfall | 85.74 CHF/EUP | 109.30 CHF/EUP |
-| X max, wenn das Nachtfahrverbot gelockert wird (LKW ab 04:00) | 54.04 (−31.70) | 66.72 (−42.59) |
-| X max mit 3. Umschlag (Mikro-Hub) | 79.65 (−6.09) | 103.15 (−6.15) |
+| Margin Grundfall | 85.74 CHF/EUP | 109.30 CHF/EUP |
+| Margin, wenn das Nachtfahrverbot gelockert wird (LKW ab 04:00) | 54.04 (−31.70) | 66.72 (−42.59) |
+| Margin mit 3. Umschlag (Mikro-Hub) | 79.65 (−6.09) | 103.15 (−6.15) |
 
 ---
 
@@ -27,7 +27,7 @@ als der direkte LKW.
   Nachtfahrverbot für Tiertransporte und Transporte verderblicher Güter. Der Schwerpunkt liegt auf dem
   Tierwohl. Ob es eine automatische Ausnahme oder eine Bewilligung ist und welche Bedingungen gelten, haben
   wir **nicht am Verordnungstext geprüft**. Die Quelle ist eine Zusammenfassung, nicht Fedlex.
-  - Unser Stresstest «LKW fährt ab 04:00» senkt X max um 32 CHF (Kreis 4) bzw. 43 CHF (Zürich).
+  - Unser Stresstest «LKW fährt ab 04:00» senkt Margin um 32 CHF (Kreis 4) bzw. 43 CHF (Zürich).
   - **CST bleibt trotzdem deutlich im Plus.** Der grössere Teil des Vorteils kommt aus Bündelung, kurzen
     Wegen ab dem Hub in der Stadt und Wegfall der schweren Fahrten (Chart `pitch/img/09_politik.png`).
 - **Sonntag als Chance:** CST darf auch sonntags liefern. Das interessiert zum Beispiel Restaurants mit
@@ -53,7 +53,7 @@ als der direkte LKW.
 - **Was wir nicht wissen:** Das Datenpaket enthält keine Schadensquote, und wir erfinden keine. Für den
   Pilot schlagen wir eine Kennzahl vor: **Schäden pro 1'000 Paletten**, getrennt nach Umschlagspunkt und
   verglichen mit der heutigen LKW-Belieferung derselben Kunden.
-- **Wie viel Puffer:** Selbst ein dritter Umschlag (Mikro-Hub) kostet nur rund 6 CHF pro Palette. X max
+- **Wie viel Puffer:** Selbst ein dritter Umschlag (Mikro-Hub) kostet nur rund 6 CHF pro Palette. Margin
   bleibt bei 80 (Kreis 4) bzw. 103 CHF (Zürich).
 
 **Kurzantwort:** «Wir schlagen ganze Ladungsträger in geschlossenen Behältern um, nicht einzelne Kisten.
@@ -70,7 +70,7 @@ LKW-Belieferung.»
   in der Stadt brauchen rund **2'800 Paletten pro Tag**, etwa achtmal so viel (Tab «🏬 Grossverteiler»,
   `docs/v1.6-grossverteiler.md`).
   - **Ein einziger Hub reicht:** Lagerstrasse in Kreis 4, rund 10'700 m².
-  - **X max 22 CHF/EUP:** tiefer als bei den Kleinkunden, weil Filialen ganze LKW-Ladungen erhalten.
+  - **Margin 22 CHF/EUP:** tiefer als bei den Kleinkunden, weil Filialen ganze LKW-Ladungen erhalten.
   - **Spielraum:** über das Volumen gerechnet rund **62'000 CHF pro Tag** für den Hauptlauf.
   - **CO₂:** direkt per LKW rund 33 t pro Tag, mit der Hub-Kette praktisch null.
   - Charts: `pitch/img/12_grossverteiler_volumen.png` und `13_grossverteiler_hubs.png`.

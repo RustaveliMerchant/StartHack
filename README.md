@@ -47,11 +47,11 @@ We calculate the **maximum price the main haul may cost**, so that CST is still 
 
 <div align="center">
 
-### X max = 🚛 truck cost − 🚇 CST chain cost (without main haul)
+### Margin = 🚛 truck cost − 🚇 CST chain cost (without main haul)
 
 </div>
 
-If CST can run the tunnel for less than **X max**, it wins. Every franc of X max is room for the tunnel operator.
+If CST can run the tunnel for less than **Margin**, it wins. Every franc of Margin is room for the tunnel operator.
 
 What makes CST faster and cheaper on the last mile:
 
@@ -81,7 +81,7 @@ flowchart LR
 <tr><td>Pallets per day</td><td align="right">52.8</td><td align="right">15.6</td><td align="right">348</td></tr>
 <tr><td>🚛 Truck today</td><td align="right">CHF 137</td><td align="right">CHF 232</td><td align="right">CHF 165</td></tr>
 <tr><td>🚇 CST chain without main haul</td><td align="right">CHF 52</td><td align="right">CHF 96</td><td align="right">CHF 56</td></tr>
-<tr><td><b>🎯 X max per pallet</b></td><td align="right"><b>CHF 86</b></td><td align="right"><b>CHF 136</b></td><td align="right"><b>CHF 109</b></td></tr>
+<tr><td><b>🎯 Margin per pallet</b></td><td align="right"><b>CHF 86</b></td><td align="right"><b>CHF 136</b></td><td align="right"><b>CHF 109</b></td></tr>
 <tr><td>➕ with willingness to pay & extra revenue</td><td align="right">CHF 96</td><td align="right">CHF 148</td><td align="right">CHF 119</td></tr>
 <tr><td>⏱️ Early window done (truck → CST)</td><td align="right">06:56 → 06:35</td><td align="right">06:59 → 06:08</td><td align="right">–</td></tr>
 <tr><td>🌱 CO₂e saved per day</td><td align="right">1.6 t</td><td align="right">0.9 t</td><td align="right">12.9 t</td></tr>
@@ -176,7 +176,7 @@ The app interface is in German.
 
 | Tab | What it shows |
 |---|---|
-| 💰 Kosten & Hauptlauf | Cost per pallet for both chains, X max |
+| 💰 Kosten & Hauptlauf | Cost per pallet for both chains, Margin |
 | 🗺️ Hub-Standort & Karte | Candidate sites, distance ring, map with routes |
 | 🚐 Touren (OR-Tools) | Optimised tours from the hub |
 | 📈 Sensitivität & Break-even | Tornado chart, break-even curves |

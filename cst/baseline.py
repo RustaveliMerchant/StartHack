@@ -84,7 +84,7 @@ def render_comparison_banner(cmp: Comparison) -> None:
             pct = f"{diff.percent:+.1f} %" if diff.percent is not None else "ohne %-Basis"
             col.metric(f"{label} · CHF/EUP", f"{chain.costs.per_eup:.2f}",
                        f"{delta:+.2f} ({pct}) · {verdict}", delta_color="inverse" if delta else "off")
-        threshold.metric("Break-even X_max · CHF/EUP", f"{cmp.x_max:.2f}" if cmp.x_max is not None else "–")
+        threshold.metric("Break-even Margin · CHF/EUP", f"{cmp.x_max:.2f}" if cmp.x_max is not None else "–")
 
         def row(chain: ChainMetrics, diff: Difference | None = None) -> dict:
             costs = chain.costs

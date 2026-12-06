@@ -7,11 +7,11 @@
 
 | Jury-Anforderung | Umsetzung in v1.0.0 | Datei |
 |---|---|---|
-| Kostenmodell (Pflicht): TCO pro EUP, Hub vs. Strasse, live änderbar | Geschlossene Formeln, reagiert sofort auf 70+ Regler; Ergebnis **X max** = max. zulässige Hauptlaufkosten | `cst/model.py`, `app.py` |
+| Kostenmodell (Pflicht): TCO pro EUP, Hub vs. Strasse, live änderbar | Geschlossene Formeln, reagiert sofort auf 70+ Regler; Ergebnis **Margin** = max. zulässige Hauptlaufkosten | `cst/model.py`, `app.py` |
 | Routenoptimierung (Wahl-Pflicht) | Google OR-Tools CVRPTW: harte Zeitfenster, Kapazität in EUP **und** kg, Nachtfahrverbot, Split-Lieferungen | `cst/routing.py` |
 | Hub-Lage | 10 Distributionshub-Kandidaten, Ring 50 ± 5 km um fixe Konsolidierungshubs, Kosten pro Kandidat auf der Karte, Optimum automatisch | `cst/location.py` |
 | Bündelungseffekt | Schalter Bündelung + Überlappung der Versender; Vergleichstabelle | Tab «Sensitivität» |
-| Break-even | Heatmap X max über Paletten/Stopp × Tagesvolumen | Tab «Sensitivität» |
+| Break-even | Heatmap Margin über Paletten/Stopp × Tagesvolumen | Tab «Sensitivität» |
 | Sensitivität | Tornado ±20 % für 12 Treiber | Tab «Sensitivität» |
 | Durchlaufzeit | Ø Durchlaufzeit pro EUP ab «Ware bereit am Konsolidierungshub», zerlegt | Tab «Betriebskonzept» |
 | Betriebskonzept | Fahrzeuge, Touren je Zeitfenster, Hub-Personal (FTE), Tagesablauf | Tab «Betriebskonzept» |
@@ -41,9 +41,9 @@ CST:      KH ──Funicular (Hauptlauf, X CHF/EUP)──► DH ──2 Umschlä
 
 **Zentrale Ergebnisgrösse:**
 
-$$X_{max} = c_{Strasse} - c_{Hub}\qquad[\text{CHF/EUP}]$$
+$$\text{Margin} = c_{Strasse} - c_{Hub}\qquad[\text{CHF/EUP}]$$
 
-Die CST-Kette ist konkurrenzfähig, solange der Hauptlauf höchstens $X_{max}$ pro Palette kostet (Regel 4).
+Die CST-Kette ist konkurrenzfähig, solange der Hauptlauf höchstens $\text{Margin}$ pro Palette kostet (Regel 4).
 
 ## 3. Standorte
 
@@ -51,7 +51,7 @@ Die CST-Kette ist konkurrenzfähig, solange der Hauptlauf höchstens $X_{max}$ p
 
 Die Konsolidierungshubs sind die **geplanten CST-Hub-Perimeter der ersten Teilstrecke Gäu – Zürich**. Quellen: Sachplan Verkehr, Teil unterirdischer Gütertransport (Bundesrat, Juni 2025) und Regierungsratsbeschluss Kanton Solothurn 2024/1033 (Hubs Neuendorf, Härkingen, Rickenbach als Zwischenergebnis, Niederbipp als Vororientierung). In Härkingen und Neuendorf stehen bereits grosse Verteil- und Paketzentren. Die Koordinaten sind Annahmen (ungefähre Zentren der Industriezonen).
 
-| KH | Distributionshubs im Ring 45–55 km | Bester Hub | X max |
+| KH | Distributionshubs im Ring 45–55 km | Bester Hub | Margin |
 |---|---|---|---|
 | Härkingen (Standard) | 8 von 10 | Kreis 4 – Lagerstrasse | 86.9 |
 | Neuendorf | 6 von 10 | Kreis 9 – Herdern | 81.9 |
@@ -156,9 +156,9 @@ Konsolidierungshub Härkingen → Distributionshub Kreis 4 Lagerstrasse (Innenst
 | Touren in Kreis 4 | 13 schwere LKW | 21 E-Lieferwagen-Touren, 0 LKW |
 | Hub-Personal | – | 0,7 FTE, 10 Fahrzeuge/Fahrer |
 
-**→ Maximal zulässiger Hauptlauf: X max ≈ 87 CHF/EUP.**
+**→ Maximal zulässiger Hauptlauf: Margin ≈ 87 CHF/EUP.**
 
-| Variante | Strasse | Hub | X max |
+| Variante | Strasse | Hub | Margin |
 |---|---|---|---|
 | Standard | 142.0 | 55.1 | 86.9 |
 | Nur Morgen- und Tagfenster | 83.5 | 47.8 | **35.8** |
@@ -170,7 +170,7 @@ Konsolidierungshub Härkingen → Distributionshub Kreis 4 Lagerstrasse (Innenst
 | Strasse ohne anteilige Anfahrt | 175.2 | 55.1 | 120.1 |
 
 **Interpretation:**
-1. Der grösste Hebel ist das **Zeitfenster**. Vor 07:00 kommt der LKW wegen des Nachtfahrverbots nach 50+ km erst um ~06:00 an und braucht viele parallele Fahrzeuge. Ohne Frühfenster sinkt X max von 87 auf 36 CHF.
+1. Der grösste Hebel ist das **Zeitfenster**. Vor 07:00 kommt der LKW wegen des Nachtfahrverbots nach 50+ km erst um ~06:00 an und braucht viele parallele Fahrzeuge. Ohne Frühfenster sinkt Margin von 87 auf 36 CHF.
 2. Ein **Innenstadt-Hub** schlägt den Stadtrand deutlich (55 vs. 81 CHF/EUP). Die höhere Miete wird durch die kurze letzte Meile mehr als kompensiert.
 3. **Bündelung** spart ~6 CHF/EUP; der Effekt wächst mit der Überlappung der Versender.
 4. **Cargo-Bikes** sind für palettierte Lebensmittel teurer (viele Split-Fahrten); E-Lieferwagen sind die Standardwahl.

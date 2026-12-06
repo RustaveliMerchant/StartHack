@@ -13,7 +13,7 @@ CST values are read from ``CSTData`` at runtime, never written into this module.
 
 The streams are separate services from the willingness-to-pay matrix (time windows,
 emission-free and early delivery, no city storage), so ``x_max_with_extras`` adds each
-only once: X max + WTP revenue + additional revenue.
+only once: Margin + WTP revenue + additional revenue.
 """
 
 from __future__ import annotations
@@ -70,7 +70,7 @@ class RevenueResult:
 
 
 def x_max_with_extras(x_max: float | None, wtp_revenue_chf_eup: float, extras_chf_eup: float) -> float | None:
-    """X max incl. WTP revenue and additional revenue; undefined if a chain cannot deliver."""
+    """Margin incl. WTP revenue and additional revenue; undefined if a chain cannot deliver."""
     return None if x_max is None else x_max + wtp_revenue_chf_eup + extras_chf_eup
 
 

@@ -56,7 +56,7 @@ def main() -> None:
         print(f"{'':12} tours  CST {r.hub.city_tours_day} -> {sum(x.tours for x in hub.values())}"
               f" | LKW {r.road.city_tours_day} -> {sum(x.tours for x in road.values())}")
         print(f"{'':12} CHF/EUP CST {r.hub.per_eup:.2f} -> {h:.2f} | LKW {r.road.per_eup:.2f} -> {rd:.2f}"
-              f" | X max {r.x_max:.2f} -> {rd - h:.2f}")
+              f" | Margin {r.x_max:.2f} -> {rd - h:.2f}")
 
 
 if __name__ == "__main__":

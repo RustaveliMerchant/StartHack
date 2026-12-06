@@ -30,7 +30,7 @@ def result_row(result: ScenarioResult) -> dict:
         "EUP/Tag": result.hub.eup_day,
         "Strasse CHF/EUP": result.road.per_eup if result.road.feasible else None,
         "Hub CHF/EUP": result.hub.per_eup if result.hub.feasible else None,
-        "X max": result.x_max,
+        "Margin": result.x_max,
         "Stopps Strasse": sum(b.n_stops for b in result.road.blocks),
         "Stopps Hub": sum(b.n_stops for b in result.hub.blocks),
         "Touren Strasse": result.road.city_tours_day if result.road.feasible else None,

@@ -19,7 +19,7 @@ def render_transfer_costs(scenario: ScenarioResult) -> None:
         return
     st.subheader("Zusatzkosten der Warenweitergabe")
     delta = (costs.courier_cost - costs.hub_cost) / scenario.hub.eup_day
-    st.metric("Einfluss auf X max (CHF/EUP)", f"{delta:+.2f}")
+    st.metric("Einfluss auf Margin (CHF/EUP)", f"{delta:+.2f}")
     st.table([
         {"Alternative": label, "Zusatz-km/Tag": f"{km:.2f}", "Zusatz-h/Tag": f"{hours:.2f}",
          "Fahrt & Zeit CHF/Tag": f"{vehicle:.2f}", "Rücklaufumschlag CHF/Tag": f"{costs.hub_handling:.2f}",
@@ -38,7 +38,7 @@ def render_transfer_costs(scenario: ScenarioResult) -> None:
         )
         st.latex(r"C_{Transfer} = km cdot c_{km} + h cdot c_h cdot (1 + z_{off} cdot f_{off})"
                  r" + EUP_{Rücklauf} cdot c_{Umschlag}")
-        st.latex(r"Delta X_{max} = rac{C_{Kurier} - C_{Hub,Transfer}}{EUP_{Hauptlauf}}")
+        st.latex(r"Delta \text{Margin} = rac{C_{Kurier} - C_{Hub,Transfer}}{EUP_{Hauptlauf}}")
         st.caption("Treibstoff- und Stauzuschläge richten sich nach der Kostenbasis. Zeitfenster, Kapazität "
                    "und Wartezeit prüft der Tourenplan für die Hub-Variante.")
 

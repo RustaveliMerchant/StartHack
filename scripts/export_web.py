@@ -94,7 +94,7 @@ def tours(s, p, r, cst_step: int = 3):
 
 
 def levers(s, p, dh):
-    """X max for every combination of the city's levers (checkbox builder on the website)."""
+    """Margin for every combination of the city's levers (checkbox builder on the website)."""
     out = []
     for flags in product((False, True), repeat=len(PACKAGE)):
         q = dict(p)
@@ -108,7 +108,7 @@ def levers(s, p, dh):
 
 
 def routed(s, p, r):
-    """Both chains priced with OR-Tools tours (scripts/check_routing.py): the optimised-truck view of X max."""
+    """Both chains priced with OR-Tools tours (scripts/check_routing.py): the optimised-truck view of Margin."""
     hub = solve_hub_routes(p, r.dh, shipment_groups(r.ships, bundled=p["bundling"]), (vehicle_spec(p["lm_vehicle"], p),),
                            300, earliest_load_h=r.hub.extra["earliest_load_h"], transfers=r.transfers,
                            solution_limit=SOLUTION_LIMIT)

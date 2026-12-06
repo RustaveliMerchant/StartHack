@@ -358,9 +358,9 @@ with tabs[0]:
             st.plotly_chart(fig, width="stretch")
     with c2:
         st.subheader("Rechenweg")
-        st.latex(r"X_{max} = c_{Strasse} - c_{Hub}")
+        st.latex(r"\text{Margin} = c_{Strasse} - c_{Hub}")
         if X is None:
-            st.warning("X max entfällt, da mindestens eine Kette nicht lieferfähig ist.")
+            st.warning("Margin entfällt, da mindestens eine Kette nicht lieferfähig ist.")
         else:
             st.latex(rf"X_{{max}} = {road.per_eup:.2f} - {hub.per_eup:.2f} = \mathbf{{{X:.2f}}}\ \text{{CHF/EUP}}")
             if X >= 0:
@@ -448,7 +448,7 @@ with tabs[1]:
                 tooltip=(f"<b>{r.loc.name}</b><br>{KIND_LABELS[r.loc.kind]}<br>Distanz zum KH: {r.dist_ch_km:.1f} km"
                          f" {'✅' if r.in_ring else '❌ ausserhalb Ring'}"
                          f"<br>Hub-Kette: {price_label(r.hub_per_eup if r.feasible else None)}"
-                         f"<br>X max: {price_label(r.x_max)}")).add_to(m)
+                         f"<br>Margin: {price_label(r.x_max)}")).add_to(m)
         folium.PolyLine([[ch.lat, ch.lon], [dh.lat, dh.lon]], color="#7030a0", weight=3, dash_array="10",
                         tooltip=f"Hauptlauf schematisch · {hub.extra['L_main_km']:.1f} km ({main_source})").add_to(m)
         for s in merge_by_customer(ships):
@@ -469,7 +469,7 @@ with tabs[1]:
             "Standort": r.loc.name, "Lage": KIND_LABELS[r.loc.kind], "Distanz KH [km]": round(r.dist_ch_km, 1),
             "im Ring": "✅" if r.in_ring else "❌",
             "Hub-Kette": price_label(r.hub_per_eup if r.feasible else None),
-            "X max": price_label(r.x_max),
+            "Margin": price_label(r.x_max),
             "Durchlaufzeit h": round(r.lead_time_h, 2) if r.lead_time_h is not None else None}
             for r in sorted(cands, key=lambda r: (not r.feasible, r.hub_per_eup))])
         if reference_route:
@@ -482,7 +482,7 @@ with tabs[1]:
             st.caption("Anbindung geschätzt aus Luftlinie × Umwegfaktor. Die hochgeladene Route dient als Vorlage.")
         if best_auto and not reference_route:
             st.success(f"Optimal im Ring: **{best_auto.loc.name}** – Hub-Kette CHF {chf(best_auto.hub_per_eup)}/EUP, "
-                       f"X max: {price_label(best_auto.x_max)}")
+                       f"Margin: {price_label(best_auto.x_max)}")
         st.dataframe(cdf, hide_index=True, width="stretch", height=400)
         eligible = [r for r in cands if r.feasible and (r.in_ring or not p["enforce_ring"])]
         inner = [r for r in eligible if r.loc.kind == "inner_city"]
@@ -693,7 +693,7 @@ with tabs[2]:
 with tabs[3]:
     c1, c2 = st.columns(2)
     with c1:
-        st.subheader("Tornado: Einfluss auf X max (±20 %)")
+        st.subheader("Tornado: Einfluss auf Margin (±20 %)")
         if X is None:
             st.info("Das Ausgangsszenario ist nicht lieferfähig.")
         else:
@@ -706,18 +706,18 @@ with tabs[3]:
                 fig.add_bar(y=[r["param"] for r in valid], x=[r[key] - X for r in valid], base=X,
                             orientation="h", name=label, marker_color=color)
             fig.add_vline(x=X, line_dash="dot")
-            fig.update_layout(barmode="overlay", height=480, xaxis_title="X max [CHF/EUP]", margin=dict(t=10),
+            fig.update_layout(barmode="overlay", height=480, xaxis_title="Margin [CHF/EUP]", margin=dict(t=10),
                               legend=dict(orientation="h"))
             st.plotly_chart(fig, width="stretch")
             if missing:
                 st.caption("Nicht lieferfähig · " + " · ".join(missing))
     with c2:
-        st.subheader("Break-even: X max nach Abgabemenge und Volumen")
+        st.subheader("Break-even: Margin nach Abgabemenge und Volumen")
         eups = [0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0]
         shares = [10, 20, 30, 40, 60, 80, 100]
         grid = breakeven_grid(p, CST, ch, dh, eups, shares)
         hm = go.Figure(go.Heatmap(z=grid, x=[str(e) for e in eups], y=[f"{s}%" for s in shares],
-                                  colorscale="RdYlGn", zmid=0, colorbar_title="X max",
+                                  colorscale="RdYlGn", zmid=0, colorbar_title="Margin",
                                   hoverongaps=False, texttemplate="%{z:.0f}"))
         hm.update_layout(height=480, xaxis_title="Paletten pro Restaurant-Stopp [EUP]",
                          yaxis_title="Teilnahme Restaurants (Tagesvolumen)", margin=dict(t=10),
@@ -806,7 +806,7 @@ with tabs[6]:
     st.subheader("Destinationen auswählen und optimale Route berechnen")
     st.caption("Kunden auf der Karte anklicken (nochmals klicken = abwählen) oder unten in der Liste wählen.")
     st.toggle("Ganzes Modell nur mit dieser Auswahl rechnen", key="dest_only",
-              help="Kosten, Hub-Wahl und X max gelten dann nur für die ausgewählten Kunden. "
+              help="Kosten, Hub-Wahl und Margin gelten dann nur für die ausgewählten Kunden. "
                    "Ohne Auswahl werden alle Kunden gerechnet.")
     selected = render_destination_picker(all_ships, key="dest", district_rings=district_rings)
     fleet_keys = st.session_state.get(f"p_{PARAMS['routing_hub_fleet'].key}") or [p["lm_vehicle"]]
