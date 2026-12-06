@@ -239,3 +239,7 @@ Emission factors*
 web/node_modules/
 web/.output/
 web/.wrangler/
+
+# CST material
+Overview CST.pdf
+*.docx
