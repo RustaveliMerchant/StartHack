@@ -1,53 +1,48 @@
-# Version 1.7.0 – Pitch-Material, Website-Export, Touren-Prüfung, «Margin»
+# Version 1.7.0 – Pitch materials, website export, route validation and Margin
 
-Basis: `prototype/v1.6.1` (main, e506e9c). Die Rechenlogik und alle Startwerte sind unverändert, die Kennzahlen
-entsprechen v1.6.1.
+Based on `prototype/v1.6.1` (main, e506e9c). The calculations, default settings and key figures carry over from v1.6.1.
 
-## Begriff
+## Terminology
 
-| Vorher | Neu | Wo |
+| Previous term | New term | Where |
 |---|---|---|
-| X max | **Margin** | App, Charts, Dokumente, Tests (`x_max` bleibt als Name im Code) |
+| X max | **Margin** | App, charts, documents and tests. The code still uses `x_max` |
 
-Margin = so viel darf der Hauptlauf im Funicular pro Palette höchstens kosten, damit die CST-Kette nicht teurer
-ist als der direkte LKW: `Margin = c_Strasse − c_Hub ohne Hauptlauf`.
+Margin is the maximum funicular main-haul cost per pallet at which CST remains competitive with direct trucking. It equals the road cost minus the CST cost before the main haul.
 
-## Neu
+## New in this version
 
-| Was | Datei | Ausgabe |
+| Feature | Script | Output |
 |---|---|---|
-| Betriebskonzept Kreis 4 (Gantt) | `scripts/chart_betriebskonzept.py` | `docs/img/betriebskonzept_kreis4.png` |
-| Hub in der Stadt vs. Stadtrand | `scripts/chart_hublage.py [zuerich\|4\|7]` | `docs/img/hublage_*.png` |
-| Break-even (4 Bedingungen) | `scripts/chart_breakeven.py` | `docs/img/breakeven_kreis4.png` |
-| Ladungsträger | `scripts/chart_ladungstraeger.py` | `docs/img/ladungstraeger_kreis4.png` |
-| Szenario Frische + Gastro | `scripts/chart_szenario.py` | `docs/img/szenario_kreis4.png` |
-| Nutzen für die Stadt | `scripts/chart_nutzen.py` | `docs/img/nutzen_stadt.png` |
-| Q&A für die Fragerunde | – | `docs/pitch-qa.md` |
-| Export für die Website | `scripts/export_web.py` | `data/web/results.json` (nicht im Repo) |
-| Prüfung Analytik vs. OR-Tools | `scripts/check_routing.py` | `docs/routing-check.md` |
+| District 4 operating plan (Gantt chart) | `scripts/chart_betriebskonzept.py` | `docs/img/betriebskonzept_kreis4.png` |
+| City-centre and suburban hub comparison | `scripts/chart_hublage.py [zuerich\|4\|7]` | `docs/img/hublage_*.png` |
+| Break-even under four conditions | `scripts/chart_breakeven.py` | `docs/img/breakeven_kreis4.png` |
+| Load carriers | `scripts/chart_ladungstraeger.py` | `docs/img/ladungstraeger_kreis4.png` |
+| Fresh food and food-service scenario | `scripts/chart_szenario.py` | `docs/img/szenario_kreis4.png` |
+| Benefits for the city | `scripts/chart_nutzen.py` | `docs/img/nutzen_stadt.png` |
+| Pitch Q&A | – | `docs/pitch-qa.md` |
+| Website export | `scripts/export_web.py` | `data/web/results.json` (local output) |
+| Analytical model and OR-Tools comparison | `scripts/check_routing.py` | `docs/routing-check.md` |
 
-Alle Skripte: `PYTHONPATH=. python scripts/<name>.py`.
+Run the scripts with `PYTHONPATH=. python scripts/<name>.py`.
 
-## Änderungen im Code
+## Code changes
 
-- `cst/routing.py`: `solve_vrptw` und `solve_hub_routes` nehmen optional `solution_limit`. Der Solver stoppt dann
-  nach einer festen Zahl Lösungen; gleiche Eingabe gibt gleiche Touren. Ohne Angabe verhält er sich wie bisher.
-- `cst/retail_ui.py`: Karte im Tab «Grossverteiler» mit OpenStreetMap-Kacheln (CartoDB verlangt jetzt einen API-Key).
+- In `cst/routing.py`, `solve_vrptw` and `solve_hub_routes` accept an optional `solution_limit`. When set, the solver stops after a fixed number of solutions and produces the same routes for the same input. Otherwise it uses the previous stopping behaviour.
+- In `cst/retail_ui.py`, the Retail Chains map uses OpenStreetMap tiles because CartoDB now requires an API key.
 
-## Befund aus der Touren-Prüfung
+## Route validation results
 
-Mit optimierten OR-Tools-Touren in beiden Ketten statt der Formel:
+Optimising routes for both chains with OR-Tools yielded the following results.
 
-| | Margin Formel | Margin OR-Tools |
+| Area | Analytical Margin | OR-Tools Margin |
 |---|---:|---:|
-| Kreis 4 | 85.74 | 49.85 |
-| Kreis 7 | 136.38 | 99.79 |
-| Ganz Zürich | 109.30 | 43.19 |
+| District 4 | 85.74 | 49.85 |
+| District 7 | 136.38 | 99.79 |
+| All of Zürich | 109.30 | 43.19 |
 
-Die CST-Seite stimmt (k ≈ 0.77–0.79 statt 0.75). Die Formel braucht auf der LKW-Seite deutlich mehr Touren, weil
-sie jedes Zeitfenster getrennt plant. Die Margin hängt also davon ab, wie gut die LKW heute planen. Details:
-`docs/routing-check.md`. Das Modell ist nicht angepasst; die Website zeigt beide Werte als Spanne.
+The CST estimates agree closely, with k ≈ 0.77–0.79 compared with 0.75 in the formula. The analytical model plans each delivery window separately and therefore estimates considerably more truck routes. Margin depends on how efficiently trucks are scheduled today. The website shows both estimates as a range using the existing model. See `docs/routing-check.md` for details.
 
 ## Tests
 
-- `pytest`: 196 bestanden.
+- `pytest` reported 196 passing tests for this release.

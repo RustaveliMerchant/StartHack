@@ -211,14 +211,6 @@ tests/              pytest suite
 scripts/            data fetchers (traffic counts, retail stores)
 ```
 
-## 📖 More
-
-The linked docs are in German.
-
-- 📊 [Pitch: all charts and key figures](pitch/README.md)
-- 🧮 [Model and theory](docs/version-1.0.0.md) · 📝 [Changelog v1.7.0](docs/version-1.7.0.md)
-- 🏬 [Retail chains](docs/v1.6-grossverteiler.md) · 🚦 [Traffic backtest](docs/v1.5-verkehrs-backtest.md) · 🏭 [Hub simulation](docs/v1.1-hub-simulation.md)
-
 <div align="center">
 <sub>Built at START Hack 2026 · Map data © OpenStreetMap contributors (ODbL) · Traffic data © City of Zürich (CC0)</sub>
 </div>

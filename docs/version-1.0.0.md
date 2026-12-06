@@ -1,204 +1,202 @@
-# CST Letzte Meile – Prototyp Version 1.0.0
+# CST last mile – Prototype version 1.0.0
 
-> START Hack Zürich 2026, Case Cargo sous terrain (CST). Internes Teamdokument.
-> Szenario: **Kreis 4 Zürich**, Empfänger **kleine Lebensmittelhändler + Restaurants**, Versender **Lebensmittel-Grosshändler (A)** und **Gastro-Grosshändler (B)**, Kostenbasis **Vollkosten**.
+> START Hack Zürich 2026, Cargo sous terrain (CST) case. Internal team document.
+> The scenario covers **District 4 in Zürich**, with **small grocers and restaurants** as recipients, **grocery wholesaler A** and **food-service wholesaler B** as shippers, and **full costs** as the cost basis.
 
-## 1. Was Version 1.0.0 kann
+## 1. Features in version 1.0.0
 
-| Jury-Anforderung | Umsetzung in v1.0.0 | Datei |
+| Jury requirement | Implementation in v1.0.0 | Location |
 |---|---|---|
-| Kostenmodell (Pflicht): TCO pro EUP, Hub vs. Strasse, live änderbar | Geschlossene Formeln, reagiert sofort auf 70+ Regler; Ergebnis **Margin** = max. zulässige Hauptlaufkosten | `cst/model.py`, `app.py` |
-| Routenoptimierung (Wahl-Pflicht) | Google OR-Tools CVRPTW: harte Zeitfenster, Kapazität in EUP **und** kg, Nachtfahrverbot, Split-Lieferungen | `cst/routing.py` |
-| Hub-Lage | 10 Distributionshub-Kandidaten, Ring 50 ± 5 km um fixe Konsolidierungshubs, Kosten pro Kandidat auf der Karte, Optimum automatisch | `cst/location.py` |
-| Bündelungseffekt | Schalter Bündelung + Überlappung der Versender; Vergleichstabelle | Tab «Sensitivität» |
-| Break-even | Heatmap Margin über Paletten/Stopp × Tagesvolumen | Tab «Sensitivität» |
-| Sensitivität | Tornado ±20 % für 12 Treiber | Tab «Sensitivität» |
-| Durchlaufzeit | Ø Durchlaufzeit pro EUP ab «Ware bereit am Konsolidierungshub», zerlegt | Tab «Betriebskonzept» |
-| Betriebskonzept | Fahrzeuge, Touren je Zeitfenster, Hub-Personal (FTE), Tagesablauf | Tab «Betriebskonzept» |
-| Öffentlicher Nutzen | Touren, schwere LKW-Fahrten, CO₂e Betrieb | Tab «Betriebskonzept» |
-| Daten vs. Annahmen (Regel 6) | Jede Variable mit Quelle: 🟦 CST · ⚖️ Regel · 🟩 Team · 🟨 Annahme | Tab «Annahmen», `cst/params.py` |
+| Cost model (mandatory) comparing total cost per EUP for road and hub chains with live inputs | Closed-form formulas respond immediately to 70+ controls. **Margin** is the maximum allowable main-haul cost | `cst/model.py`, `app.py` |
+| Route optimisation (elective requirement) | Google OR-Tools CVRPTW with hard time windows, capacity in EUP and kg, night driving restrictions and split deliveries | `cst/routing.py` |
+| Hub location | 10 candidate distribution hubs, 50 ± 5 km ring around fixed consolidation hubs, costs mapped by candidate and automatic selection | `cst/location.py` |
+| Bundling | Bundling toggle, shipper overlap control and comparison table | Sensitivity tab |
+| Break-even | Heatmap of Margin by pallets per stop and daily volume | Sensitivity tab |
+| Sensitivity | Tornado chart varying 12 drivers by ±20% | Sensitivity tab |
+| Lead time | Breakdown of mean lead time per EUP from freight readiness at the consolidation hub | Operating Plan tab |
+| Operating plan | Vehicles, routes by window, hub staff in FTE and daily timeline | Operating Plan tab |
+| Public benefits | Routes, heavy truck trips and operational CO₂e | Operating Plan tab |
+| Data and assumptions (rule 6) | Each variable names its source (🟦 CST · ⚖️ rule · 🟩 team · 🟨 assumption) | Assumptions tab, `cst/params.py` |
 
-**Noch nicht drin (nächste Versionen):** SimPy-Hubsimulation, Backtest mit historischen Verkehrsdaten, Zahlungsbereitschaftsmatrix, Pilot-Kalkulation.
+Later versions were planned to add a SimPy hub simulation, historical traffic backtesting, a willingness-to-pay matrix and pilot costs.
 
-### Starten
+### Running the prototype
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py          # http://localhost:8501
-python -m pytest -q tests     # Handrechnung = Code, Regeln, Routing
+python -m pytest -q tests     # check calculations, rules and routing
 ```
 
-Die CST-Excel-Datei wird **zur Laufzeit** gelesen (`cst/cst_data.py`). Gesucht wird in `CST_DATA_FILE`, `data/cst_data_*.xlsx` oder unter dem Originalnamen `CST_Case_Pitch_START_Hack_2026_*.pdf`. Achtung: Die Case-Dateien haben vertauschte Endungen; diese «.pdf» ist in Wirklichkeit die Excel-Datei. Im Code steht keine einzige CST-Zahl.
+The app reads the CST workbook at runtime through `cst/cst_data.py`. It checks `CST_DATA_FILE`, `data/cst_data_*.xlsx` and the original filename `CST_Case_Pitch_START_Hack_2026_*.pdf`. The case files have swapped extensions, so this `.pdf` is actually the workbook. The code contains no hard-coded CST data values.
 
-## 2. Systemgrenze und Ketten
+## 2. System boundary and transport chains
 
-Beide Ketten starten am Konsolidierungshub (Regel 3). Das Beladen am Konsolidierungshub zählt in beiden Ketten gleich und hebt sich auf (Schalter, falls die Mentoren das anders sehen).
+Both chains start at the consolidation hub (rule 3). Loading costs at that hub cancel out because they are the same in both chains. A toggle allows a different treatment if mentors advise it.
 
+```text
+Road:  CH ── truck (approach d, night ban over 3.5 t) ──► District 4 routes ──► customer
+CST:   CH ── funicular (main haul, X CHF/EUP) ──► DH ── two handling steps ──► last mile ──► customer
 ```
-Strasse:  KH ──LKW (Anfahrt d, Nachtfahrverbot >3,5 t)──► Touren in Kreis 4 ──► Kunde
-CST:      KH ──Funicular (Hauptlauf, X CHF/EUP)──► DH ──2 Umschläge──► letzte Meile ──► Kunde
-```
 
-**Zentrale Ergebnisgrösse:**
+$$\text{Margin} = c_{Road} - c_{Hub}\qquad[\text{CHF/EUP}]$$
 
-$$\text{Margin} = c_{Strasse} - c_{Hub}\qquad[\text{CHF/EUP}]$$
+CST stays competitive if main-haul cost per pallet is at most the Margin (rule 4).
 
-Die CST-Kette ist konkurrenzfähig, solange der Hauptlauf höchstens $\text{Margin}$ pro Palette kostet (Regel 4).
+## 3. Locations
 
-## 3. Standorte
+### Fixed consolidation hubs
 
-### Konsolidierungshubs (fix)
+The locations are the planned CST hub perimeters on the first Gäu–Zürich section. Sources are the Swiss Federal Council's Transport Sectoral Plan for Underground Freight Transport (June 2025) and Canton of Solothurn government resolution 2024/1033, which lists Neuendorf, Härkingen and Rickenbach as interim findings and Niederbipp as preliminary information. Härkingen and Neuendorf already have major distribution and parcel centres. Coordinates approximate the centres of industrial zones.
 
-Die Konsolidierungshubs sind die **geplanten CST-Hub-Perimeter der ersten Teilstrecke Gäu – Zürich**. Quellen: Sachplan Verkehr, Teil unterirdischer Gütertransport (Bundesrat, Juni 2025) und Regierungsratsbeschluss Kanton Solothurn 2024/1033 (Hubs Neuendorf, Härkingen, Rickenbach als Zwischenergebnis, Niederbipp als Vororientierung). In Härkingen und Neuendorf stehen bereits grosse Verteil- und Paketzentren. Die Koordinaten sind Annahmen (ungefähre Zentren der Industriezonen).
-
-| KH | Distributionshubs im Ring 45–55 km | Bester Hub | Margin |
+| Consolidation hub | Distribution hubs within 45–55 km | Best hub | Margin |
 |---|---|---|---|
-| Härkingen (Standard) | 8 von 10 | Kreis 4 – Lagerstrasse | 86.9 |
-| Neuendorf | 6 von 10 | Kreis 9 – Herdern | 81.9 |
-| Rickenbach | 8 von 10 | Kreis 4 – Lagerstrasse | 78.6 |
-| Niederbipp | 1 von 10 | Spreitenbach | 38.7 |
+| Härkingen (default) | 8 of 10 | District 4 – Lagerstrasse | 86.9 |
+| Neuendorf | 6 of 10 | District 9 – Herdern | 81.9 |
+| Rickenbach | 8 of 10 | District 4 – Lagerstrasse | 78.6 |
+| Niederbipp | 1 of 10 | Spreitenbach | 38.7 |
 
-### Distributionshub-Kandidaten (optimiert)
+### Distribution hub candidates
 
-10 Gewerbe- und Industrieflächen um Kreis 4, je mit Lagetyp (Innenstadt / Stadtrand). Der Lagetyp bestimmt die CST-Mietspanne (Datenpaket Blatt 3). **Ring-Bedingung (Team):** $45 \le d_{Luftlinie}(KH, DH) \le 55$ km, abschaltbar. Die Optimierung wählt im Ring den Kandidaten mit den tiefsten Hub-Kosten pro EUP:
+The model considers 10 commercial and industrial sites around District 4. City-centre or suburban location determines the CST rent range (data pack sheet 3). The optional team-defined ring requires straight-line distance from CH to DH to fall between 45 and 55 km. The model picks the eligible candidate with the lowest hub cost per EUP.
 
 $$DH^* = \arg\min_{DH \in Ring} c_{Hub}(DH)$$
 
-Die Hauptlauf-Länge ist $L = d_{Luftlinie}(KH, DH) \cdot f_{Strecke}$ (Annahme $f = 1{,}1$), die Fahrzeit $L / 36$ km/h.
+Main-haul length is $L = d_{straight}(CH, DH) \cdot f_{route}$, with assumed $f_{route}=1.1$. Travel time is $L$ divided by 36 km/h.
 
-## 4. Nachfrage
+## 4. Demand
 
-- **Kunden:** echte POIs aus OpenStreetMap innerhalb der Kreis-4-Grenze (Cache `cst/assets/`, © OpenStreetMap-Mitwirkende, ODbL): **185 Restaurants, 43 kleine Lebensmittelhändler** (ohne Coop, Migros, Denner, Lidl, Aldi, Spar, Volg, Avec, Migrolino usw.). Fläche Kreis 4: 2,88 km².
-- **Teilnahme** (Regler): deterministische Auswahl über einen Hash der OSM-ID. Mehr Teilnahme fügt nur Kunden hinzu, die Ergebnisse sind reproduzierbar.
-- **Volumen:** Händler 1,0 EUP/Tag (350 kg/EUP), Restaurants 0,4 EUP/Tag in Rollcontainern (2 RC = 1 EUP, 250 kg/EUP). Alles Annahmen und als Regler einstellbar.
-- **Versender:** A beliefert alle Händler sowie die «Überlappung» der Restaurants (je halbes Volumen), B beliefert alle Restaurants.
-- **Zeitfenster** (Annahme):
-  - Früh = [Tourstart 05:00, 07:00]
-  - Morgen = [07:00, 10:00]
-  - Tag = [10:00, 16:00]
-  - 80 % der Händler im Frühfenster, 70 % der Restaurants im Morgenfenster.
+- **Customers** are OpenStreetMap points of interest inside District 4 (cached in `cst/assets/`, © OpenStreetMap contributors, ODbL). The 2.88 km² district contains 185 restaurants and 43 small grocers in the model. Chains such as Coop, Migros, Denner, Lidl, Aldi, Spar, Volg, Avec and Migrolino are excluded.
+- **Participation** uses a deterministic hash of the OSM ID. Raising participation only adds customers and the results are reproducible.
+- **Volume** defaults to 1.0 EUP/day per grocer at 350 kg/EUP and 0.4 EUP/day per restaurant in roll containers at 250 kg/EUP (2 roll containers per EUP). These assumptions are adjustable.
+- **Shipper A** supplies all grocers and overlaps with shipper B at some restaurants, with each shipper taking half the volume at overlapping stops. **Shipper B** supplies all restaurants.
+- **Delivery windows** are early (route start 05:00–07:00), morning (07:00–10:00) and daytime (10:00–16:00). The model assigns 80% of grocers to the early window and 70% of restaurants to the morning window.
 
-## 5. Kostenmodell (Formeln)
+## 5. Cost model and formulas
 
-### 5.1 Touren je Gruppe (Continuum Approximation)
+### 5.1 Routes per group using a continuum approximation
 
-Eine Gruppe besteht aus Versender (bzw. «gebündelt») × Zeitfenster $[a, b]$, mit $n$ Stopps, $E$ EUP, $W$ kg, Gebietsfläche $A$, Distanz Depot→Gebiet $d$, Fahrzeug mit Kapazität $Q_{EUP}, Q_{kg}$, Sätzen $c_{km}, c_h$ und Geschwindigkeiten $v_{Linie}, v_{Stadt}$.
+A group combines a shipper (or bundled shippers) and a window $[a,b]$. Inputs are stops $n$, volume $E$ in EUP, weight $W$ in kg, area $A$, depot-to-area distance $d$, vehicle capacities $Q_{EUP},Q_{kg}$, cost rates $c_{km},c_h$ and approach and urban speeds $v_{line},v_{city}$.
 
-| Grösse | Formel |
+| Quantity | Formula |
 |---|---|
-| Lokale Tourlänge (Daganzo) | $L = k \sqrt{n A} \cdot f_{Umweg,Stadt}$, $k = 0{,}75$ |
-| Servicezeit | $S = n \cdot t_{Stopp} + \frac{W}{1000} \cdot t_{Entladen/t}$ (5 min/t: Swiss Post Cargo) |
-| Frühester Start | schwere Fahrzeuge (> 3,5 t): $\max(t_{frühest}, 05{:}00)$ (Nachtfahrverbot 22–05 Uhr) |
-| Abfahrt / Ankunft | $t_{ab} = \max(t_{frühest},\ a - d/v_{Linie})$, $t_{an} = t_{ab} + d/v_{Linie}$ |
-| Nutzbare Fensterzeit | $U = b - t_{an}$ (≤ 0 → Fenster unerreichbar) |
-| Touren | $m = \max\left(\left\lceil \max\left(\frac{E}{Q_{EUP}}, \frac{W}{Q_{kg}}\right)\right\rceil,\ \left\lceil \frac{L/v_{Stadt} + S}{U} \right\rceil\right)$ |
-| Stunden | $h = m_{L}\,(t_{Laden} + 2d/v_{Linie}) + L/v_{Stadt} + S$ |
-| Kilometer | $km = m_{L} \cdot 2d + L$ |
-| Kosten | $C = km \cdot c_{km} + h \cdot c_h \cdot (1 + z_{off} \cdot \alpha_{off})$ |
+| Local route length (Daganzo) | $L = k \sqrt{n A} \cdot f_{urban\,detour}$, $k=0.75$ |
+| Service time | $S = n \cdot t_{stop} + \frac{W}{1000} \cdot t_{unload/t}$ (5 min/t from Swiss Post Cargo) |
+| Earliest start | Heavy vehicles over 3.5 t use $\max(t_{earliest},05{:}00)$ because of the 22:00–05:00 night ban |
+| Departure and arrival | $t_{dep}=\max(t_{earliest},a-d/v_{line})$, $t_{arr}=t_{dep}+d/v_{line}$ |
+| Usable window | $U=b-t_{arr}$. The window is infeasible at $U\le0$ |
+| Routes | $m=\max\left(\left\lceil\max\left(\frac{E}{Q_{EUP}},\frac{W}{Q_{kg}}\right)\right\rceil,\left\lceil\frac{L/v_{city}+S}{U}\right\rceil\right)$ |
+| Hours | $h=m_L(t_{load}+2d/v_{line})+L/v_{city}+S$ |
+| Kilometres | $km=m_L \cdot 2d+L$ |
+| Cost | $C=km\cdot c_{km}+h\cdot c_h\cdot(1+z_{off}\cdot\alpha_{off})$ |
 
-- $z_{off}$ = Off-Hours-Zuschlag (CST/Citytrans), $\alpha_{off}$ = Anteil der Fahrzeugstunden vor 07:00 oder nach 22:00.
-- $m_L$ = verrechnete Anfahrten: Beim Hub ist $m_L = m$.
-- **Faire Strassen-Baseline:** Ein Stückgut-LKW bedient auf derselben Fahrt auch Kunden ausserhalb von Kreis 4. Deshalb wird nur der Anteil der Anfahrt verrechnet, den Kreis 4 belegt:
-  $$m_L = \min\left(m,\ \max\left(\frac{E}{Q_{EUP}\,\rho},\ \frac{W}{Q_{kg}\,\rho},\ \frac{L/v_{Stadt}+S}{U}\right)\right)$$
-  mit Auslastung $\rho = 80\,\%$ (abschaltbar).
-- **Fahrzeuge:** Touren werden sequenziell verkettet, solange sie ins Fenster und in die Schicht (9 h) passen.
+- $z_{off}$ is the CST/Citytrans off-hours surcharge. $\alpha_{off}$ is the share of vehicle hours before 07:00 or after 22:00.
+- $m_L$ counts billed approach trips. For the hub, $m_L=m$.
+- The road baseline prorates the approach because a groupage truck also serves customers outside District 4. Utilisation $\rho$ defaults to 80%. This option can be disabled.
 
-### 5.2 Strasse
+  $$m_L=\min\left(m,\max\left(\frac{E}{Q_{EUP}\,\rho},\frac{W}{Q_{kg}\,\rho},\frac{L/v_{city}+S}{U}\right)\right)$$
 
-$$c_{Strasse} = \frac{\sum_{Gruppen} C \cdot (1 + z_{Diesel})}{E_{Tag}}$$
+- A vehicle can run consecutive routes if they fit within the delivery window and the nine-hour shift.
 
-- Fahrzeug: LKW 18 t Diesel (CST-Sätze, Fixsatz inkl. Chauffeur), 15 EUP. Anfahrt $d = d_{Luftlinie}(KH, \text{Kundenschwerpunkt}) \cdot 1{,}25$, $v = 60$ km/h / Stau-Faktor.
-- **Stau unter Vollkosten:** als längere Fahrzeit (Stau-Faktor × Stunden × Satz), **nicht** als %-Zuschlag, sonst würde Stau doppelt gezählt. Unter Marktpreisen: CST-Stauzuschlag in %.
-- **Treibstoffkorrektur** (CST, ASTAG-Tabelle) auf Dieselfahrzeuge, abschaltbar.
-- Kann ein schwerer LKW ein Fenster wegen des Nachtfahrverbots nicht erreichen, weicht der Versender auf Diesel-Lieferwagen aus (Hinweis in der App).
-- Zeitfenster-Zuschläge der Preisliste (z. B. «bis 08:00») sind **Preise**. Sie stehen nicht in der Vollkostenrechnung, dienen aber als Beleg für die Zahlungsbereitschaft.
+### 5.2 Road chain
 
-### 5.3 Hub-Kette (ohne Hauptlauf)
+$$c_{Road}=\frac{\sum_{groups} C\cdot(1+z_{diesel})}{E_{day}}$$
 
-$$c_{Hub} = \frac{C_{letzte\,Meile} + C_{Umschlag} + C_{Off\text{-}Hours,Personal} + C_{Fläche}}{E_{Tag}}$$
+- The baseline vehicle is an 18 t diesel truck carrying 15 EUP, with CST rates and driver labour in the fixed rate. The approach is 1.25 times the straight-line distance from the consolidation hub to the customer centroid, at 60 km/h divided by the congestion factor.
+- Full costs capture congestion through additional travel time. The market-price view applies the CST percentage surcharge.
+- Diesel vehicles use an optional fuel adjustment from CST's ASTAG table.
+- If the night driving ban prevents a heavy truck from meeting a window, the shipper uses diesel vans. The app flags the fallback.
+- Delivery deadline surcharges such as “by 08:00” are price signals used as evidence of willingness to pay. They are excluded from full costs.
 
-**Umschlag pro EUP und Schritt (Vollkosten)**, aus den CST-Kostenarten (Blatt 4), **exkl. Gebäude/Miete**, damit die Fläche nicht doppelt zählt:
-$$u = \sum_{i \ne Miete} \left(lo_i + \lambda(hi_i - lo_i)\right)\cdot w_i,\qquad w_{Personal} = \frac{\text{Lohn}\cdot(1+\text{Sozial})/\text{Std.}}{\text{CST-Personalkosten/h}}$$
+### 5.3 Hub chain before main-haul costs
 
-- $\lambda$ = Position in der CST-Spanne (Regler), $w_i = 1$ sonst. Der Lohnregler wirkt also direkt auf den Umschlag.
-- **Gekühlter Umschlag:** $u \cdot (1 + 20\,\%)$ (Annahme, Referenz Kühlfahrzeuge +20 %).
-- $C_{Umschlag} = E \cdot s \cdot \big((1-\kappa)\,u + \kappa\, u_{kühl}\big)$, $s = 2$ Schritte (Regel 5: Entladen CST-Behälter + Laden letzte Meile), $\kappa$ = Kühlanteil.
-- **Off-Hours Hub-Personal:** $E_{früh} \cdot s \cdot u_{Personal} \cdot z_{off}$.
-- **Fläche:** $(E \cdot a_{EUP} + \#Fz \cdot a_{Fz}) \cdot p_{m^2} / \text{Betriebstage}$. $p_{m^2}$ aus der CST-Mietspanne der Lage, gewichtet mit Kühlfläche ≥ 200 CHF/m². Alternativ Neubau: $\frac{I}{GF}\cdot \frac{i}{1-(1+i)^{-n}}$ (CST-Referenzhub City, 40 J., 4 %).
-- **Marktpreise:** 7 CHF pro Palettenbewegung (Citytrans) statt Vollkosten; CST-Stauzuschlag auf die letzte Meile (ausser Cargo-Bike).
+$$c_{Hub}=\frac{C_{last\,mile}+C_{handling}+C_{off\text{-}hours\,staff}+C_{space}}{E_{day}}$$
 
-### 5.4 Durchlaufzeit (Ø pro EUP, ab «Ware bereit am KH»)
+Full-cost handling per EUP and step uses the CST categories in sheet 4, excluding rent and building costs already covered under space.
 
-$$T_{Strasse} = t_{Warten} + d/v_{Linie} + \tfrac12 \cdot \text{Zeit im Gebiet pro Tour}$$
-$$T_{Hub} = L/v_{Funicular} + s \cdot t_{Umschlag} + t_{Puffer} + d_{DH}/v_{Stadt} + \tfrac12 \cdot \text{Zeit im Gebiet pro Tour}$$
+$$u=\sum_{i\ne rent}\left(lo_i+\lambda(hi_i-lo_i)\right)\cdot w_i,\qquad w_{staff}=\frac{\text{wage}\cdot(1+\text{social contributions})/\text{hours}}{\text{CST staff cost per hour}}$$
 
-Die Funicular verschickt jede Palette sofort (Takt 2 s). Der LKW wartet auf Ladung oder eine feste Abfahrt (Annahme 2 h).
+- $\lambda$ selects the position in the CST cost range. All other $w_i$ equal 1, so changing the wage directly changes handling costs.
+- Chilled handling costs $u\cdot(1+20\,\%)$, using the 20% surcharge for chilled vehicles as a reference assumption.
+- $C_{handling}=E\cdot s\cdot((1-\kappa)u+\kappa u_{chilled})$, where $s=2$ (unloading CST containers and loading the last-mile vehicles under rule 5) and $\kappa$ is the chilled share.
+- Off-hours staffing costs $E_{early}\cdot s\cdot u_{staff}\cdot z_{off}$.
+- Daily floor-space costs are $(E\cdot a_{EUP}+N_{vehicles}\cdot a_{vehicle})\cdot p_{m^2}/\text{operating days}$. Rent uses the CST range for the location, weighted with refrigerated space priced at CHF 200/m² or more. The new-build alternative uses $\frac{I}{GF}\cdot\frac{i}{1-(1+i)^{-n}}$ for the CST city reference hub (40 years, 4%).
+- Market pricing uses CHF 7 per pallet movement (Citytrans) and applies the CST congestion surcharge to the last mile except for cargo bikes.
 
-### 5.5 Routenoptimierung (OR-Tools)
+### 5.4 Mean lead time per EUP from freight readiness at the consolidation hub
 
-CVRPTW mit Depot = DH (bzw. KH für die Strasse):
-- **Distanzen:** Luftlinie × Umwegfaktor; Zeit = Distanz / Geschwindigkeit; Servicezeit wie oben.
-- **Restriktionen:** Kapazität in EUP×100 und kg, harte Zeitfenster, Schichtdauer ≤ 9 h, Start ≥ 05:00 für schwere Fahrzeuge.
-- **Zielfunktion:** $\sum km \cdot c_{km}$ + Einsatzdauer (inkl. Warten) $\cdot\, c_h$ + Fixkosten Beladen.
-- Lieferungen grösser als eine Fahrzeugladung werden aufgeteilt (Cargo-Bike).
-- **Validierung des analytischen Modells:** E-Lieferwagen OR-Tools **36,1** vs. Formel **36,9** CHF/EUP; E-LKW 40,1 vs. 42,9. Die Formel ist also verlässlich genug für die Live-Regler.
+$$T_{Road}=t_{wait}+d/v_{line}+\tfrac12\cdot\text{time in area per route}$$
+$$T_{Hub}=L/v_{Funicular}+s\cdot t_{handling}+t_{buffer}+d_{DH}/v_{city}+\tfrac12\cdot\text{time in area per route}$$
 
-## 6. Ergebnisse v1.0.0 (Standardwerte, Vollkosten)
+The funicular dispatches pallets immediately at two-second intervals. The truck waits for freight or a fixed departure, with an assumed two-hour wait.
 
-Konsolidierungshub Härkingen → Distributionshub Kreis 4 Lagerstrasse (Innenstadt), Hauptlauf 59 km (99 min), 87 Stopps, 52,8 EUP/Tag.
+### 5.5 Route optimisation with OR-Tools
 
-| | Strasse | Hub-Kette |
+The CVRPTW uses the distribution hub as the CST depot and the consolidation hub as the road depot.
+
+- Distances use straight-line distance times a detour factor. Time is distance divided by speed, plus service time as above.
+- Constraints include capacity in EUP × 100 and kg, hard delivery windows, shifts of at most nine hours and departures from 05:00 for heavy vehicles.
+- The objective combines $\sum km\cdot c_{km}$, duty time including waiting multiplied by $c_h$, and fixed loading costs.
+- Deliveries above vehicle capacity are split, for example on cargo-bike routes.
+- For electric vans, OR-Tools gave CHF 36.1/EUP and the formula gave CHF 36.9/EUP. For electric trucks the figures were CHF 40.1 and CHF 42.9. The team used this agreement to validate the formula for live controls.
+
+## 6. Results for v1.0.0 (default settings, full costs)
+
+Härkingen consolidation hub → Lagerstrasse distribution hub in District 4 (city centre). The main haul covers 59 km (99 min), with 87 stops and 52.8 EUP/day.
+
+| | Road | CST chain |
 |---|---|---|
-| Kosten pro EUP | **142.04** | **55.10** (ohne Hauptlauf) |
-| davon Fahrzeuge | 131.52 + 10.52 Diesel | 36.86 letzte Meile |
-| davon Umschlag / Fläche | – | 11.39 + 0.80 Off-Hours / 6.06 |
-| Ø Durchlaufzeit | 4,1 h | 2,6 h |
-| Touren in Kreis 4 | 13 schwere LKW | 21 E-Lieferwagen-Touren, 0 LKW |
-| Hub-Personal | – | 0,7 FTE, 10 Fahrzeuge/Fahrer |
+| Cost per EUP | **142.04** | **55.10** (excluding main haul) |
+| Vehicle costs | 131.52 + 10.52 Diesel | 36.86 last mile |
+| Handling / floor space | – | 11.39 + 0.80 Off-Hours / 6.06 |
+| Mean lead time | 4.1 h | 2.6 h |
+| Routes in District 4 | 13 heavy truck routes | 21 electric van routes, 0 truck routes |
+| Hub staff | – | 0.7 FTE, 10 vehicles/drivers |
 
-**→ Maximal zulässiger Hauptlauf: Margin ≈ 87 CHF/EUP.**
+**→ Maximum main-haul cost: Margin ≈ 87 CHF/EUP.**
 
-| Variante | Strasse | Hub | Margin |
+| Scenario | Road | Hub | Margin |
 |---|---|---|---|
 | Standard | 142.0 | 55.1 | 86.9 |
-| Nur Morgen- und Tagfenster | 83.5 | 47.8 | **35.8** |
-| Ohne Bündelung | 142.0 | 61.0 | 81.0 |
-| Marktpreise | 151.6 | 60.7 | 90.9 |
-| Hub am Stadtrand (Altstetten) | 142.0 | 81.2 | 60.8 |
+| Morning and daytime windows only | 83.5 | 47.8 | **35.8** |
+| Without bundling | 142.0 | 61.0 | 81.0 |
+| Market prices | 151.6 | 60.7 | 90.9 |
+| Suburban hub (Altstetten) | 142.0 | 81.2 | 60.8 |
 | Cargo-Bike | 142.0 | 69.4 | 72.7 |
-| E-LKW 18 t letzte Meile | 142.0 | 59.8 | 82.2 |
-| Strasse ohne anteilige Anfahrt | 175.2 | 55.1 | 120.1 |
+| 18 t electric truck for the last mile | 142.0 | 59.8 | 82.2 |
+| Road without prorating the approach | 175.2 | 55.1 | 120.1 |
 
-**Interpretation:**
-1. Der grösste Hebel ist das **Zeitfenster**. Vor 07:00 kommt der LKW wegen des Nachtfahrverbots nach 50+ km erst um ~06:00 an und braucht viele parallele Fahrzeuge. Ohne Frühfenster sinkt Margin von 87 auf 36 CHF.
-2. Ein **Innenstadt-Hub** schlägt den Stadtrand deutlich (55 vs. 81 CHF/EUP). Die höhere Miete wird durch die kurze letzte Meile mehr als kompensiert.
-3. **Bündelung** spart ~6 CHF/EUP; der Effekt wächst mit der Überlappung der Versender.
-4. **Cargo-Bikes** sind für palettierte Lebensmittel teurer (viele Split-Fahrten); E-Lieferwagen sind die Standardwahl.
-5. **Sensitivste Treiber** (Tornado): Umwegfaktor Strasse, LKW-Geschwindigkeit, Zeit pro Stopp, Stau. Das sind Annahmen der Strassen-Baseline, die der geplante Backtest mit historischen Verkehrsdaten absichern soll.
+### Interpretation
 
-## 7. Grenzen und offene Punkte (ehrlich)
+1. The delivery window has the greatest effect. With the night driving ban and an approach of over 50 km, the truck arrives around 06:00 and needs several vehicles in parallel to finish before 07:00. Removing the early window reduces Margin from CHF 87 to CHF 36.
+2. A central hub costs CHF 55/EUP compared with CHF 81/EUP for a suburban site. The shorter last mile more than offsets higher rent.
+3. Bundling saves about CHF 6/EUP. Savings increase as more shippers serve the same customers.
+4. Electric vans are the default. Cargo bikes are more expensive for palletised groceries because deliveries require more split trips.
+5. The tornado chart identifies the road detour factor, truck speed, time per stop and congestion as the most influential inputs. The planned historical traffic backtest would validate these road baseline assumptions.
 
-- **Continuum Approximation** statt exakter Touren im Kostenmodell (validiert gegen OR-Tools, siehe 5.5).
-- **Distanzen** als Luftlinie × Umwegfaktor, noch kein Strassennetz (OpenRouteService/OSRM geplant).
-- **Volumen** sind Annahmen. Die Kunden sind real (OSM), aber nicht alle sind tatsächliche Abnehmer.
-- **Läuft die Funicular nachts?** Mentorenfrage; davon hängt das Frühfenster ab.
-- Der **Emissionsfaktor LKW 18 t** ist ein Platzhalter bis zum Eintrag aus mobitool v3.1. Die CO₂e-Werte sind reine Betriebsemissionen.
-- **Fahrer-Personalkosten** stecken im CST-Fixsatz; der Lohnregler wirkt nur auf das Hub-Personal.
-- Koordinaten der Hubs sind ungefähr.
+## 7. Limitations and open questions
 
-## 8. Roadmap ab v1.0.0
+- The cost model uses a continuum approximation, validated against OR-Tools in section 5.5.
+- Distances use straight-line distance times a detour factor. Road-network support through OpenRouteService or OSRM was planned.
+- Demand volumes are assumptions. OpenStreetMap provides real businesses, some of which may never use the service.
+- Mentors still needed to confirm whether the funicular would run at night. The early window depends on night operation.
+- The 18 t truck emission factor is a placeholder pending a value from mobitool v3.1. CO₂e covers operating emissions only.
+- The CST fixed rate includes driver labour. The wage slider affects hub staff only.
+- Hub coordinates are approximate.
 
-| Version | Inhalt |
+## 8. Roadmap from v1.0.0
+
+| Version | Scope |
 |---|---|
-| 1.1 | SimPy-Hubsimulation (zweiter Wahl-Pflichtteil): Behälterankünfte im 2-s-Takt, Umschlag, Personal, Engpässe, Störfälle (Funicular-Ausfall, Nachfragespitze) |
-| 1.2 | Backtest Durchlaufzeit mit historischen Zähldaten Stadt Zürich (Stundenwerte seit 2012) + TomTom-Reisezeiten |
-| 1.3 | Zahlungsbereitschaftsmatrix (Versender vs. Empfänger), Zusatzerträge, Pilot-Kalkulation |
-| 1.4 | Strassennetz-Distanzen (OSRM), mobitool-v3.1-Faktoren, Feinschliff Pitch-Ansichten |
+| 1.1 | SimPy hub simulation (second elective requirement), with container arrivals at 2-second intervals, handling, staffing, bottlenecks and disruptions (funicular outage and demand spike) |
+| 1.2 | Lead-time backtest using City of Zürich traffic counts (hourly values since 2012) and TomTom travel times |
+| 1.3 | Willingness-to-pay matrix for shippers and recipients, additional revenue and pilot cost estimates |
+| 1.4 | Road-network distances (OSRM), mobitool v3.1 factors and refinements to the pitch views |
 
-## 9. Quellen
+## 9. Sources
 
-- CST-Datenpaket START Hack 2026 (Blätter 1–8) und Case-Handbuch (lokal, nicht publizieren)
-- Sachplan Verkehr, Teil unterirdischer Gütertransport (Bundesrat, 2025); RRB Kanton Solothurn 2024/1033
-- OpenStreetMap-Mitwirkende (ODbL): POIs und Grenze Kreis 4
-- Daganzo, C. F. (1984): *The length of tours in zones of different shapes*, Transportation Research B
-- Google OR-Tools (Routing-Solver)
+- START Hack 2026 CST data pack (sheets 1–8) and case handbook (local, for internal use)
+- Transport Sectoral Plan, Underground Freight Transport (Swiss Federal Council, 2025) and Canton of Solothurn government resolution 2024/1033
+- OpenStreetMap contributors (ODbL) for points of interest and the District 4 boundary
+- Daganzo, C. F. (1984), *The length of tours in zones of different shapes*, Transportation Research B
+- Google OR-Tools routing solver
