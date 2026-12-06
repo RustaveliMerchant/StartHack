@@ -17,7 +17,7 @@ Basis: `prototype/v1.5.1`. Zusammengeführt: `feat/retail-hubs`, `feat/pitch`.
 | Bedarf | 2'797 EUP/Liefertag (× 8 gegenüber 348 EUP Kleinkunden) |
 | Strasse | 47.95 CHF/EUP |
 | CST-Kette ohne Hauptlauf | 25.57 CHF/EUP |
-| X max | 22.37 CHF/EUP |
+| Margin | 22.37 CHF/EUP |
 | Beste Lösung | 1 Hub Kreis 4 Lagerstrasse (~10'700 m², 169 E-LKW) |
 
 ## Grafiken neu erzeugen

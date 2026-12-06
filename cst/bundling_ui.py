@@ -30,7 +30,7 @@ def render_bundling_section(p, cst, ch, dh):
     stages = compare_stages(q, cst, ch, dh, count, added)
     rows = [{"Versender": n, **result_row(result)} for n, result in enumerate(stages, 1)]
     data = pd.DataFrame(rows).set_index("Versender")
-    cost_cols = ["Strasse CHF/EUP", "Hub CHF/EUP", "X max"]
+    cost_cols = ["Strasse CHF/EUP", "Hub CHF/EUP", "Margin"]
     st.line_chart(data[cost_cols].astype(float), x_label="Versender", y_label="CHF/EUP")
     st.dataframe(data.round(2), width="stretch")
     if any(result.x_max is None for result in stages):

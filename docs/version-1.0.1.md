@@ -18,7 +18,7 @@ m=\max\left(\left\lceil \max\left(E/Q_{EUP},W/Q_{kg}\right)\right\rceil,
              \left\lceil(L/v_{Stadt}+S)/U\right\rceil\right).
 $$
 
-$X_{max}=c_{Strasse}-c_{Hub}$ wird bei zwei lieferfähigen Ketten ausgewiesen. Fehlt ein lieferfähiger Block, erscheint im Vergleich «nicht lieferfähig». In der Sensitivität fehlen Werte für unbedienbare Varianten. Die untere Stauprobe im Tornado nutzt den abgesenkten Faktor bis zur Untergrenze 1,0.
+$\text{Margin}=c_{Strasse}-c_{Hub}$ wird bei zwei lieferfähigen Ketten ausgewiesen. Fehlt ein lieferfähiger Block, erscheint im Vergleich «nicht lieferfähig». In der Sensitivität fehlen Werte für unbedienbare Varianten. Die untere Stauprobe im Tornado nutzt den abgesenkten Faktor bis zur Untergrenze 1,0.
 
 ## Gemeinsame Zeitachse
 
@@ -28,7 +28,7 @@ $$
 t_{ab,Strasse}=\max(t_{KH}+t_{Warten,Strasse}+t_{Laden,Strasse},\ a-d/v_{Linie},\ t_{Nachtende}).
 $$
 
-Die Nachtfahrgrenze gilt für schwere Fahrzeuge. Wartezeit wirkt über die tatsächliche Abfahrt auf Fensterrestzeit, Tourenzahl und Off-Hours-Anteile. Im Standard begrenzt das Nachtfahrverbot die Abfahrt; kürzere Wartezeiten ändern dort nichts, längere verschieben Abfahrt und Kosten (2,5 h: Abfahrt 05:30, 13 statt 6 frühe Touren, X max 160,81). Eine Wartegebühr am KH ist im Modell nicht angesetzt.
+Die Nachtfahrgrenze gilt für schwere Fahrzeuge. Wartezeit wirkt über die tatsächliche Abfahrt auf Fensterrestzeit, Tourenzahl und Off-Hours-Anteile. Im Standard begrenzt das Nachtfahrverbot die Abfahrt; kürzere Wartezeiten ändern dort nichts, längere verschieben Abfahrt und Kosten (2,5 h: Abfahrt 05:30, 13 statt 6 frühe Touren, Margin 160,81). Eine Wartegebühr am KH ist im Modell nicht angesetzt.
 
 Für CST dauert das Beladen am KH modelliert **1 min je EUP**. Bis zur Förderung vergeht im Mittel ein halber Funicular-Takt aus der Arbeitsmappe, im Standard **1 s**. Die Hauptlaufzeit bleibt Strecke geteilt durch Fördergeschwindigkeit. Am DH folgen zwei Schritte zu je **1 min je EUP** für Entladen und Bereitstellen, **30 min** Puffer und **15 min** Beladen des Fahrzeugs. Beladen ist frühestens ab Betriebsbeginn am DH (**05:00 Uhr**) und nach Freigabe der Ware möglich:
 
@@ -41,15 +41,15 @@ t_{ab,LM}&=\max\big(\max(t_{bereit,DH},t_{Betriebsbeginn})+t_{Laden,LM},
 \end{aligned}
 $$
 
-Bereitstellung am KH und X max (Härkingen → Lagerstrasse, sonst Standard, CHF/EUP):
+Bereitstellung am KH und Margin (Härkingen → Lagerstrasse, sonst Standard, CHF/EUP):
 
-| $t_{KH}$ | Abfahrt frühe Strassengruppe | X max |
+| $t_{KH}$ | Abfahrt frühe Strassengruppe | Margin |
 |---|---:|---:|
 | 02:30 (Standard) | 05:00 | 89,88 |
 | 02:45 | 05:15 | 111,21 |
 | 03:00 | 05:30 | 160,81 |
 
-Die Annahme verschiebt X max stark. Sie ist deshalb im Tornado enthalten (±20 %: 02:00 bis 03:00).
+Die Annahme verschiebt Margin stark. Sie ist deshalb im Tornado enthalten (±20 %: 02:00 bis 03:00).
 
 Die Durchlaufzeit misst in beiden Ketten von der Bereitstellung am KH bis zur modellierten Zustellung. Pro Block wird die mittlere Zustellzeit aus der tatsächlichen Gebietsankunft, dem durchschnittlichen Versatz bei mehreren Umläufen und der Hälfte der lokalen Fahrt- und Servicezeit pro Tour geschätzt. Die Blöcke werden nach EUP gewichtet. Im Standard ergeben sich **5,616 h Strasse** und **5,567 h CST**. Das Modell setzt einen auch nachts verfügbaren Hauptlauf und eine gleichmässige Lastverteilung im Tourblock voraus.
 
@@ -75,7 +75,7 @@ Dabei ist $\kappa$ der Kühlanteil und $z_{kühl}$ der Kühlaufschlag. Der Rechn
 
 Härkingen → Lagerstrasse, Kreis 4. In jeder Zeile gilt der Standard der jeweiligen Version mit der aufgeführten Einzeländerung. Beträge in CHF/EUP.
 
-| Szenario | X max v1.0.0 | X max v1.0.1 |
+| Szenario | Margin v1.0.0 | Margin v1.0.1 |
 |---|---:|---:|
 | Standard | 86,94 | 89,88 |
 | Nur Morgen und Tag | 49,19 | 52,13 |
@@ -96,4 +96,4 @@ Härkingen → Lagerstrasse, Kreis 4. In jeder Zeile gilt der Standard der jewei
 | Gepoolte Direkt-Baseline mit gleichem Volumen | 73,26 | 76,20 |
 | Ein DH-Schritt eingegeben | 93,03 | 89,88 (zwei Pflichtschritte) |
 
-Im Standard bleiben die Strassenkosten bei **142,04 CHF/EUP**. Die frühe Strassengruppe fährt wie in v1.0.0 um 05:00 Uhr ab und braucht sechs Touren. Die Hub-Kosten sinken mit dem eigenen Behältersatz von **55,10** auf **52,16 CHF/EUP**. Bei Staufaktor 1,65 fahren LKW und Ersatz-Van im Standard um 05:00 Uhr ab und erreichen das Quartier gegen 06:51 Uhr. Bis 07:00 bleiben 9,2 min, ein Stopp braucht 13,2 min. Ohne Bündelungswartezeit kann der Van schon um 03:09 Uhr abfahren und das Fenster bedienen (X max 134,00).
+Im Standard bleiben die Strassenkosten bei **142,04 CHF/EUP**. Die frühe Strassengruppe fährt wie in v1.0.0 um 05:00 Uhr ab und braucht sechs Touren. Die Hub-Kosten sinken mit dem eigenen Behältersatz von **55,10** auf **52,16 CHF/EUP**. Bei Staufaktor 1,65 fahren LKW und Ersatz-Van im Standard um 05:00 Uhr ab und erreichen das Quartier gegen 06:51 Uhr. Bis 07:00 bleiben 9,2 min, ein Stopp braucht 13,2 min. Ohne Bündelungswartezeit kann der Van schon um 03:09 Uhr abfahren und das Fenster bedienen (Margin 134,00).

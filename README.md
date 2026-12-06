@@ -5,7 +5,7 @@
 ### How much may the tunnel cost and still beat the truck?
 
 ![START Hack 2026](https://img.shields.io/badge/START_Hack-2026-ff5a1f?style=for-the-badge)
-![Prototype](https://img.shields.io/badge/prototype-v1.6.1-1f6feb?style=for-the-badge)
+![Prototype](https://img.shields.io/badge/prototype-v1.7.0-1f6feb?style=for-the-badge)
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/streamlit-app-ff4b4b?style=for-the-badge&logo=streamlit&logoColor=white)
 ![OR-Tools](https://img.shields.io/badge/OR--Tools-routing-34a853?style=for-the-badge&logo=google&logoColor=white)
@@ -47,11 +47,11 @@ We calculate the **maximum price the main haul may cost**, so that CST is still 
 
 <div align="center">
 
-### X max = 🚛 truck cost − 🚇 CST chain cost (without main haul)
+### Margin = 🚛 truck cost − 🚇 CST chain cost (without main haul)
 
 </div>
 
-If CST can run the tunnel for less than **X max**, it wins. Every franc of X max is room for the tunnel operator.
+If CST can run the tunnel for less than **Margin**, it wins. Every franc of Margin is room for the tunnel operator.
 
 What makes CST faster and cheaper on the last mile:
 
@@ -81,7 +81,7 @@ flowchart LR
 <tr><td>Pallets per day</td><td align="right">52.8</td><td align="right">15.6</td><td align="right">348</td></tr>
 <tr><td>🚛 Truck today</td><td align="right">CHF 137</td><td align="right">CHF 232</td><td align="right">CHF 165</td></tr>
 <tr><td>🚇 CST chain without main haul</td><td align="right">CHF 52</td><td align="right">CHF 96</td><td align="right">CHF 56</td></tr>
-<tr><td><b>🎯 X max per pallet</b></td><td align="right"><b>CHF 86</b></td><td align="right"><b>CHF 136</b></td><td align="right"><b>CHF 109</b></td></tr>
+<tr><td><b>🎯 Margin per pallet</b></td><td align="right"><b>CHF 86</b></td><td align="right"><b>CHF 136</b></td><td align="right"><b>CHF 109</b></td></tr>
 <tr><td>➕ with willingness to pay & extra revenue</td><td align="right">CHF 96</td><td align="right">CHF 148</td><td align="right">CHF 119</td></tr>
 <tr><td>⏱️ Early window done (truck → CST)</td><td align="right">06:56 → 06:35</td><td align="right">06:59 → 06:08</td><td align="right">–</td></tr>
 <tr><td>🌱 CO₂e saved per day</td><td align="right">1.6 t</td><td align="right">0.9 t</td><td align="right">12.9 t</td></tr>
@@ -176,7 +176,7 @@ The app interface is in German.
 
 | Tab | What it shows |
 |---|---|
-| 💰 Kosten & Hauptlauf | Cost per pallet for both chains, X max |
+| 💰 Kosten & Hauptlauf | Cost per pallet for both chains, Margin |
 | 🗺️ Hub-Standort & Karte | Candidate sites, distance ring, map with routes |
 | 🚐 Touren (OR-Tools) | Optimised tours from the hub |
 | 📈 Sensitivität & Break-even | Tornado chart, break-even curves |
@@ -216,7 +216,7 @@ scripts/            data fetchers (traffic counts, retail stores)
 The linked docs are in German.
 
 - 📊 [Pitch: all charts and key figures](pitch/README.md)
-- 🧮 [Model and theory](docs/version-1.0.0.md) · 📝 [Changelog v1.6.1](docs/version-1.6.1.md)
+- 🧮 [Model and theory](docs/version-1.0.0.md) · 📝 [Changelog v1.7.0](docs/version-1.7.0.md)
 - 🏬 [Retail chains](docs/v1.6-grossverteiler.md) · 🚦 [Traffic backtest](docs/v1.5-verkehrs-backtest.md) · 🏭 [Hub simulation](docs/v1.1-hub-simulation.md)
 
 <div align="center">

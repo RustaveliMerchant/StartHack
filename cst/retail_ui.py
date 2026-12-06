@@ -42,7 +42,7 @@ def _rings(district: int) -> list:
 
 
 def _map(plan, demand) -> folium.Map:
-    m = folium.Map(location=[47.38, 8.53], zoom_start=12, tiles="CartoDB positron")
+    m = folium.Map(location=[47.38, 8.53], zoom_start=12, tiles="OpenStreetMap")
     for d in ZURICH_DISTRICTS:
         for ring in _rings(d):
             folium.Polygon(ring, color="#777", weight=1, fill=False, tooltip=f"Kreis {d}").add_to(m)
@@ -90,7 +90,7 @@ def render_retail_tab(p: dict, cst: CSTData, ch: Location) -> None:
               help="Pro Liefertag. Formel und Quellen unten.")
     m3.metric("Verhältnis zu Kleinkunden (ganz Zürich)", f"× {E / small_eup_day:.1f}" if small_eup_day else "—",
               help=f"Kleine Händler und Restaurants in allen 12 Kreisen: {small_eup_day:,.0f} EUP/Tag.")
-    m4.metric("X max Grossverteiler", "nicht lieferfähig" if not best or best.x_max is None
+    m4.metric("Margin Grossverteiler", "nicht lieferfähig" if not best or best.x_max is None
               else f"CHF {best.x_max:.2f}/EUP",
               help="Strassenkosten minus Hub-Kosten je EUP der besten Hub-Kombination.")
 
@@ -131,7 +131,7 @@ def render_retail_tab(p: dict, cst: CSTData, ch: Location) -> None:
         st.dataframe(pd.DataFrame([{
             "Hubs": n, "Standorte": " + ".join(h.loc.name.split(" – ")[-1] for h in pl.hubs),
             "Hub CHF/EUP": round(pl.hub_per_eup, 2),
-            "X max CHF/EUP": None if pl.x_max is None else round(pl.x_max, 2),
+            "Margin CHF/EUP": None if pl.x_max is None else round(pl.x_max, 2),
             "lieferfähig": "ja" if pl.feasible else "nein",
         } for n, pl in per_count.items()]), hide_index=True, width="stretch")
 
@@ -182,5 +182,5 @@ def render_retail_tab(p: dict, cst: CSTData, ch: Location) -> None:
                    "Umschlag, Hubfläche und Lieferfenster wie dort. Strassenbaseline: LKW gemäss Regler "
                    "«Fahrzeug Strasse» ab Konsolidierungshub. Distanzen ohne Abruf: Luftlinie × Umwegfaktor. "
                    "Grenzen: Die Grossverteiler fahren heute oft mit 40-t-Sattelzügen (33 EUP); die "
-                   "Strassenkosten sind damit eher zu hoch, X max eher zu hoch angesetzt. Kosten und "
+                   "Strassenkosten sind damit eher zu hoch, Margin eher zu hoch angesetzt. Kosten und "
                    "Kapazität des Funiculars sind nicht enthalten.")

@@ -851,28 +851,28 @@ def write_numbers(data: dict) -> None:
     lines = ["# Kennzahlen (generiert mit `python -m pitch.build_pitch`, nicht von Hand ändern)", "",
              "| Kennzahl | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
     for key, label, d in (("eup_day", "EUP/Tag", 1), ("customers", "Kunden", 0), ("road", "Strasse CHF/EUP", 2),
-                          ("hub", "CST-Kette ohne Hauptlauf CHF/EUP", 2), ("x_max", "X max CHF/EUP", 2),
+                          ("hub", "CST-Kette ohne Hauptlauf CHF/EUP", 2), ("x_max", "Margin CHF/EUP", 2),
                           ("wtp", "+ Zahlungsbereitschaft CHF/EUP", 2), ("extras", "+ Zusatzerträge CHF/EUP", 2),
-                          ("x_total", "X max inkl. Mehrerlös und Zusatzerträgen", 2),
+                          ("x_total", "Margin inkl. Mehrerlös und Zusatzerträgen", 2),
                           ("x_per_year", "Budget Hauptlauf CHF/Jahr", 0), ("hub_tours", "Touren CST/Tag", 0),
                           ("road_tours", "Touren Strasse/Tag", 0), ("heavy_road_tours", "Schwere LKW-Fahrten/Tag", 0),
                           ("road_co2", "CO₂e Strasse kg/Tag", 0), ("hub_co2", "CO₂e CST letzte Meile kg/Tag", 1),
                           ("hub_lead", "Durchlaufzeit CST h", 2), ("road_lead", "Durchlaufzeit Strasse h", 2)):
         lines.append(f"| {label} | {chf(k['Kreis 7'][key], d)} | {chf(k['Ganz Zürich'][key], d)} |")
-    lines += ["", "## Pro und Contra (ΔX max CHF/EUP)", "", "| Änderung | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
+    lines += ["", "## Pro und Contra (ΔMargin CHF/EUP)", "", "| Änderung | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
     for f in sorted(data["findings"], key=lambda f: -(f["d_k4"] or 0)):
         lines.append(f"| {f['label']} | {chf(f['d_k4'], 2)} | {chf(f['d_zh'], 2)} |")
-    lines += ["", "## Politische Hebel (ΔX max CHF/EUP)", "", "| Massnahme | Begründung | Kreis 7 | Ganz Zürich |",
+    lines += ["", "## Politische Hebel (ΔMargin CHF/EUP)", "", "| Massnahme | Begründung | Kreis 7 | Ganz Zürich |",
               "|---|---|---:|---:|"]
     for a, b in zip(data["policy"]["Kreis 7"], data["policy"]["Ganz Zürich"]):
         lines.append(f"| {a['label']} | {a['why']} | {chf(delta(a['x'], a['base']))} | {chf(delta(b['x'], b['base']))} |")
-    lines += ["", "## Versender auf denselben Adressen (X max CHF/EUP)", "",
+    lines += ["", "## Versender auf denselben Adressen (Margin CHF/EUP)", "",
               "| Versender | Kreis 7 getrennt | Kreis 7 Strasse gebündelt | Zürich getrennt | Zürich Strasse gebündelt |",
               "|---:|---:|---:|---:|---:|"]
     for a, b in zip(data["shippers"]["Kreis 7"], data["shippers"]["Ganz Zürich"]):
         lines.append(f"| {a['n']} | {chf(a['x_separate'])} | {chf(a['x_pooled'])} | {chf(b['x_separate'])} | "
                      f"{chf(b['x_pooled'])} |")
-    lines += ["", "## Kreise einzeln", "", "| Kreis | Kunden | EUP/Tag | Strasse | CST | X max |",
+    lines += ["", "## Kreise einzeln", "", "| Kreis | Kunden | EUP/Tag | Strasse | CST | Margin |",
               "|---:|---:|---:|---:|---:|---:|"]
     for r in data["districts"]:
         lines.append(f"| {r['district']} | {r['customers']} | {chf(r['eup_day'], 1)} | {chf(r['road'])} | "
@@ -882,28 +882,28 @@ def write_numbers(data: dict) -> None:
         lines += ["", "## Grossverteiler (ganz Zürich)", "", "| Kennzahl | Wert |", "|---|---:|",
                   f"| Filialen | {rt['stores']} |", f"| EUP/Liefertag | {chf(rt['eup_day'], 0)} |",
                   f"| Strasse CHF/EUP | {chf(rt['road'])} |", f"| CST-Kette ohne Hauptlauf CHF/EUP | {chf(rt['hub'])} |",
-                  f"| X max CHF/EUP | {chf(rt['x_max'])} |", f"| Budget Hauptlauf CHF/Liefertag | {chf(rt['budget_day'], 0)} |",
+                  f"| Margin CHF/EUP | {chf(rt['x_max'])} |", f"| Budget Hauptlauf CHF/Liefertag | {chf(rt['budget_day'], 0)} |",
                   f"| CO₂e Strasse kg/Tag | {chf(rt['road_co2'], 0)} |", f"| CO₂e CST letzte Meile kg/Tag | {chf(rt['hub_co2'], 0)} |",
-                  "", "| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | X max CHF/EUP |", "|---|---|---:|---:|"]
+                  "", "| Max. Fläche je Hub | Beste Lösung | Hub CHF/EUP | Margin CHF/EUP |", "|---|---|---:|---:|"]
         for lim in rt["limits"]:
             lines.append(f"| {'unbegrenzt' if lim['limit'] == 0 else chf(lim['limit'], 0) + ' m²'} | "
                          f"{' + '.join(lim['hubs'])} | {chf(lim['hub'])} | {chf(lim['x_max'])} |")
     if "start_time" in data:
-        lines += ["", "## Ladebeginn am Distributionshub (X max CHF/EUP)", "", "| Start | Kreis 7 | Ganz Zürich |",
+        lines += ["", "## Ladebeginn am Distributionshub (Margin CHF/EUP)", "", "| Start | Kreis 7 | Ganz Zürich |",
                   "|---|---:|---:|"]
         for a, b in zip(data["start_time"]["Kreis 7"], data["start_time"]["Ganz Zürich"]):
             fmt = lambda r: chf(r["x_max"]) if r["feasible"] else "nicht lieferfähig"
             lines.append(f"| {hhmm(a['t'])} | {fmt(a)} | {fmt(b)} |")
         lines += ["", "## Einkommen je EUP (CHF/EUP)", "", "| Quelle | Kreis 7 | Ganz Zürich |", "|---|---:|---:|"]
         a, b = data["income"]["Kreis 7"], data["income"]["Ganz Zürich"]
-        for label, key in (("Deckt die CST-Kette", "chain"), ("Kostenvorsprung zum LKW (X max)", "edge")):
+        for label, key in (("Deckt die CST-Kette", "chain"), ("Kostenvorsprung zum LKW (Margin)", "edge")):
             lines.append(f"| {label} | {chf(a[key])} | {chf(b[key])} |")
         for grp in ("services", "extras"):
             for k_ in a[grp]:
                 lines.append(f"| {k_} | {chf(a[grp][k_])} | {chf(b[grp][k_])} |")
         lines.append(f"| Nutzen Empfänger (nicht verrechnet) | {chf(a['benefit'])} | {chf(b['benefit'])} |")
         lines += ["", "## Mehr Kunden: pro EUP gegen pro Jahr", "",
-                  "| Gebiet | Teilnahme | EUP/Tag | X max CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |",
+                  "| Gebiet | Teilnahme | EUP/Tag | Margin CHF/EUP | Umsatz Mio. CHF/Jahr | Budget Hauptlauf Mio. CHF/Jahr |",
                   "|---|---:|---:|---:|---:|---:|"]
         for scale, rows in data["volume_totals"].items():
             for r in rows:
@@ -920,13 +920,13 @@ def write_page(images: dict, k: dict) -> None:
             ("kpis", "Das Ergebnis auf einen Blick", "Spielraum für den Hauptlauf in Kreis 7 und in ganz Zürich."),
             ("wf_k4", "Woher der Spielraum kommt · Kreis 7", "Strassenkosten minus jede Position der CST-Kette."),
             ("wf_zh", "Woher der Spielraum kommt · ganz Zürich", "Gleiche Rechnung für die ganze Stadt."),
-            ("pros", "Pro und Contra", "Alle Erkenntnisse mit ihrem Effekt auf X max."),
+            ("pros", "Pro und Contra", "Alle Erkenntnisse mit ihrem Effekt auf Margin."),
             ("imp_k4", "Impact der Variablen · Kreis 7", "±20 % je Variable."),
             ("imp_zh", "Impact der Variablen · ganz Zürich", "±20 % je Variable."),
             ("levers", "Was maximieren", "Die Hebel nach Wirkung, mit günstiger Richtung."),
             ("scale", "Skaleneffekt", "Kreis 7 gegen ganz Zürich."),
             ("districts", "Alle Kreise einzeln", "Wo CST am meisten Spielraum hat."),
-            ("volume", "Mehr Kunden", "X max über der Teilnahme."),
+            ("volume", "Mehr Kunden", "Margin über der Teilnahme."),
             ("shippers", "Bündelung mehrerer Versender", "Der grösste Hebel und sein grösstes Risiko."),
             ("policy", "Stadtpolitik als Hebel", "Regulierungen und ihr Effekt."),
             ("package", "Massnahmenpaket", "Hebel kombiniert."),
@@ -934,7 +934,7 @@ def write_page(images: dict, k: dict) -> None:
             ("retail_hubs", "Grossverteiler: optimale Hubs", "Standorte, Zuordnung der Filialen und Flächengrenze."),
             ("start", "Ab wann lohnt es sich nicht mehr?", "Kosten je EUP nach Ladebeginn am Distributionshub."),
             ("income", "Was generiert Einkommen?", "Kostenvorsprung zum LKW, Services und Zusatzerträge."),
-            ("volume_total", "Mehr Kunden, mehr Umsatz", "X max pro EUP sinkt, das Jahresbudget steigt."),
+            ("volume_total", "Mehr Kunden, mehr Umsatz", "Margin pro EUP sinkt, das Jahresbudget steigt."),
             ("income_pie", "Einkommensquellen pro Europalette", "Lieferung und Zusatzerträge."),
             *((f"income_pie_{slug(sc)}", f"Einkommensquellen pro Europalette · {sc}", "Einzeln.") for sc in A.SCALES),
             ("revenue_groups", "Umsatz nach Kundengruppe", "Kleinkunden und Grossverteiler, ganz Zürich."),
@@ -965,8 +965,8 @@ def write_page(images: dict, k: dict) -> None:
 <p>Alle Zahlen kommen direkt aus dem Modell (Härkingen → Distributionshub, Vollkosten, Startwerte).
 Details und Begründungen: README.md, alle Werte: KENNZAHLEN.md.</p>
 <div class="hero">
- <div class="tile"><b>{chf(a['x_max'], 0)}</b><span>CHF/EUP X max · Kreis 7</span></div>
- <div class="tile"><b>{chf(b['x_max'], 0)}</b><span>CHF/EUP X max · ganz Zürich</span></div>
+ <div class="tile"><b>{chf(a['x_max'], 0)}</b><span>CHF/EUP Margin · Kreis 7</span></div>
+ <div class="tile"><b>{chf(b['x_max'], 0)}</b><span>CHF/EUP Margin · ganz Zürich</span></div>
  <div class="tile"><b>{chf(b['x_total'], 0)}</b><span>CHF/EUP inkl. Erträgen · ganz Zürich</span></div>
  <div class="tile"><b>{chf(b['x_per_year'] / 1e6, 1)} Mio.</b><span>CHF/Jahr Budget Hauptlauf · ganz Zürich</span></div>
 </div></header>

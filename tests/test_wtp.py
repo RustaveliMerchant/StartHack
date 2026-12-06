@@ -156,7 +156,7 @@ def test_app_updates_wtp_in_all_tabs_without_changing_original_x_max(cst_data):
         return next(item.value for item in app.metric if item.label == label)
 
     original_x = metric("🎯 Max. zulässiger Hauptlauf X")
-    original_total = metric("X max inkl. Mehrerlös")
+    original_total = metric("Margin inkl. Mehrerlös")
     original_benefit = metric("Empfänger-Nutzen CHF/EUP")
     original_revenue = float(metric("Mehrerlös CHF/EUP"))
     app.slider(key="p_wtp_A_window_acceptance").set_value(0)
@@ -164,7 +164,7 @@ def test_app_updates_wtp_in_all_tabs_without_changing_original_x_max(cst_data):
     app.run()
     assert not app.exception
     assert float(metric("Mehrerlös CHF/EUP")) < original_revenue
-    assert metric("X max inkl. Mehrerlös") != original_total
+    assert metric("Margin inkl. Mehrerlös") != original_total
     assert metric("🎯 Max. zulässiger Hauptlauf X") == original_x
     assert metric("Empfänger-Nutzen CHF/EUP") == original_benefit
 
@@ -173,4 +173,4 @@ def test_app_updates_wtp_in_all_tabs_without_changing_original_x_max(cst_data):
     app.select_slider(key="p_ops_start").set_value(6.25)
     app.run()
     assert not app.exception
-    assert metric("X max inkl. Mehrerlös") == "nicht lieferfähig"
+    assert metric("Margin inkl. Mehrerlös") == "nicht lieferfähig"

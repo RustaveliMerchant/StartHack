@@ -1,4 +1,4 @@
-"""Additional revenue streams: hand calculations, single counting, undefined X max."""
+"""Additional revenue streams: hand calculations, single counting, undefined Margin."""
 
 from dataclasses import replace
 from types import SimpleNamespace
@@ -127,7 +127,7 @@ def test_totals_count_each_source_once(scenario):
     q = dict(p, rev_return_share=0, rev_empties_share=0, rev_area_occupancy=0)
     assert aggregate(build_matrix(CST, q, scenario.ships), scenario.x_max).revenue_chf_eup == pytest.approx(
         wtp.revenue_chf_eup)
-    # X max itself stays the cost difference.
+    # Margin itself stays the cost difference.
     assert scenario.x_max == pytest.approx(scenario.road.per_eup - scenario.hub.per_eup)
 
 

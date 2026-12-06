@@ -8,16 +8,16 @@ Release-Übersicht für `prototype/v1.4.0`. Basis ist `prototype/v1.3.0` (= Team
 |---|---|---|
 | `feat/independent-road` | Strassen- und CST-Kette rechnen unabhängig voneinander. Jeder Parameter gehört zu genau einer Kette: geteilt, Strasse oder CST (`cst/chains.py`). Liest eine Kette einen Wert der anderen, gibt es einen `CouplingError`. Der LKW fährt zu seiner eigenen Abfahrtszeit. Stoppzeit, Stadtgeschwindigkeit, Umwegfaktor, k und Van-Kapazität gibt es für die Strasse separat. | Commit `6cb4b4a` |
 | `feat/legal-breaks` | Gesetzliche Pausen nach ARV 1 Art. 8 und ArG Art. 15 verlängern jede Fahrzeugschicht. Muss eine Pause ins Lieferfenster fallen, verkürzt sie die nutzbare Fensterzeit. Pausenstunden werden zum Fahrzeugsatz verrechnet. LKW fahren höchstens 9 h (ARV 1 Art. 5). | Commit `24a8751` |
-| `feat/wtp-matrix` | Matrix der Zahlungsbereitschaft: Versender und Empfänger × enge Zeitfenster, emissionsfreie Lieferung, Nacht-/Frühlieferung und Verzicht auf Lager. Jede Zelle hat eine Evidenzstufe. Neue Kennzahl «X max inkl. Mehrerlös», dazu Sensitivität, Interviewfragen und CSV-Export. | [v1.3-zahlungsbereitschaft.md](v1.3-zahlungsbereitschaft.md) |
+| `feat/wtp-matrix` | Matrix der Zahlungsbereitschaft: Versender und Empfänger × enge Zeitfenster, emissionsfreie Lieferung, Nacht-/Frühlieferung und Verzicht auf Lager. Jede Zelle hat eine Evidenzstufe. Neue Kennzahl «Margin inkl. Mehrerlös», dazu Sensitivität, Interviewfragen und CSV-Export. | [v1.3-zahlungsbereitschaft.md](v1.3-zahlungsbereitschaft.md) |
 
 ## Kennzahlen im Standardfall
 
 Härkingen → Kreis 4, Vollkosten, laut den Commit-Notizen der beiden Branches:
 
-- Mit unabhängiger Strassenkette: X max = 95,88 CHF/EUP.
-- Mit gesetzlichen Pausen: X max = **96,26 CHF/EUP**.
+- Mit unabhängiger Strassenkette: Margin = 95,88 CHF/EUP.
+- Mit gesetzlichen Pausen: Margin = **96,26 CHF/EUP**.
 
-«X max inkl. Mehrerlös» zeigt zusätzlich den gewichteten Aufpreis, den die Versender zahlen. Dieser Wert stützt sich auf markierte Annahmen, bis Interviews ihn bestätigen.
+«Margin inkl. Mehrerlös» zeigt zusätzlich den gewichteten Aufpreis, den die Versender zahlen. Dieser Wert stützt sich auf markierte Annahmen, bis Interviews ihn bestätigen.
 
 ## Integration
 

@@ -18,7 +18,7 @@ Grundlage ist Prototyp v1.6.0 mit Startwerten: Härkingen → Distributionshub (
 
 ## 1. Die Kernaussage
 
-**X max = Kosten Strasse − Kosten CST-Kette ohne Hauptlauf.** X max ist der Betrag pro EUP, den Hauptlauf und Funicular kosten dürfen, damit CST für den Versender nicht teurer ist als der LKW.
+**Margin = Kosten Strasse − Kosten CST-Kette ohne Hauptlauf.** Margin ist der Betrag pro EUP, den Hauptlauf und Funicular kosten dürfen, damit CST für den Versender nicht teurer ist als der LKW.
 
 ![KPIs](img/01_kpis.png)
 
@@ -26,10 +26,10 @@ Grundlage ist Prototyp v1.6.0 mit Startwerten: Härkingen → Distributionshub (
 |---|---:|---:|
 | Strasse (heute, LKW direkt) | 137 CHF/EUP | 165 CHF/EUP |
 | CST-Kette ohne Hauptlauf | 51 CHF/EUP | 55 CHF/EUP |
-| **X max** | **86 CHF/EUP** | **110 CHF/EUP** |
+| **Margin** | **86 CHF/EUP** | **110 CHF/EUP** |
 | + Zahlungsbereitschaft (Zeitfenster, emissionsfrei …) | +6 | +6 |
 | + Zusatzerträge (Retouren, Leergut, Fläche) | +4 | +4 |
-| **X max inkl. Erträgen** | **96 CHF/EUP** | **119 CHF/EUP** |
+| **Margin inkl. Erträgen** | **96 CHF/EUP** | **119 CHF/EUP** |
 | Budget für den Hauptlauf pro Jahr | 1,2 Mio. CHF | 9,9 Mio. CHF |
 | Weniger schwere LKW-Fahrten im Gebiet | 11 pro Tag | 76 pro Tag |
 | CO₂e im Betrieb (Stadtverkehr) | −1,6 t pro Tag | −12,9 t pro Tag |
@@ -51,7 +51,7 @@ Grundlage ist Prototyp v1.6.0 mit Startwerten: Härkingen → Distributionshub (
 
 Jede Zeile ändert genau eine Sache gegenüber den Startwerten. Balken = Kreis 4, Raute = ganz Zürich.
 
-### Was für CST spricht (X max steigt)
+### Was für CST spricht (Margin steigt)
 
 | Erkenntnis | ΔX Kreis 4 | ΔX Zürich | Warum |
 |---|---:|---:|---|
@@ -65,7 +65,7 @@ Jede Zeile ändert genau eine Sache gegenüber den Startwerten. Balken = Kreis 4
 | Marktpreise statt Vollkosten | +6 | +7 | Marktpreise für Umschlag und Fläche liegen unter den Vollkosten. |
 | Günstige Hubfläche / Neubau | +1 | +1 | Fläche ist ein kleiner Posten. |
 
-### Was gegen CST spricht (X max sinkt)
+### Was gegen CST spricht (Margin sinkt)
 
 | Erkenntnis | ΔX Kreis 4 | ΔX Zürich | Warum |
 |---|---:|---:|---|
@@ -88,7 +88,7 @@ Jede Zeile ändert genau eine Sache gegenüber den Startwerten. Balken = Kreis 4
 
 Jede Zahl ±20 %, Rest bei den Startwerten. Das Ergebnis lässt sich in drei Gruppen teilen:
 
-1. **Umfeld der Strasse (sehr stark, nicht steuerbar):** Tempo auf der Autobahn, Stau, Stoppzeit LKW. Diese drei bestimmen X max mehr als alles andere. Daraus folgt: **CST lebt vom Stau und von engen Zeitfenstern.** Wird der LKW schneller, schrumpft der Vorteil.
+1. **Umfeld der Strasse (sehr stark, nicht steuerbar):** Tempo auf der Autobahn, Stau, Stoppzeit LKW. Diese drei bestimmen Margin mehr als alles andere. Daraus folgt: **CST lebt vom Stau und von engen Zeitfenstern.** Wird der LKW schneller, schrumpft der Vorteil.
 2. **Mengen pro Kunde (mittel):** Paletten pro Laden oder Restaurant. Grosse Mengen pro Stopp helfen dem LKW.
 3. **CST-Betrieb (klein bis mittel, steuerbar):** Stoppzeit letzte Meile, Beladen am Hub, Fahrzeugkapazität. Umschlagkosten, Miete und Löhne sind jeweils unter 1 CHF/EUP. **Die Hubkosten sind nicht das Problem.**
 
@@ -120,7 +120,7 @@ Kurz: **Maximiert werden müssen die Fahrzeit, die der LKW einspart, und die Exk
 | EUP/Tag | 53 | 348 | ×6,6 |
 | Strasse CHF/EUP | 137 | 165 | +20 % |
 | CST-Kette CHF/EUP | 51 | 55 | +8 % |
-| **X max** | **86** | **110** | **+27 %** |
+| **Margin** | **86** | **110** | **+27 %** |
 | Budget Hauptlauf pro Jahr | 1,2 Mio. | 9,9 Mio. | ×8,4 |
 | Touren LKW / CST pro Tag | 11 / 21 | 76 / 131 | |
 
@@ -130,7 +130,7 @@ Kurz: **Maximiert werden müssen die Fahrzeit, die der LKW einspart, und die Exk
 
 ![Kreise](img/06_kreise.png)
 
-| Kreis | Kunden | EUP/Tag | Strasse | CST | X max |
+| Kreis | Kunden | EUP/Tag | Strasse | CST | Margin |
 |---:|---:|---:|---:|---:|---:|
 | 7 | 18 | 16 | 232 | 96 | **137** |
 | 2 | 34 | 25 | 191 | 66 | 125 |
@@ -154,9 +154,9 @@ Kurz: **Maximiert werden müssen die Fahrzeit, die der LKW einspart, und die Exk
 | Teilnahme Läden und Restaurants | 10 % | 30 % | 60 % | 100 % |
 |---|---:|---:|---:|---:|
 | Kreis 4: EUP/Tag | 10 | 36 | 76 | 117 |
-| Kreis 4: X max | 83 | 83 | 80 | 79 |
+| Kreis 4: Margin | 83 | 83 | 80 | 79 |
 | Ganz Zürich: EUP/Tag | 79 | 238 | 483 | 803 |
-| Ganz Zürich: X max | 130 | 106 | 99 | 93 |
+| Ganz Zürich: Margin | 130 | 106 | 99 | 93 |
 
 **Ehrliche Erkenntnis:** Mehr Kunden helfen beiden Ketten, **dem LKW aber stärker.** Er fährt dann dichtere Touren. X pro EUP sinkt also mit der Teilnahme, das Jahresbudget (X × Menge) wächst aber stark: Für ganz Zürich bei 100 % Teilnahme etwa 93 × 803 × Betriebstage. Pro EUP ist CST in dünnen Märkten am stärksten, in Franken pro Jahr in dichten.
 
@@ -234,12 +234,12 @@ Die Kleinkunden in ganz Zürich bringen rund 350 EUP pro Tag; das Funicular kann
 | Paletten pro Liefertag | 348 | **2'797** (× 8) |
 | Strasse (LKW direkt) | 165 CHF/EUP | 48 CHF/EUP |
 | CST-Kette ohne Hauptlauf | 55 CHF/EUP | 26 CHF/EUP |
-| **X max** | **110 CHF/EUP** | **22 CHF/EUP** |
+| **Margin** | **110 CHF/EUP** | **22 CHF/EUP** |
 | Budget Hauptlauf pro Liefertag | ~38'000 CHF | **~62'000 CHF** |
 
 - **Bedarf top-down:** 448'664 Einwohner × 1.1 (Pendler, Touristen) × 2.0 kg/Tag × 85 % Marktanteil ÷ 350 kg/EUP × 7/6 Liefertage. Verteilt nach Ladenformat; ein Supermarkt erhält ~17 EUP/Tag.
 - **Wenig Marge, viel Menge.** Volle Ladungen sind per LKW schon effizient, deshalb nur ~22 CHF/EUP Spielraum. Durch die Menge ist das Budget für den Hauptlauf trotzdem grösser als bei den Kleinkunden.
-- **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, X max 20.4), max. 4'000 m² → 4 Hubs (X max 19.3).
+- **Ein zentraler Hub reicht** (Kreis 4 Lagerstrasse, ~10'700 m², 169 E-LKW). Ist so viel Fläche nicht verfügbar: max. 6'000 m² → 2 Hubs (Binz + Hardturm, Margin 20.4), max. 4'000 m² → 4 Hubs (Margin 19.3).
 - **Pitch-Satz:** «Mit den Grossverteilern füllen wir das Funicular: achtmal mehr Paletten und das grösste Budget für den Hauptlauf, auch wenn die Marge pro Palette klein ist.»
 
 ## 10. Ab wann lohnt es sich nicht mehr? Startzeit am Hub
@@ -272,7 +272,7 @@ Annahme: Die Versender zahlen den Preis, den der LKW heute kostet, plus Aufpreis
 | Quelle | Kreis 4 | Ganz Zürich | Mio. CHF/Jahr (Zürich) |
 |---|---:|---:|---:|
 | Deckt die CST-Kette (letzte Meile, Hub, Umschlag) | 51 | 55 | – |
-| **Kostenvorsprung zum LKW (X max)** | **86** | **110** | **9,9** |
+| **Kostenvorsprung zum LKW (Margin)** | **86** | **110** | **9,9** |
 | Service: enge Zeitfenster | 5,2 | 5,0 | 0,5 (alle Services) |
 | Service: Nacht-/Frühlieferung | 0,9 | 0,9 | |
 | Service: kein Lager in der Stadt | 0,05 | 0,05 | |
@@ -310,13 +310,13 @@ Die Lieferung bringt fast 98 % des Einkommens. Die Zusatzerträge machen 2–3 %
 | Ganz Zürich, Teilnahme | 10 % | 30 % | 60 % | 100 % |
 |---|---:|---:|---:|---:|
 | EUP/Tag | 79 | 238 | 483 | 803 |
-| X max CHF/EUP | 130 | 106 | 99 | 93 |
+| Margin CHF/EUP | 130 | 106 | 99 | 93 |
 | Umsatz zum LKW-Preis, Mio. CHF/Jahr | 4,1 | 10,4 | 19,4 | 30,7 |
 | **Budget Hauptlauf, Mio. CHF/Jahr** | **2,7** | **6,6** | **12,4** | **19,4** |
 
-- **X max pro EUP sinkt** von 130 auf 93 CHF, weil auch der LKW mit mehr Kunden dichtere Touren fährt (Kapitel 6).
+- **Margin pro EUP sinkt** von 130 auf 93 CHF, weil auch der LKW mit mehr Kunden dichtere Touren fährt (Kapitel 6).
 - **Umsatz und Budget steigen trotzdem fast linear:** von 10 auf 100 % Teilnahme verzehnfacht sich die Menge, das Budget für den Hauptlauf wächst um das Siebenfache auf 19 Mio. CHF pro Jahr.
-- **In Kreis 4** bleibt X max zwischen 76 und 89 CHF/EUP, das Budget steigt von 0,2 auf 2,4 Mio. CHF/Jahr.
+- **In Kreis 4** bleibt Margin zwischen 76 und 89 CHF/EUP, das Budget steigt von 0,2 auf 2,4 Mio. CHF/Jahr.
 - **Mit den Grossverteilern** (Kapitel 9): Kleinkunden 9,9 Mio. + Grossverteiler 16,3 Mio. = **26 Mio. CHF pro Jahr**, bei durchschnittlich nur 32 CHF/EUP.
 
 **Pitch-Satz:** «Pro Palette verdienen wir weniger, je mehr wir liefern. Aber jede zusätzliche Palette bringt Geld für den Tunnel.»
@@ -370,7 +370,7 @@ Jede Variable wird über einen weiten Bereich verschoben, alles andere bleibt au
 - **Ein DH für ganz Zürich** braucht 63 Fahrzeuge an einem Standort. Real sind wohl mehrere DH nötig; das senkt die Kosten der letzten Meile, erhöht aber die Fixkosten.
 - **Bündelung:** Ob die Grosshändler auf der Strasse kooperieren würden, ist offen. Das Modell zeigt beide Fälle.
 - **Zahlungsbereitschaft und Zusatzerträge** beruhen auf Annahmen zu Mengen und Akzeptanz (Evidenzstufe «Annahme»).
-- **Grossverteiler:** Volumen top-down geschätzt, Formatgewichte und Fixkosten je Hub sind Annahmen. Die Grossverteiler fahren heute oft 40-t-Sattelzüge; mit der 18-t-Baseline ist X max eher zu hoch.
+- **Grossverteiler:** Volumen top-down geschätzt, Formatgewichte und Fixkosten je Hub sind Annahmen. Die Grossverteiler fahren heute oft 40-t-Sattelzüge; mit der 18-t-Baseline ist Margin eher zu hoch.
 - **Startzeit:** Gerechnet in Viertelstunden; das Frühfenster beim Kunden bleibt 05:00–07:00. Ein späteres Frühfenster verschiebt die Grenze.
 - **Einkommen:** Preis auf heutigem LKW-Niveau angenommen. Senkt CST den Preis, um Kunden zu gewinnen, schrumpft der Kostenvorsprung entsprechend.
 - **Nur Betriebs-CO₂ im Stadtverkehr**, ohne Hauptlauf und ohne Bau.

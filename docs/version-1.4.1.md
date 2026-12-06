@@ -9,7 +9,7 @@ Patch-Release auf Basis von [version-1.4.0.md](version-1.4.0.md). Neu ist der Br
 
 ## Kennzahlen (Härkingen, Vollkosten, Standardregler)
 
-| Liefergebiet | Strasse CHF/EUP | Hub CHF/EUP | X max CHF/EUP |
+| Liefergebiet | Strasse CHF/EUP | Hub CHF/EUP | Margin CHF/EUP |
 |---|---:|---:|---:|
 | Kreis 4 (Standard) | 148,75 | 52,49 | 96,26 |
 | Kreise 3 + 5 | 170,25 | 55,85 | 114,39 |

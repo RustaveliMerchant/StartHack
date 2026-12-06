@@ -18,7 +18,7 @@ EVIDENCE_BADGES = {"CST-Daten": "◆ CST-Daten", "abgeleitet": "◈ abgeleitet",
 
 def _waterfall(x_max: float, wtp: float, extras: float) -> go.Figure:
     fig = go.Figure(go.Waterfall(
-        x=["X max", "+ Zahlungsbereitschaft", "+ Zusatzerträge", "X max inkl. Mehrerlös und Zusatzerträgen"],
+        x=["Margin", "+ Zahlungsbereitschaft", "+ Zusatzerträge", "Margin inkl. Mehrerlös und Zusatzerträgen"],
         y=[x_max, wtp, extras, 0], measure=["absolute", "relative", "relative", "total"],
         text=[f"{v:.2f}" for v in (x_max, wtp, extras, x_max + wtp + extras)], textposition="outside",
         connector={"line": {"color": "#999"}},
@@ -41,7 +41,7 @@ def render_revenue_tab(p: dict, cst: CSTData, scenario: ScenarioResult, shipment
               help=f"{result.net_chf_day:,.0f} CHF/Tag über {result.eup_day:.1f} EUP/Tag der Hub-Kette.")
     c2.metric("Mehrerlös Zahlungsbereitschaft", f"CHF {wtp.revenue_chf_eup:.2f}/EUP",
               help="Mehrerlös der Versender aus dem Tab Zahlungsbereitschaft.")
-    c3.metric("X max inkl. Mehrerlös und Zusatzerträgen", "nicht lieferfähig" if total is None
+    c3.metric("Margin inkl. Mehrerlös und Zusatzerträgen", "nicht lieferfähig" if total is None
               else f"CHF {total:.2f}/EUP")
     st.caption("Netto = Ertrag minus Zusatzkosten, die nicht schon in der Hub-Kette stecken. Jede Quelle zählt "
                "einmal: Die Zusatzerträge sind andere Leistungen als die Aufpreise der Zahlungsbereitschaft. "
@@ -61,9 +61,9 @@ def render_revenue_tab(p: dict, cst: CSTData, scenario: ScenarioResult, shipment
     st.dataframe(table, hide_index=True, width="stretch", column_config=money)
 
     if total is None:
-        st.info("Mindestens eine Kette ist nicht lieferfähig: X max und die erweiterten Werte sind nicht definiert.")
+        st.info("Mindestens eine Kette ist nicht lieferfähig: Margin und die erweiterten Werte sind nicht definiert.")
     else:
-        st.subheader("Von X max zu X max inkl. Mehrerlös und Zusatzerträgen")
+        st.subheader("Von Margin zu Margin inkl. Mehrerlös und Zusatzerträgen")
         st.plotly_chart(_waterfall(x_max, wtp.revenue_chf_eup, result.net_chf_eup), width="stretch")
 
     with st.expander("Eingangswerte und Evidenz", expanded=False):

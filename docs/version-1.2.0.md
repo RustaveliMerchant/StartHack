@@ -15,14 +15,14 @@ Release-Übersicht für `prototype/v1.2.0`. Die Theorie, Formeln und Grenzen jed
 
 ## Kernformeln
 
-- Preisdeckel des Hauptlaufs: `X_max = c_Strasse − c_Hub` pro EUP. Ist eine Kette nicht lieferfähig, gibt es keinen Wert.
+- Preisdeckel des Hauptlaufs: `Margin = c_Strasse − c_Hub` pro EUP. Ist eine Kette nicht lieferfähig, gibt es keinen Wert.
 - Gemeinsame Zeitachse: Beide Ketten starten zur Bereitstellung am Konsolidierungshub (`kh_ready_h`, Standard 02:30, konservativ). Die Strasse wartet `road_dep_wait` auf Bündelung und braucht dazu ihre Ladezeit. Die CST-Kette braucht Förderung, Umladen und Puffer.
 - Umwegfaktor (gemessen) = Σ Strassen-km / Σ Luftlinien-km über dieselben Paare.
-- Warenweitergabe: `Δ X_max = (Kurierkosten pro Tag − Hub-Transferkosten pro Tag) / Hauptlauf-EUP pro Tag`.
+- Warenweitergabe: `Δ Margin = (Kurierkosten pro Tag − Hub-Transferkosten pro Tag) / Hauptlauf-EUP pro Tag`.
 
 ## Standardwert und Sensitivität
 
-Härkingen → Lagerstrasse, Kreis 4, Vollkosten. Ohne Warenweitergabe beträgt X max **89,88 CHF/EUP**. Mit Strassendistanzen aus OSRM verschiebt sich der Wert je nach Umwegfaktor.
+Härkingen → Lagerstrasse, Kreis 4, Vollkosten. Ohne Warenweitergabe beträgt Margin **89,88 CHF/EUP**. Mit Strassendistanzen aus OSRM verschiebt sich der Wert je nach Umwegfaktor.
 
 Die Bereitstellungszeit am Konsolidierungshub wirkt am stärksten: 02:30 → 89,88, 02:45 → 111,21 und 03:00 → 160,81 CHF/EUP. Sie ist deshalb ein Regler mit der Quelle «Annahme» und steht im Tornado-Diagramm. Die Auditfälle stehen in [version-1.0.1.md](version-1.0.1.md#vergleich-der-auditfälle).
 
