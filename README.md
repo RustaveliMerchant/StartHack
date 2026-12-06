@@ -172,7 +172,7 @@ python -m pitch.build_pitch   # 📊 pitch charts and key figures
 
 ## 🖥️ The app
 
-The app interface is in English.
+The app interface is English.
 
 | Tab | What it shows |
 |---|---|
