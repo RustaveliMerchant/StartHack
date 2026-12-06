@@ -7,8 +7,8 @@
    "eup_day": 15.6,
    "road": 232.224,
    "hub": 95.841,
-   "x_max": 136.382,
-   "road_day": 3622.691,
+   "x_max": 136.383,
+   "road_day": 3622.692,
    "hub_day": 1495.124,
    "wtp": 4.982,
    "extras": 6.545,
@@ -36,7 +36,7 @@
     "Off-Hours-Zuschlag DH-Personal": 1.41,
     "Hubfläche": 12.191
    },
-   "x_per_year": 553167.393
+   "x_per_year": 553167.51
   },
   "Ganz Zürich": {
    "dh": "Kreis 4 – Lagerstrasse / Gleisfeld",
@@ -46,7 +46,7 @@
    "road": 165.012,
    "hub": 55.707,
    "x_max": 109.305,
-   "road_day": 57424.08,
+   "road_day": 57424.082,
    "hub_day": 19386.084,
    "wtp": 5.956,
    "extras": 3.709,
@@ -57,7 +57,7 @@
    "hub_km": 531.241,
    "road_km": 424.51,
    "hub_co2": 2.258,
-   "road_co2": 12948.452,
+   "road_co2": 12948.453,
    "hub_lead": 5.34,
    "road_lead": 5.599,
    "hub_vehicles": 63,
@@ -74,7 +74,7 @@
     "Off-Hours-Zuschlag DH-Personal": 0.908,
     "Hubfläche": 5.859
    },
-   "x_per_year": 9889879.0
+   "x_per_year": 9889879.487
   }
  },
  "elasticities": {
@@ -84,140 +84,140 @@
     "label": "Paletten je Restaurant",
     "low": 143.136,
     "high": 130.225,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "eup_grocer",
     "label": "Paletten je Laden",
     "low": 167.448,
     "high": 111.761,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "share_restaurants",
     "label": "Teilnahme Restaurants",
     "low": 136.746,
     "high": 130.804,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "share_grocers",
     "label": "Teilnahme Läden",
     "low": 140.447,
     "high": 124.576,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "overlap",
     "label": "Doppelkunden (beide Grosshändler)",
     "low": 136.053,
-    "high": 136.382,
-    "base": 136.382
+    "high": 136.383,
+    "base": 136.383
    },
    {
     "key": "road_fill",
     "label": "Auslastung LKW (geteilte Anfahrt)",
-    "low": 136.382,
-    "high": 136.382,
-    "base": 136.382
+    "low": 136.383,
+    "high": 136.383,
+    "base": 136.383
    },
    {
     "key": "v_motorway",
     "label": "Tempo LKW Autobahn",
-    "low": 269.365,
+    "low": 269.366,
     "high": 94.31,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "road_detour",
     "label": "Umwegfaktor Strasse",
-    "low": 136.382,
-    "high": 136.382,
-    "base": 136.382
+    "low": 136.383,
+    "high": 136.383,
+    "base": 136.383
    },
    {
     "key": "congestion_factor",
     "label": "Stau Zufahrt",
-    "low": 136.382,
+    "low": 136.383,
     "high": 230.644,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "road_stop_time_min",
     "label": "Stoppzeit LKW",
     "low": 109.761,
     "high": 164.376,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "stop_time_min",
     "label": "Stoppzeit letzte Meile",
     "low": 140.143,
     "high": 132.622,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "road_v_city",
     "label": "Stadttempo LKW",
     "low": 154.929,
-    "high": 124.937,
-    "base": 136.382
+    "high": 124.938,
+    "base": 136.383
    },
    {
     "key": "v_city",
     "label": "Stadttempo letzte Meile",
     "low": 124.271,
     "high": 142.554,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "cap_eup_van",
     "label": "Kapazität E-Lieferwagen",
-    "low": 136.382,
-    "high": 136.382,
-    "base": 136.382
+    "low": 136.383,
+    "high": 136.383,
+    "base": 136.383
    },
    {
     "key": "handling_level",
     "label": "Umschlagkosten (Spanne)",
     "low": 136.855,
     "high": 135.91,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "rent_level",
     "label": "Hubmiete (Spanne)",
     "low": 136.894,
     "high": 135.728,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "m2_per_eup",
     "label": "Fläche je Palette",
     "low": 136.698,
     "high": 136.067,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "wage_year",
     "label": "Lohn Hubpersonal",
     "low": 136.956,
     "high": 135.809,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "key": "dwell_h",
     "label": "Pufferzeit im Hub",
-    "low": 136.382,
-    "high": 136.382,
-    "base": 136.382
+    "low": 136.383,
+    "high": 136.383,
+    "base": 136.383
    },
    {
     "key": "load_time_lm",
     "label": "Beladen am Hub",
     "low": 138.816,
     "high": 133.949,
-    "base": 136.382
+    "base": 136.383
    }
   ],
   "Ganz Zürich": [
@@ -368,62 +368,62 @@
    {
     "label": "Bündelung aus",
     "x": 132.062,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Keine Doppelkunden (Überlappung 0 %)",
     "x": 136.909,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "LKW fährt nur für das Gebiet (keine geteilte Anfahrt)",
     "x": 214.939,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Marktpreise statt Vollkosten",
-    "x": 146.229,
-    "base": 136.382
+    "x": 146.23,
+    "base": 136.383
    },
    {
     "label": "E-LKW 18 t statt E-Lieferwagen",
     "x": 127.986,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "E-Cargo-Bike statt E-Lieferwagen",
     "x": 74.719,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Diesel-Lieferwagen statt E-Lieferwagen",
     "x": 132.101,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "3. Umschlag am Hub",
     "x": 129.98,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Neubau statt Miete",
     "x": 139.275,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Gesetzliche Pausen aus",
-    "x": 136.382,
-    "base": 136.382
+    "x": 136.383,
+    "base": 136.383
    },
    {
     "label": "Strasse bündelt ebenfalls (Kooperation der Grosshändler)",
     "x": 127.496,
-    "base": 136.382
+    "base": 136.383
    },
    {
     "label": "Alle Empfänger akzeptieren ein gemeinsames Fenster",
     "x": 47.854,
-    "base": 136.382
+    "base": 136.383
    }
   ],
   "Ganz Zürich": [
@@ -495,7 +495,7 @@
     "label": "Lieferfenster Innenstadt bis 06:30 (früher Schluss)",
     "why": "Stadt verlangt Anlieferung vor dem Morgenverkehr",
     "x": null,
-    "base": 136.382,
+    "base": 136.383,
     "road": 53.186,
     "hub": 96.947
    },
@@ -503,15 +503,15 @@
     "label": "Zufahrtsverbot > 3,5 t im Quartier (LKW muss Lieferwagen nehmen)",
     "why": "Verkehrsberuhigte Quartiere, Begegnungszonen",
     "x": 97.913,
-    "base": 136.382,
+    "base": 136.383,
     "road": 193.754,
     "hub": 95.841
    },
    {
     "label": "Mehr Stau auf der Zufahrt (+30 %)",
     "why": "Kapazitätsabbau / Temporeduktion auf Hauptachsen",
-    "x": 319.39,
-    "base": 136.382,
+    "x": 319.391,
+    "base": 136.383,
     "road": 415.232,
     "hub": 95.841
    },
@@ -519,7 +519,7 @@
     "label": "Mobility Pricing / höhere LSVA: Diesel-LKW +20 % je km",
     "why": "Fahrleistungsabhängige Abgabe für schwere Diesel-LKW",
     "x": 150.22,
-    "base": 136.382,
+    "base": 136.383,
     "road": 246.061,
     "hub": 95.841
    },
@@ -527,7 +527,7 @@
     "label": "Reservierte Ladezonen für E-Lieferwagen (Stopp −3 min)",
     "why": "Stadt reserviert Ladezonen für emissionsfreie Fahrzeuge",
     "x": 142.024,
-    "base": 136.382,
+    "base": 136.383,
     "road": 232.224,
     "hub": 90.2
    },
@@ -535,7 +535,7 @@
     "label": "Parkplatzsuche LKW (+3 min je Stopp)",
     "why": "Abbau von Parkplätzen und Ladezonen für schwere Fahrzeuge",
     "x": 177.669,
-    "base": 136.382,
+    "base": 136.383,
     "road": 273.51,
     "hub": 95.841
    },
@@ -543,15 +543,15 @@
     "label": "Stadt stellt Hubfläche günstig bereit (Miete am unteren Rand)",
     "why": "Areal der Stadt oder der SBB, z. B. ehemaliger Güterbahnhof",
     "x": 138.464,
-    "base": 136.382,
+    "base": 136.383,
     "road": 232.224,
     "hub": 93.76
    },
    {
     "label": "Frühfenster ab 04:00 für leise E-Fahrzeuge",
     "why": "Nachtzustellung für emissionsfreie Fahrzeuge erlauben",
-    "x": 136.382,
-    "base": 136.382,
+    "x": 136.383,
+    "base": 136.383,
     "road": 232.224,
     "hub": 95.841
    },
@@ -559,7 +559,7 @@
     "label": "Risiko: Nachtfahrverbot gelockert, LKW fährt ab 04:00",
     "why": "Lockerung für schwere LKW senkt den CST-Vorteil",
     "x": 54.363,
-    "base": 136.382,
+    "base": 136.383,
     "road": 150.205,
     "hub": 95.841
    }
@@ -643,7 +643,7 @@
   "Kreis 7": [
    {
     "label": "Heute (Startwerte)",
-    "x": 136.382
+    "x": 136.383
    },
    {
     "label": "Ladezonen für E-Lieferwagen",
@@ -717,7 +717,7 @@
    {
     "n": 4,
     "eup_day": 62.4,
-    "x_separate": 161.595,
+    "x_separate": 161.596,
     "x_pooled": 16.199,
     "hub": 61.742,
     "road_separate": 223.337,
@@ -930,7 +930,7 @@
    "hub_vehicles": 10,
    "stops": 86,
    "funicular_share": 0.001,
-   "x_per_year": 1053698.282
+   "x_per_year": 1053698.428
   },
   {
    "district": 2,
@@ -958,7 +958,7 @@
    "hub_vehicles": 8,
    "stops": 35,
    "funicular_share": 0.001,
-   "x_per_year": 818011.655
+   "x_per_year": 818011.727
   },
   {
    "district": 3,
@@ -986,7 +986,7 @@
    "hub_vehicles": 8,
    "stops": 55,
    "funicular_share": 0.001,
-   "x_per_year": 908066.205
+   "x_per_year": 908066.231
   },
   {
    "district": 4,
@@ -1025,7 +1025,7 @@
    "road": 137.54,
    "hub": 55.064,
    "x_max": 82.475,
-   "road_day": 4731.36,
+   "road_day": 4731.361,
    "hub_day": 1894.215,
    "wtp": 6.014,
    "extras": 3.098,
@@ -1042,7 +1042,7 @@
    "hub_vehicles": 7,
    "stops": 53,
    "funicular_share": 0.001,
-   "x_per_year": 737657.802
+   "x_per_year": 737657.865
   },
   {
    "district": 6,
@@ -1080,8 +1080,8 @@
    "eup_day": 15.6,
    "road": 232.224,
    "hub": 95.841,
-   "x_max": 136.382,
-   "road_day": 3622.691,
+   "x_max": 136.383,
+   "road_day": 3622.692,
    "hub_day": 1495.124,
    "wtp": 4.982,
    "extras": 6.545,
@@ -1098,7 +1098,7 @@
    "hub_vehicles": 7,
    "stops": 20,
    "funicular_share": 0.0,
-   "x_per_year": 553167.393
+   "x_per_year": 553167.51
   },
   {
    "district": 8,
@@ -1126,7 +1126,7 @@
    "hub_vehicles": 10,
    "stops": 37,
    "funicular_share": 0.001,
-   "x_per_year": 714706.192
+   "x_per_year": 714706.269
   },
   {
    "district": 9,
@@ -1137,7 +1137,7 @@
    "road": 162.145,
    "hub": 60.917,
    "x_max": 101.228,
-   "road_day": 3242.894,
+   "road_day": 3242.893,
    "hub_day": 1218.332,
    "wtp": 5.912,
    "extras": 4.8,
@@ -1154,7 +1154,7 @@
    "hub_vehicles": 6,
    "stops": 30,
    "funicular_share": 0.001,
-   "x_per_year": 526385.965
+   "x_per_year": 526385.918
   },
   {
    "district": 10,
@@ -1182,7 +1182,7 @@
    "hub_vehicles": 5,
    "stops": 26,
    "funicular_share": 0.0,
-   "x_per_year": 535474.784
+   "x_per_year": 535474.82
   },
   {
    "district": 11,
@@ -1210,7 +1210,7 @@
    "hub_vehicles": 12,
    "stops": 60,
    "funicular_share": 0.001,
-   "x_per_year": 959688.251
+   "x_per_year": 959688.277
   },
   {
    "district": 12,
@@ -1621,7 +1621,7 @@
   "Kreis 7": [
    {
     "t": 3.0,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1629,7 +1629,7 @@
    },
    {
     "t": 3.25,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1637,7 +1637,7 @@
    },
    {
     "t": 3.5,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1645,7 +1645,7 @@
    },
    {
     "t": 3.75,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1653,7 +1653,7 @@
    },
    {
     "t": 4.0,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1661,7 +1661,7 @@
    },
    {
     "t": 4.25,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1669,7 +1669,7 @@
    },
    {
     "t": 4.5,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1677,7 +1677,7 @@
    },
    {
     "t": 4.75,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1685,7 +1685,7 @@
    },
    {
     "t": 5.0,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1693,7 +1693,7 @@
    },
    {
     "t": 5.25,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1701,7 +1701,7 @@
    },
    {
     "t": 5.5,
-    "x_max": 136.382,
+    "x_max": 136.383,
     "road": 232.224,
     "hub": 95.841,
     "feasible": true,
@@ -1898,7 +1898,7 @@
  "income": {
   "Kreis 7": {
    "chain": 95.841,
-   "edge": 136.382,
+   "edge": 136.383,
    "road": 232.224,
    "services": {
     "Enge Zeitfenster": 4.207,
@@ -1946,9 +1946,9 @@
     "x_total": 171.474,
     "road": 301.734,
     "hub": 147.068,
-    "revenue_year": 282422.826,
-    "budget_year": 144767.468,
-    "budget_total_year": 160499.418
+    "revenue_year": 282422.882,
+    "budget_year": 144767.524,
+    "budget_total_year": 160499.476
    },
    {
     "share": 20,
@@ -1957,9 +1957,9 @@
     "x_total": 157.544,
     "road": 276.423,
     "hub": 134.292,
-    "revenue_year": 416845.934,
-    "budget_year": 214334.105,
-    "budget_total_year": 237575.748
+    "revenue_year": 416845.98,
+    "budget_year": 214334.151,
+    "budget_total_year": 237575.795
    },
    {
     "share": 30,
@@ -1968,9 +1968,9 @@
     "x_total": 160.698,
     "road": 258.8,
     "hub": 112.499,
-    "revenue_year": 511387.86,
-    "budget_year": 289089.731,
-    "budget_total_year": 317538.665
+    "revenue_year": 511387.902,
+    "budget_year": 289089.774,
+    "budget_total_year": 317538.709
    },
    {
     "share": 45,
@@ -1979,9 +1979,9 @@
     "x_total": 137.544,
     "road": 218.783,
     "hub": 93.716,
-    "revenue_year": 887382.637,
-    "budget_year": 507268.905,
-    "budget_total_year": 557877.538
+    "revenue_year": 887382.702,
+    "budget_year": 507268.97,
+    "budget_total_year": 557877.605
    },
    {
     "share": 60,
@@ -1990,9 +1990,9 @@
     "x_total": 129.113,
     "road": 205.905,
     "hub": 90.547,
-    "revenue_year": 1220606.933,
-    "budget_year": 683842.218,
-    "budget_total_year": 765379.795
+    "revenue_year": 1220607.065,
+    "budget_year": 683842.35,
+    "budget_total_year": 765379.93
    },
    {
     "share": 80,
@@ -2001,9 +2001,9 @@
     "x_total": 118.913,
     "road": 189.108,
     "hub": 83.477,
-    "revenue_year": 1642210.005,
-    "budget_year": 917299.349,
-    "budget_total_year": 1032639.923
+    "revenue_year": 1642210.786,
+    "budget_year": 917300.129,
+    "budget_total_year": 1032640.728
    },
    {
     "share": 100,
@@ -2012,9 +2012,9 @@
     "x_total": 115.234,
     "road": 187.843,
     "hub": 85.362,
-    "revenue_year": 2080548.299,
-    "budget_year": 1135079.303,
-    "budget_total_year": 1276335.917
+    "revenue_year": 2080549.145,
+    "budget_year": 1135080.149,
+    "budget_total_year": 1276336.788
    }
   ],
   "Ganz Zürich": [
@@ -2025,9 +2025,9 @@
     "x_total": 143.117,
     "road": 198.836,
     "hub": 69.604,
-    "revenue_year": 4084082.73,
-    "budget_year": 2654410.198,
-    "budget_total_year": 2939632.764
+    "revenue_year": 4084082.916,
+    "budget_year": 2654410.384,
+    "budget_total_year": 2939632.956
    },
    {
     "share": 20,
@@ -2036,9 +2036,9 @@
     "x_total": 125.166,
     "road": 177.324,
     "hub": 63.902,
-    "revenue_year": 7238383.94,
-    "budget_year": 4629896.005,
-    "budget_total_year": 5109256.022
+    "revenue_year": 7238384.256,
+    "budget_year": 4629896.321,
+    "budget_total_year": 5109256.348
    },
    {
     "share": 30,
@@ -2047,20 +2047,20 @@
     "x_total": 116.782,
     "road": 167.508,
     "hub": 61.832,
-    "revenue_year": 10365389.095,
-    "budget_year": 6539243.335,
-    "budget_total_year": 7226471.05
+    "revenue_year": 10365389.381,
+    "budget_year": 6539243.622,
+    "budget_total_year": 7226471.346
    },
    {
     "share": 45,
     "eup_day": 369.4,
     "x_max": 99.894,
-    "x_total": 110.622,
+    "x_total": 110.623,
     "road": 156.992,
     "hub": 57.098,
-    "revenue_year": 15078123.344,
-    "budget_year": 9594178.735,
-    "budget_total_year": 10624627.297
+    "revenue_year": 15078123.821,
+    "budget_year": 9594179.211,
+    "budget_total_year": 10624627.789
    },
    {
     "share": 60,
@@ -2069,9 +2069,9 @@
     "x_total": 108.702,
     "road": 154.37,
     "hub": 56.157,
-    "revenue_year": 19377763.603,
-    "budget_year": 12328515.138,
-    "budget_total_year": 13645129.712
+    "revenue_year": 19377764.6,
+    "budget_year": 12328516.135,
+    "budget_total_year": 13645130.742
    },
    {
     "share": 80,
@@ -2080,9 +2080,9 @@
     "x_total": 105.28,
     "road": 150.328,
     "hub": 55.406,
-    "revenue_year": 24803512.295,
-    "budget_year": 15661774.286,
-    "budget_total_year": 17370741.551
+    "revenue_year": 24803513.392,
+    "budget_year": 15661775.382,
+    "budget_total_year": 17370742.683
    },
    {
     "share": 100,
@@ -2091,9 +2091,9 @@
     "x_total": 102.624,
     "road": 147.214,
     "hub": 54.834,
-    "revenue_year": 30743029.435,
-    "budget_year": 19291999.772,
-    "budget_total_year": 21431179.466
+    "revenue_year": 30743030.532,
+    "budget_year": 19292000.869,
+    "budget_total_year": 21431180.598
    }
   ]
  },

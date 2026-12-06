@@ -28,12 +28,14 @@ OUT = Path(__file__).resolve().parent
 IMG = OUT / "img"
 
 # ---------------------------------------------------------------- look
-NAVY, INK, MUTED, GRID = "#0B1F3A", "#1B2B44", "#6B7A90", "#E6EAF0"
-PRO, CON, CST, ROAD, GOLD = "#12A07A", "#E4572E", "#1F6FEB", "#B5651D", "#F2B705"
-SCALE_COLORS = {"Kreis 7": "#1F6FEB", "Ganz Zürich": "#8B5CF6"}
+# Colours from CST_PowerPoint_Template.pptx
+NAVY, INK, MUTED, GRID = "#292D2E", "#292D2E", "#616969", "#DDE5E3"
+PRO, CON, CST, ROAD, GOLD = "#38B7A5", "#A64C38", "#227C70", "#E5826C", "#E5826C"
+LIGHT, TINT, PAPER = "#DDE5E3", "#EAF7F4", "#FAFCFB"
+SCALE_COLORS = {"Kreis 7": "#227C70", "Ganz Zürich": "#E5826C"}
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 11, "axes.edgecolor": GRID, "axes.labelcolor": INK,
+    "font.family": ["Arial", "Liberation Sans", "DejaVu Sans"], "font.size": 11, "axes.edgecolor": GRID, "axes.labelcolor": INK,
     "xtick.color": MUTED, "ytick.color": INK, "axes.titleweight": "bold", "axes.titlesize": 15,
     "axes.titlecolor": NAVY, "axes.spines.top": False, "axes.spines.right": False,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
@@ -139,10 +141,10 @@ def chart_kpis(k: dict) -> str:
         ax.axis("off")
         ax.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0.0,rounding_size=0.04",
                                     transform=ax.transAxes, color=NAVY))
-        ax.text(0.05, 0.88, en(name).upper(), color="#9FB3D1", fontsize=12, weight="bold", transform=ax.transAxes)
+        ax.text(0.05, 0.88, en(name).upper(), color=PRO, fontsize=12, weight="bold", transform=ax.transAxes)
         ax.text(0.05, 0.6, f"{chf(kp['x_max'], 0)}", color="white", fontsize=54, weight="bold",
                 transform=ax.transAxes)
-        ax.text(0.05, 0.5, "CHF/EUP margin for the main run", color="#C9D6EA", fontsize=11,
+        ax.text(0.05, 0.5, "CHF/EUP margin for the main run", color=LIGHT, fontsize=11,
                 transform=ax.transAxes)
         tiles = [
             (f"{chf(kp['x_total'], 0)}", "CHF/EUP incl. surcharges and extra revenue"),
@@ -153,7 +155,7 @@ def chart_kpis(k: dict) -> str:
         for i, (big, small) in enumerate(tiles):
             x, y = 0.05 + (i % 2) * 0.47, 0.3 - (i // 2) * 0.18
             ax.text(x, y, big, color=GOLD, fontsize=18, weight="bold", transform=ax.transAxes)
-            ax.text(x, y - 0.055, small, color="#C9D6EA", fontsize=9, transform=ax.transAxes)
+            ax.text(x, y - 0.055, small, color=LIGHT, fontsize=9, transform=ax.transAxes)
     fig.suptitle("How much may the main run cost for CST to beat the truck?",
                  color=NAVY, fontsize=16, weight="bold", x=0.5, ha="center")
     subtitle(fig, f"Härkingen → distribution hub, full costs, base case. EUP/day: District 7 "
@@ -267,7 +269,7 @@ def chart_districts(rows: list[dict], whole: dict) -> str:
     rows = sorted(rows, key=lambda r: -(r["x_max"] or 0))
     fig, ax = plt.subplots(figsize=(12, 5))
     xs = range(len(rows))
-    ax.bar(xs, [r["x_max"] or 0 for r in rows], color="#94A3B8", zorder=3)
+    ax.bar(xs, [r["x_max"] or 0 for r in rows], color=MUTED, zorder=3)
     for i, r in enumerate(rows):
         ax.text(i, (r["x_max"] or 0) + 2, chf(r["x_max"], 0), ha="center", fontsize=9, color=INK)
     ax.axhline(whole["x_max"], color=SCALE_COLORS["Ganz Zürich"], lw=2.2, ls="--")
@@ -386,7 +388,7 @@ def chart_retail_volume(rt: dict, small: dict) -> str:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [1.1, 1]})
     chains = sorted(rt["chains"].items(), key=lambda kv: -kv[1]["eup"])
     bottom = 0.0
-    palette = ["#1F6FEB", "#F2B705", "#E4572E", "#12A07A", "#8B5CF6", "#B5651D", "#6B7A90", "#0EA5E9", "#94A3B8"]
+    palette = ["#227C70", "#E5826C", "#A64C38", "#38B7A5", "#292D2E", "#616969", "#8FD3C8", "#F0B2A4", "#B9C4C1"]
     ax1.bar(0, small["eup_day"], 0.6, color=SCALE_COLORS["Ganz Zürich"], zorder=3)
     ax1.text(0, small["eup_day"] + 40, f"{chf(small['eup_day'], 0)}", ha="center", weight="bold", color=INK)
     for i, (name, c) in enumerate(chains):
@@ -431,9 +433,9 @@ def chart_retail_hubs(rt: dict) -> str:
     for d in ZURICH_DISTRICTS:
         b = district_boundary(d)
         for ring in (b if isinstance(b[0][0], (list, tuple)) else [b]):
-            ax1.plot([q[1] for q in ring], [q[0] for q in ring], color="#B8C2D0", lw=0.8, zorder=1)
+            ax1.plot([q[1] for q in ring], [q[0] for q in ring], color="#B9C4C1", lw=0.8, zorder=1)
     hub_names = [h[2] for h in rt["hub_points"]]
-    colors = dict(zip(hub_names, (CST, CON, PRO, "#8B5CF6")))
+    colors = dict(zip(hub_names, (CST, ROAD, PRO, CON)))
     for lon, lat, e, hub in rt["points"]:
         ax1.scatter(lon, lat, s=8 + 9 * e, color=colors[hub], alpha=0.55, edgecolor="white", lw=0.4, zorder=3)
     for lon, lat, name, e in rt["hub_points"]:
@@ -451,7 +453,7 @@ def chart_retail_hubs(rt: dict) -> str:
                   loc="center")
     lims = rt["limits"]
     xs = range(len(lims))
-    ax2.bar(xs, [lim["x_max"] or 0 for lim in lims], color=[CST, "#5B8FEF", "#9DBBF5"][:len(lims)], zorder=3)
+    ax2.bar(xs, [lim["x_max"] or 0 for lim in lims], color=[CST, PRO, "#8FD3C8"][:len(lims)], zorder=3)
     for i, lim in enumerate(lims):
         n = len(lim["hubs"])
         ax2.text(i, (lim["x_max"] or 0) + 0.4, f"{chf(lim['x_max'], 1)}\n{n} Hub{'s' if n > 1 else ''}",
@@ -514,9 +516,9 @@ def chart_start_time(curves: dict, base_t: float) -> str:
 
 
 INCOME_COLORS = {
-    "Enge Zeitfenster": "#12A07A", "Emissionsfreie Lieferung": "#34C39A", "Nacht-/Frühlieferung (vor 07:00)": "#5FD6B2",
-    "Verzicht auf Lager in der Stadt": "#9BE6CF", "Retouren": "#F2B705", "Leergut- und Ladungsträgermanagement": "#F7CF4D",
-    "Vermietung von Hubflächen": "#FBE39A", "Dienstleistungen für Gemeinden": "#FDF1CC",
+    "Enge Zeitfenster": "#227C70", "Emissionsfreie Lieferung": "#38B7A5", "Nacht-/Frühlieferung (vor 07:00)": "#8FD3C8",
+    "Verzicht auf Lager in der Stadt": "#C9EBE5", "Retouren": "#A64C38", "Leergut- und Ladungsträgermanagement": "#E5826C",
+    "Vermietung von Hubflächen": "#F0B2A4", "Dienstleistungen für Gemeinden": "#F8DAD3",
 }
 
 
@@ -526,7 +528,7 @@ def chart_income(inc: dict) -> str:
     for y, scale in enumerate(names):
         d = inc[scale]
         left = 0.0
-        parts = [("Covers the CST chain", d["chain"], "#CBD5E1"), ("Cost edge over the truck (margin)", d["edge"], NAVY)]
+        parts = [("Covers the CST chain", d["chain"], LIGHT), ("Cost edge over the truck (margin)", d["edge"], NAVY)]
         parts += [(k, v, INCOME_COLORS[k]) for k, v in d["services"].items()]
         parts += [(k, v, INCOME_COLORS[k]) for k, v in d["extras"].items()]
         for label, v, color in parts:
@@ -582,7 +584,7 @@ def chart_volume_total(vt: dict, base: dict, rt: dict | None) -> str:
     fig, axes = plt.subplots(1, ncols, figsize=(16, 5.6), gridspec_kw={"width_ratios": [1, 1, 0.9][:ncols]})
     for ax, (scale, rows) in zip(axes, vt.items()):
         xs = range(len(rows))
-        ax.bar(xs, [r["revenue_year"] / 1e6 for r in rows], 0.68, color="#CBD5E1", zorder=2,
+        ax.bar(xs, [r["revenue_year"] / 1e6 for r in rows], 0.68, color=LIGHT, zorder=2,
                label="Revenue at truck price")
         ax.bar(xs, [r["budget_year"] / 1e6 for r in rows], 0.68, color=SCALE_COLORS[scale], zorder=3,
                label="of which main-run budget")
@@ -655,7 +657,7 @@ def chart_revenue_groups(base: dict, rt: dict) -> str:
     rows.append(("Combined", *tot, tot[2] * 1e6 / days / e_all, e_all, NAVY))
     fig, ax = plt.subplots(figsize=(11, 6))
     for i, (lab, umsatz, chain, margin, x, e, c) in enumerate(rows):
-        ax.bar(i, chain, 0.6, bottom=margin, color="#CBD5E1", zorder=3, label="Covers the CST chain" if i == 0 else None)
+        ax.bar(i, chain, 0.6, bottom=margin, color=LIGHT, zorder=3, label="Covers the CST chain" if i == 0 else None)
         ax.bar(i, margin, 0.6, color=c, zorder=3)
         ax.text(i, umsatz + 0.6, f"{chf(umsatz, 1)} M", ha="center", weight="bold", color=INK, fontsize=12)
         ax.text(i, margin / 2, f"Margin\n{chf(margin, 1)} M\n{chf(x, 0)} CHF/EUP", ha="center", va="center",
@@ -949,12 +951,12 @@ def write_page(images: dict, k: dict) -> None:
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CST Pitch · Erkenntnisse</title>
 <style>
- body{{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F4F6FA;color:{INK}}}
- header{{background:linear-gradient(120deg,{NAVY},#1F3B6B);color:#fff;padding:48px 6vw 40px}}
- header h1{{margin:0 0 8px;font-size:clamp(26px,4vw,44px)}} header p{{margin:0;color:#C9D6EA;max-width:70ch}}
+ body{{margin:0;font-family:Arial,"Liberation Sans",sans-serif;background:{PAPER};color:{INK}}}
+ header{{background:linear-gradient(120deg,{NAVY},{CST});color:#fff;padding:48px 6vw 40px}}
+ header h1{{margin:0 0 8px;font-size:clamp(26px,4vw,44px)}} header p{{margin:0;color:{LIGHT};max-width:70ch}}
  .hero{{display:flex;flex-wrap:wrap;gap:16px;margin-top:28px}}
  .tile{{background:rgba(255,255,255,.08);border-radius:14px;padding:16px 20px;min-width:180px}}
- .tile b{{display:block;font-size:34px;color:{GOLD}}} .tile span{{color:#C9D6EA;font-size:13px}}
+ .tile b{{display:block;font-size:34px;color:{GOLD}}} .tile span{{color:{LIGHT};font-size:13px}}
  main{{padding:28px 6vw 60px;display:grid;gap:22px}}
  .card{{background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(11,31,58,.08);padding:22px 24px}}
  .card h2{{margin:0 0 4px;color:{NAVY};font-size:20px}} .card p{{margin:0 0 12px;color:{MUTED}}}

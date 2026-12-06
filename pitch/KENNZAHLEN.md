@@ -10,7 +10,7 @@
 | + Zahlungsbereitschaft CHF/EUP | 4.98 | 5.96 |
 | + Zusatzerträge CHF/EUP | 6.54 | 3.71 |
 | Margin inkl. Mehrerlös und Zusatzerträgen | 147.91 | 118.97 |
-| Budget Hauptlauf CHF/Jahr | 553'167 | 9'889'879 |
+| Budget Hauptlauf CHF/Jahr | 553'168 | 9'889'879 |
 | Touren CST/Tag | 8 | 131 |
 | Touren Strasse/Tag | 7 | 76 |
 | Schwere LKW-Fahrten/Tag | 7 | 76 |
