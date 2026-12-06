@@ -158,18 +158,6 @@ flowchart TB
 - **Validated with real traffic.** A whole week of hourly traffic counts from the City of Zürich is replayed. In District 4, CST arrived 11 minutes earlier on average in the cases where both chains could deliver.
 - **No hidden numbers.** Every value has a source or a derivation. CST data is read at runtime and never written into code.
 
-## 🚀 Run it
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py          # 🖥️ app with 12 tabs
-python -m pytest -q tests     # 🧪 tests
-python -m pitch.build_pitch   # 📊 pitch charts and key figures
-```
-
-> [!WARNING]
-> The CST data pack is **not part of this repo**. Put it into `data/` locally. It is for this hackathon only and will be deleted after the event.
-
 ## 🖥️ The app
 
 The app interface is English.
@@ -210,6 +198,9 @@ docs/               theory and changelog per version
 tests/              pytest suite
 scripts/            data fetchers (traffic counts, retail stores)
 ```
+
+> [!WARNING]
+> The CST data pack is **not part of this repo**. Put it into `data/` locally. It is for this hackathon only and will be deleted after the event.
 
 <div align="center">
 <sub>Built at START Hack 2026 · Map data © OpenStreetMap contributors (ODbL) · Traffic data © City of Zürich (CC0)</sub>
