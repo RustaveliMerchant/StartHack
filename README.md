@@ -5,7 +5,7 @@
 ### How much may the tunnel cost and still beat the truck?
 
 ![START Hack 2026](https://img.shields.io/badge/START_Hack-2026-ff5a1f?style=for-the-badge)
-![Prototype](https://img.shields.io/badge/prototype-v1.6.1-1f6feb?style=for-the-badge)
+![Prototype](https://img.shields.io/badge/prototype-v1.7.0-1f6feb?style=for-the-badge)
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/streamlit-app-ff4b4b?style=for-the-badge&logo=streamlit&logoColor=white)
 ![OR-Tools](https://img.shields.io/badge/OR--Tools-routing-34a853?style=for-the-badge&logo=google&logoColor=white)
@@ -216,7 +216,7 @@ scripts/            data fetchers (traffic counts, retail stores)
 The linked docs are in German.
 
 - 📊 [Pitch: all charts and key figures](pitch/README.md)
-- 🧮 [Model and theory](docs/version-1.0.0.md) · 📝 [Changelog v1.6.1](docs/version-1.6.1.md)
+- 🧮 [Model and theory](docs/version-1.0.0.md) · 📝 [Changelog v1.7.0](docs/version-1.7.0.md)
 - 🏬 [Retail chains](docs/v1.6-grossverteiler.md) · 🚦 [Traffic backtest](docs/v1.5-verkehrs-backtest.md) · 🏭 [Hub simulation](docs/v1.1-hub-simulation.md)
 
 <div align="center">
