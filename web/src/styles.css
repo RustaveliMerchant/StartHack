@@ -1,0 +1,198 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * Brand colours use the supplied sRGB values as semantic tokens.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-truck: var(--truck);
+  --color-cst: var(--cst);
+  --color-cst-ink: var(--cst-ink);
+  --color-truck-ink: var(--truck-ink);
+  --color-positive: var(--positive);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root, .dark {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #FFFFFF;
+  --foreground: #373739;
+  --truck: #E07A5F;
+  --cst: #3EBFAC;
+  --positive: #1F8F7E;
+  --card: #FFFFFF;
+  --card-foreground: #373739;
+  --popover: #FFFFFF;
+  --popover-foreground: #373739;
+  --primary: #3EBFAC;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #373739;
+  --muted: #FFFFFF;
+  --muted-foreground: #6B6C6E;
+  --accent: #FFFFFF;
+  --accent-foreground: #373739;
+  --destructive: #B5523A;
+  --destructive-foreground: #FFFFFF;
+  --border: #E6E7E8;
+  --input: #E6E7E8;
+  --ring: #1F8F7E;
+  --chart-1: #3EBFAC;
+  --chart-2: #E07A5F;
+  --chart-3: #1F8F7E;
+  --chart-4: #7FD6C9;
+  --chart-5: #B5523A;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #373739;
+  --sidebar-primary: #3EBFAC;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFFFFF;
+  --sidebar-accent-foreground: #373739;
+  --sidebar-border: #E6E7E8;
+  --sidebar-ring: #1F8F7E;
+  --cst-ink: #1F8F7E;
+  --truck-ink: #B5523A;
+}
+
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* Race map markers */
+.race-marker { position: relative; }
+.race-dot { position: absolute; transform: translate(-50%, -50%); display: block; border-radius: 9999px; }
+.race-label {
+  position: absolute; left: 10px; top: -9px; white-space: nowrap; font: 500 11px/18px var(--font-sans);
+  padding: 0 6px; border-radius: 4px; background: color-mix(in oklab, var(--background) 92%, transparent); color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.race-label-static { left: 0; top: 0; transform: translate(-50%, -50%); color: var(--cst-ink); border-color: color-mix(in oklab, var(--cst) 30%, transparent); }
+.is-truck .race-dot { width: 14px; height: 14px; background: var(--truck); border: 2px solid var(--background); }
+.is-truck .race-label { color: var(--truck-ink); }
+.is-capsule .race-dot { width: 12px; height: 12px; border-radius: 2px; background: var(--cst); border: 2px solid var(--background); }
+.is-capsule .race-label { color: var(--cst-ink); }
+.is-van .race-dot { width: 10px; height: 10px; background: var(--cst); border: 2px solid var(--background); }
+.is-hub .race-dot { width: 14px; height: 14px; border-radius: 3px; background: var(--background); border: 3px solid var(--cst); }
+.is-place .race-dot { width: 8px; height: 8px; background: var(--foreground); }
+.is-pulse .race-dot { animation: race-pulse 1.4s ease-out infinite; }
+@keyframes race-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--truck) 45%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+.is-hub.is-pulse .race-dot { animation-name: race-pulse-cst; }
+@keyframes race-pulse-cst {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--cst) 45%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+.race-store { position: absolute; transform: translate(-50%, -50%); display: flex; gap: 2px; }
+.race-store span { width: 7px; height: 7px; border-radius: 9999px; background: var(--muted-foreground); border: 1px solid var(--background); }
+.race-store span.is-truck { background: var(--truck); }
+.race-store span.is-cst { background: var(--cst); }
+.leaflet-container { font-family: var(--font-sans); background: var(--muted); }
+.leaflet-control-attribution { font-size: 10px; background: color-mix(in oklab, var(--background) 80%, transparent) !important; }
+
+.label-above .race-label { top: -32px; }
+.label-below .race-label { top: 14px; }
+.is-place .race-label { left: -10px; top: -9px; transform: translateX(-100%); }
+@media (prefers-reduced-motion: reduce) { .is-pulse .race-dot { animation: none; } }
+
+.leaflet-tooltip.map-label { background: transparent; border: 0; box-shadow: none; padding: 0; font-size: 11px; font-weight: 500; color: var(--foreground); }
+.leaflet-tooltip.map-label::before { display: none; }
+
+/* Semantic tour palette; shared by canvas routes and list swatches. */
+:root {
+  --tour-cst-0: #3EBFAC;
+  --tour-cst-1: #1F8F7E;
+  --tour-cst-2: #7FD6C9;
+  --tour-cst-3: #2A7F73;
+  --tour-cst-4: #A9E4DB;
+  --tour-cst-5: #15695E;
+  --tour-cst-6: #5CC9B9;
+  --tour-truck-0: #E07A5F;
+  --tour-truck-1: #B5523A;
+  --tour-truck-2: #F0A58F;
+  --tour-truck-3: #C9664B;
+  --tour-truck-4: #F5C1B1;
+  --tour-truck-5: #8E3F2C;
+  --tour-truck-6: #D98C74;
+}
+
+/* Stable white surfaces with subtle, token-based interaction feedback. */
+a, button { letter-spacing: 0; }
+button:hover:not(:disabled) { filter: brightness(0.97); }
+input[type="range"] { accent-color: var(--cst); }

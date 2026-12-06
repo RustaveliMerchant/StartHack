@@ -233,3 +233,9 @@ data/
 CST_Case_*
 Emission factors*
 *.xlsx
+
+# Website model results (no CST raw data; already public on the Lovable site)
+!web/src/data/
+web/node_modules/
+web/.output/
+web/.wrangler/
