@@ -172,22 +172,22 @@ python -m pitch.build_pitch   # 📊 pitch charts and key figures
 
 ## 🖥️ The app
 
-The app interface is in German.
+The app interface is in English.
 
 | Tab | What it shows |
 |---|---|
-| 💰 Kosten & Hauptlauf | Cost per pallet for both chains, Margin |
-| 🗺️ Hub-Standort & Karte | Candidate sites, distance ring, map with routes |
-| 🚐 Touren (OR-Tools) | Optimised tours from the hub |
-| 📈 Sensitivität & Break-even | Tornado chart, break-even curves |
-| 🕐 Betriebskonzept & Nutzen | Timeline, vehicles, staff, CO₂ |
-| 📋 Annahmen & Formeln | Every number with its source |
-| 📍 Destinationen | Pick and route your own customers |
-| 🏭 Hub-Simulation | One operating day with disruptions (SimPy) |
-| 💰 Zahlungsbereitschaft | Willingness to pay per customer segment |
-| 🧾 Zusatzerträge | Returns, empties, floor space rental |
-| 📊 Backtest Verkehr | One week of real Zürich traffic |
-| 🏬 Grossverteiler | Demand and optimal hubs for retail chains |
+| 💰 Costs & Main Haul | Cost per pallet for both chains, margin |
+| 🗺️ Hub Location & Map | Candidate sites, distance ring, map with routes |
+| 🚐 Routes (OR-Tools) | Optimised tours from the hub |
+| 📈 Sensitivity & Break-even | Tornado chart, break-even curves |
+| 🕐 Operations & Benefits | Timeline, vehicles, staff, CO₂ |
+| 📋 Assumptions & Formulas | Every number with its source |
+| 📍 Destinations | Pick and route your own customers |
+| 🏭 Hub Simulation | One operating day with disruptions (SimPy) |
+| 💰 Willingness to Pay | Willingness to pay per customer segment |
+| 🧾 Additional Revenue | Returns, empties, floor space rental |
+| 📊 Traffic Backtest | One week of real Zürich traffic |
+| 🏬 Retail Chains | Demand and optimal hubs for retail chains |
 
 ## 📚 Data & assumptions
 
